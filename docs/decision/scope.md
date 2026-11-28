@@ -14,8 +14,10 @@ draft gives them, and each bullet becomes Decided only when a collaborator confi
 - **Two auction types in one app.** What: first-price sealed bid for items up to 20,000 THB;
   English (ascending) auction, invite-only, for 3 items of 20M THB or more. Trade-off: two
   bidding rule sets in one codebase. Source: design draft, 2026-11-11.
-- **One account = one role** (buyer, seller or admin), chosen at sign-up. Trade-off: someone
-  who both buys and sells needs two accounts. Source: design draft, 2026-11-11.
+- ~~**One account = one role** (buyer, seller or admin), chosen at sign-up.~~ **Superseded
+  (2026-11-28):** one account can bid and sell; admins are separate, see
+  [`product-direction.md`](product-direction.md). Trade-off then: someone who both buys and sells
+  needs two accounts. Source: design draft, 2026-11-11.
 - **Seller sets the minimum price; admin cannot change it.** What: admin can only approve,
   reject or request more evidence. Source: design draft, 2026-11-11.
 - **An event holds up to 10 lots that start and end together; each lot has its own winner.**
@@ -27,7 +29,9 @@ draft gives them, and each bullet becomes Decided only when a collaborator confi
   admin invites each buyer. No deposit in Milestone 1. ~~No KYC in Milestone 1.~~ **Changed
   (2026-11-11):** every buyer completes onboarding (national ID, income, credit grade) before
   joining an auction, and only grade A buyers can be invited to English lots, see
-  [`user-onboarding.md`](user-onboarding.md). Trade-off: no deposit, so a winner who never pays still
+  [`user-onboarding.md`](user-onboarding.md). **Changed (2026-11-28):** the grade is replaced by
+  a bidding right that an admin grants after checking proof of assets, see
+  [`product-direction.md`](product-direction.md). Trade-off: no deposit, so a winner who never pays still
   costs the seller time. Source: design draft, 2026-11-11.
 - **Sealed bidding.** What: one bid per lot, nobody's amount or the bid count is visible until
   results are published; a tie goes to the earliest bid. Source: design draft, 2026-11-11.

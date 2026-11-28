@@ -9,7 +9,7 @@ ai/
 ├── knowledge/   # Reusable notes: how things work, gotchas, external references
 └── playbooks/   # Step-by-step procedures agents/humans follow
 docs/decision/   # Decisions + reasons (one file per topic, indexed in README.md)
-.claude/skills/  # Two optional skills: security-review, record-decision
+.claude/skills/  # code-comments (every agent); optional: security-review, record-decision
 ```
 
 ## What goes where
@@ -17,7 +17,8 @@ docs/decision/   # Decisions + reasons (one file per topic, indexed in README.md
 | You have... | Put it in |
 |---|---|
 | A choice that was made, with a reason | `docs/decision/<topic>.md` (use skill `record-decision`) |
-| "What is this project / who is it for / what are the limits" | `ai/context/` |
+| "What is this project / who is it for / what are the limits" | `ai/context/project.md` (read first) |
+| A change others need to know after pulling | `ai/context/changelog.md` |
 | A term whose meaning is easy to get wrong (Thai/English) | `ai/context/glossary.md` |
 | A gotcha, convention or "how X works here" | `ai/knowledge/<topic>.md` |
 | A repeatable procedure | `ai/playbooks/<name>.md`, or a skill if an agent should auto-invoke it |

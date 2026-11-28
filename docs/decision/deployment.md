@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — production DB unresolved
+**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — the production database service isn't created yet
 
 ## Context
 
@@ -39,7 +39,12 @@ The app needs a public URL. The owner already connected the repo to Railway.
 
 - Railway "Wait for CI" for the GitHub trigger: enabled? (The `main` rulesets already block
   merging red PRs, but the admin bypass, currently `always`, would still allow a direct push
-  that deploys.)
-- Production database (see `stack.md`): Postgres service vs SQLite volume.
+  that deploys.) Checked 2026-11-28: "Wait for CI" is on.
+- Production database: PostgreSQL is decided (`stack.md`) but not created yet. Checked
+  2026-11-28: the Railway service has no volume and no database service, so data is lost on each
+  deploy. The app will read `APP_DATABASE_URL`, which can be set before the `pg` code ships.
+  Don't set `DATABASE_URL`: Rails applies it by itself and today's app would stop starting. Turn
+  on backups before real data. Steps: `docs/plans/2026-11-28-postgresql.md`.
+- Set `/up` as the Railway health check path so a failed deploy doesn't replace a working one.
 - Port mapping: the Rails 8 Dockerfile listens on 80 via Thruster; confirm Railway's `PORT`.
 - Custom domain, staging environment, rollback procedure.

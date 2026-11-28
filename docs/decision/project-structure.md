@@ -1,6 +1,6 @@
 # Project structure
 
-**Status:** Open · **Effort:** M · **Deadline risk:** Low — conventions only, no code has to move now
+**Status:** Decided (2026-11-28) · **Effort:** M · **Deadline risk:** Low — modules move as they are reworked
 
 ## Context
 
@@ -13,7 +13,19 @@ it is about how the code is laid out, not about anyone's agent workflow or tools
 
 ## Decisions
 
-All of these are **proposed**. A collaborator confirms them (Open → Decided) in a PR.
+Confirmed by yannawatsomon in chat, 2026-11-28, with the module list and layering below. The code
+does not follow them yet.
+
+- **Modules: `accounts`, `selling`, `catalog`, `bidding`, `payments`, `admin`.** What:
+  `accounts` (sign-up, login, identity, rights) at `/accounts`; `selling` (items a seller
+  submits) at `/selling`; `catalog` at `/`; `bidding` at `/bidding`; `payments` at `/payments`;
+  admin pages at `/admin/<module>` with one shared admin layout. Why: one name per area of the
+  product. Trade-off: user onboarding, product onboarding and payment are renamed. Alternative
+  rejected: keeping today's names. Source: yannawatsomon, 2026-11-28.
+- **Tables in `app/models/`, rules in `app/services/<module>/`.** What: shared records (users,
+  items) are plain models; multi-step operations and business rules live in the module's
+  services, as bidding does. Why: one place to look for a rule. Trade-off: existing rules in
+  models move. Alternative rejected: rules in each model. Source: yannawatsomon, 2026-11-28.
 
 - **A module is one milestone with one short name, and everything it adds carries that name.**
   What: URL prefix, route helpers, controller namespace, view directory, layout, CSS prefix,
@@ -21,7 +33,7 @@ All of these are **proposed**. A collaborator confirms them (Open → Decided) i
   does (`bidding-conventions.md` is the template). Why: names can't clash and a module can be
   found by searching its name. Trade-off: some existing code (user onboarding, payment) doesn't
   match yet. Alternative rejected: renaming everything at once (a big PR that conflicts with
-  every open branch); instead, rename a module only when its team is already changing it.
+  every open branch); instead, rename a module when it is reworked.
 - **Modules reach each other only through a named seam.** What: one class or method per
   direction, documented in the seams table of `module-map.md` (today `AuctionItems`,
   `BuyerStanding`, `Bidding::CatalogFeed`). A module does not read another module's tables,
@@ -45,18 +57,10 @@ All of these are **proposed**. A collaborator confirms them (Open → Decided) i
 
 ## Rules / examples
 
-New module `payment` following the first rule: `/payment`, helpers `payment_*`, controllers
-`Payment::*`, views `app/views/payment/`, layout `payment`, `payment.css` with `payment-*`
-classes, `app/services/payment/`. Today it is `PaymentsController` and `application.css`; that is
-fine until the payment team next changes it.
+Module `selling`: `/selling`, helpers `selling_*`, controllers `Selling::*` and
+`Admin::Selling::*`, views `app/views/selling/` and `app/views/admin/selling/`, `selling.css`
+with `selling-*` classes, `app/services/selling/`.
 
 ## Open questions
 
-- Name for the buyer flow: keep `Onboarding::` in code with `/user-onboarding` in the URL, or
-  rename code to `UserOnboarding::` to sit beside `ProductOnboarding::`? Owner: user onboarding
-  team.
-- Is `app/services/<module>/` the home for domain logic (bidding, catalog) or `app/models/`
-  (user onboarding, payment)? Pick one for new code.
-- Admin pages: always `Admin::<Module>::` with a `<module>_admin` layout (bidding), or one shared
-  admin area? Product onboarding needs admin review pages soon.
-- Which module owns `/` once the catalog uses real lots?
+- Whether the landing page stays inside `catalog` or becomes its own page (design reference).

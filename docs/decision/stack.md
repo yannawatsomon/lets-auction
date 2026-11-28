@@ -14,17 +14,30 @@ scaffolded as a Rails app in this repo (`lets-auction`).
   `rails new` (2026-11-11). Trade-off: Ruby/Rails knowledge needed by every collaborator;
   Windows contributors need WSL. Alternative rejected: staying stack-agnostic (blocked all
   implementation). Source: user action, 2026-11-11 — *a collaborator should confirm this
-  entry, since Decided is a human call.*
+  entry, since Decided is a human call.* **Changed (2026-11-28):** SQLite is replaced by
+  PostgreSQL, see below.
+- **PostgreSQL in development, test and production.** What: the `pg` gem replaces `sqlite3`;
+  production runs a Railway PostgreSQL service. Why: real row locks for concurrent bids, rights
+  on the bids table can be restricted, data survives deploys, and the Milestone 1 design draft
+  assumes it. Trade-off: everyone who runs the app installs PostgreSQL, and the Railway service
+  costs money by usage. Alternative rejected: SQLite on a Railway volume (one instance only, no
+  row locks). Source: yannawatsomon in chat, 2026-11-28. The code still uses SQLite.
+- **Development and test databases are on Railway, separate from production.** What: a second
+  PostgreSQL service reached over its public address; the URL is a local secret, never
+  committed. CI uses its own database. Why: nothing to install beyond the app itself. Trade-off:
+  needs a network connection, tests run slower, and traffic to the service costs money.
+  Alternative rejected: PostgreSQL in a local Docker container, or installed in WSL. Source:
+  yannawatsomon in chat, 2026-11-28.
+- **Rails views with Hotwire; no separate frontend.** What: server-rendered pages, importmap,
+  Stimulus and Action Cable. A JavaScript library for the 2.5D or 3D landing page may be loaded
+  for that page. Why: one application and one thing for the team to learn. Trade-off: fewer
+  ready-made 3D tools than a JavaScript framework. Alternative rejected: a separate frontend such
+  as React with a JSON API. Source: yannawatsomon in chat, 2026-11-28.
 - **CI is GitHub Actions** (`.github/workflows/ci.yml`): scan_ruby, scan_js, lint, test. The
   generated `system-test` job was removed because `test/system/` does not exist; re-add it
   with the first system test. Source: PR "Fix CI: add db/schema.rb, drop system-test job".
 
 ## Open questions
 
-- Production database: SQLite files are lost on Railway redeploys without a volume. Postgres
-  (add `pg`, change `config/database.yml`) or a volume? See `deployment.md`. The Milestone 1
-  design draft (`docs/design/milestone-1-api-and-database.md`) uses Postgres-only features
-  (enums, `citext`, `jsonb`, partial indexes).
-- Scope and users (`scope.md`, `ai/context/project.md`); auth approach (`auth.md`); real-time
-  bidding mechanism (`realtime.md`); frontend approach (Hotwire only, or a separate client
-  calling a JSON API? Tailwind?).
+- Real-time bidding mechanism (`realtime.md`).
+- A CSS framework such as Tailwind, or plain stylesheets (decide with the design reference).
