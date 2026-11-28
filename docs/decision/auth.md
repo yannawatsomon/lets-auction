@@ -1,6 +1,6 @@
 # Authentication
 
-**Status:** Open · **Effort:** M · **Deadline risk:** Medium — every non-public endpoint needs it
+**Status:** Decided (2026-11-28) · **Effort:** M · **Deadline risk:** Medium — every non-public endpoint needs it
 
 ## Context
 
@@ -9,7 +9,17 @@
 proposes JWT. The right choice depends on the frontend approach (also open in `stack.md`):
 a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
 
-## Options
+## Decisions
+
+- **Rails 8 built-in session authentication, email and password.** What: option B below, without
+  the password reset mailer for now; an admin resets passwords. Rights (bid, sell, admin) are
+  checked on the server for every protected action. Why: pages are server-rendered
+  (`stack.md`), and no email is sent in the first round. Trade-off: awkward for a non-browser
+  client; email addresses are not verified. Alternative rejected: option A (JWT), which suits a
+  separate client we don't have. Source: yannawatsomon in chat, 2026-11-28. Not built yet: the
+  code still uses a mock login.
+
+## Options considered
 
 - **A. JWT access + refresh tokens** (design draft). What: `/api/v1/auth/*`, short-lived access
   token, refresh tokens stored hashed in `refresh_tokens` so they can be revoked. Fits: a
@@ -24,5 +34,4 @@ require an `Idempotency-Key` header.
 
 ## Open questions
 
-- Frontend approach (decides A vs B) — see `stack.md`.
-- Email provider for password reset.
+- Email provider, when email is added.

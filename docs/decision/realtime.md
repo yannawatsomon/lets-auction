@@ -41,4 +41,4 @@ libraries and conflict with `stack.md`. The Rails app already ships `solid_cable
 - Railway: run jobs inside Puma (`SOLID_QUEUE_IN_PUMA`, already wired in `config/puma.rb`) or as
   a separate worker service?
 - Raw Action Cable JSON vs Turbo Streams — depends on the frontend approach in `stack.md`.
-- Production database for the cable and queue tables (see `stack.md`).
+- ~~Production database for the cable and queue tables.~~ PostgreSQL (`stack.md`, 2026-11-28).

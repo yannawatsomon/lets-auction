@@ -1,6 +1,6 @@
 # Product direction
 
-**Status:** Decided (2026-11-28) · **Effort:** L · **Deadline risk:** High — the current code follows the older design and the deadline is not set
+**Status:** Decided (2026-11-28) · **Effort:** L · **Deadline risk:** Medium — no deadline, but the current code follows the older design
 
 ## Context
 
@@ -53,14 +53,41 @@ earlier choices in [`user-onboarding.md`](user-onboarding.md), [`bidding.md`](bi
   continuing in parallel (how the pieces drifted apart). Source: yannawatsomon in chat,
   2026-11-28.
 
+- **Rework inside this repository; old code gives way, tested rules carry over.** What: any
+  existing code may be rewritten or removed. Rules and tests that still apply (concurrent bids,
+  sealed secrecy, encrypted national IDs) move to the new code. Why: the modules don't fit
+  together and would need changing anyway. Trade-off: old structure is carried until each part
+  is rewritten. Alternative rejected: a new application from scratch (the same rules would be
+  designed and tested again). Source: yannawatsomon in chat, 2026-11-28.
+- **No deadline for now.** What: finish each step so it works before starting the next. Why: no
+  date has been set. Trade-off: nothing forces a cut-line. Alternative rejected: none discussed.
+  Source: yannawatsomon in chat, 2026-11-28.
+- **The web interface is in Thai.** What: user-facing text lives in `config/locales/` so English
+  can be added later; short English headings are fine as decoration. Why: the existing pages and
+  the audience are mostly Thai. Trade-off: English needs a translation pass later. Alternative
+  rejected: English only (rewrite all text) and two languages from the start (every page twice).
+  Source: yannawatsomon in chat, 2026-11-28.
+- **No email in the first round.** What: an admin resets passwords; results show inside the site.
+  Why: no email provider is set up and the foundation comes first. Trade-off: email addresses are
+  not verified, and a winner who doesn't open the site doesn't learn the result. Alternative
+  rejected: choosing an email provider now. Source: yannawatsomon in chat, 2026-11-28.
+- **Rework lands as small pull requests into `main`.** What: each PR passes CI and the site still
+  starts; no long-lived rework branch. Why: there are no real users yet, and with no deadline a
+  long branch would drift. Trade-off: the live site shows unfinished work. Alternative rejected: a
+  long-lived rework branch. Source: yannawatsomon in chat, 2026-11-28.
+
+Database, web stack, login and code layout are recorded in [`stack.md`](stack.md),
+[`auth.md`](auth.md) and [`project-structure.md`](project-structure.md).
+
 ## Open questions
 
 - Proposed, not confirmed: nobody starts new work in an area being reworked without asking the
   lead; every new ticket names the step it serves and needs the lead's agreement.
-- Deadline, and who the demo is for. Blocks the cut-line for each step.
+- Who the demo is for.
+- Design reference: colours, type, and the 2.5D or 3D landing page. Needed before new screens.
 - Which documents prove identity and assets, and does an admin check identity by hand?
 - Does the 4-step onboarding keep its income and score steps now that the grade gates nothing?
 - Do bidding rights expire?
 - Can admins set "who can see" separately from "who can bid", and which bid rules can they change?
-- Result notifications and delivery.
-- Production database (`stack.md`, `deployment.md`) and login (`auth.md`).
+- Delivery.
+- Where uploaded files are stored, who can read them and how long they are kept.

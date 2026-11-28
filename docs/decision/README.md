@@ -10,20 +10,20 @@ Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves
 
 | Topic | File | Status | Summary |
 |---|---|---|---|
-| Product direction | [product-direction.md](product-direction.md) | Decided | Guests browse only; one account can bid and sell, admins separate; admin checks assets once for the bidding right (no grades); admins create all auctions; real database and login before more features; lead reworks the foundation first (2026-11-28) |
+| Product direction | [product-direction.md](product-direction.md) | Decided | Guests browse only; one account can bid and sell, admins separate; admin checks assets once for the bidding right (no grades); admins create all auctions; real database and login before more features; lead reworks the foundation first in this repo through small PRs; Thai UI, no email yet, no deadline (2026-11-28) |
 | Repo & collaboration | [repo-and-collaboration.md](repo-and-collaboration.md) | Decided | Public GitHub repo, PR flow on `main` via rulesets (PR + CI required, 0 approvals); branches `<handle>-<type>-[<issue>-]<detail>` (CI-checked), short-lived |
 | AI agent hub | [ai-agent-hub.md](ai-agent-hub.md) | Decided | `AGENTS.md` entry point (hard rules + read-first pages) + `ai/` hub; agents read `project.md` and `changelog.md` (Thai) first; tool files only point back; 3 own skills (`code-comments` applies to every agent), no vendored third-party skills |
 | Agent boundaries | [agent-boundaries.md](agent-boundaries.md) | Decided | Agents never force-push, delete remote branches or push to `main`; Railway/GitHub settings, secrets and merges only when asked; everything else is each person's own choice; enforced via `.claude/settings.json` (Claude Code) |
-| Project structure | [project-structure.md](project-structure.md) | Open | Proposed: one short name per module across URL/controllers/views/layout/CSS/services; modules talk only through named seams; shared platform code listed. Current map: `ai/knowledge/module-map.md` |
-| Stack | [stack.md](stack.md) | Decided | Ruby on Rails (Ruby 4.0.5, Rails 8.1), GitHub Actions CI — confirm with a collaborator |
-| Deployment | [deployment.md](deployment.md) | Decided | Railway, auto-deploy from `main`; production DB still open |
+| Project structure | [project-structure.md](project-structure.md) | Decided | Modules `accounts`, `selling`, `catalog`, `bidding`, `payments`, `admin`; one name per module; models hold tables, services hold rules; named seams between modules. Current map: `ai/knowledge/module-map.md` |
+| Stack | [stack.md](stack.md) | Decided | Ruby on Rails 8.1 with Hotwire, PostgreSQL (code still on SQLite), GitHub Actions CI |
+| Deployment | [deployment.md](deployment.md) | Decided | Railway, auto-deploy from `main`; PostgreSQL service not created yet |
 | Scope | — | Open | What lets-auction must do |
 | Product catalog | [product-catalog.md](product-catalog.md) | Open | ข้อกำหนด Catalog การเชื่อมข้อมูลประมูล และข้อเสนอที่รอยืนยัน (#38, #63) |
 | Scope | [scope.md](scope.md) | Open | Milestone 1 rules proposed: sealed + invite-only English auctions, admin-approved results, slip payments |
 | Bidding | [bidding.md](bidding.md) | Decided | Satang `bigint` (`.00` auto-added on input), no bid count on bidder pages for sealed lots until published, encrypted bid amounts in a `text` column (no nonce), English lots end on time (no extensions), next rank pays if the winner doesn't, orders are mock for now, no new tables for now (mockup first), no deposit/KYC, no separate auditor (admins do all checking), no two-admin reveal or commitment hash, server time only, append-only bids, idempotency key required, DB-enforced one-bid-per-lot (sealed), row-lock + CAS concurrency (English), ranking by highest bid only (#27) |
 | Product onboarding | [product-onboarding.md](product-onboarding.md) | Decided | Seller product listing + admin verification: 1-5 images, 0-2 videos, file limits, no draft status, Active Storage direct upload, orphan purge after 48h, note required on reject/request-info (#47). Mock pages can be shown in production (sellers only) with `MOCK_PRODUCT_ONBOARDING=true` |
 | User onboarding | [user-onboarding.md](user-onboarding.md) | Decided, partly superseded | Onboarding steps (national ID, phone, income, 0–100 score); no OTP in M1; national ID encrypted, masked, filtered from logs. Grade gating and buyers-only rules superseded by product direction (2026-11-28) |
-| Auth | [auth.md](auth.md) | Open | JWT API vs Rails built-in session auth; depends on frontend approach |
+| Auth | [auth.md](auth.md) | Decided | Rails built-in session auth, email + password, no email sending yet |
 | Real-time & jobs | [realtime.md](realtime.md) | Open | Proposed Action Cable (Solid Cable) + Solid Queue jobs |
 | License | — | Open | Public repo with no license = all rights reserved; pick one deliberately |
 
@@ -47,10 +47,8 @@ Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves
 ## Open questions
 
 - ยืนยันหมวดหมู่ ตัวกรองวันเวลา สิทธิ์และกรณีพิเศษ การโหลดและอัปเดตรายการ และการจัดอันดับ Highlights → [product-catalog.md](product-catalog.md).
-- Deadline and demo audience, identity and asset documents, team rules during the rework →
-  `product-direction.md`. The rest of Milestone 1 scope → `scope.md` (proposed).
-- Production database (Postgres vs SQLite volume)? → `deployment.md`, `stack.md`. The Milestone 1
-  design draft assumes Postgres.
+- Demo audience, design reference, identity and asset documents, file storage, team rules during
+  the rework → `product-direction.md`. The rest of Milestone 1 scope → `scope.md` (proposed).
 - Language: the design drafts in `docs/design/` (Milestone 1 API and database, user
   onboarding) are kept in Thai at the author's request (2026-11-11), against "Files in
   English". Allow Thai for design docs, or translate later?
