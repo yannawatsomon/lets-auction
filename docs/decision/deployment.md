@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — the production database service isn't created yet
+**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — the app doesn't use the PostgreSQL service yet, and backups are off
 
 ## Context
 
@@ -14,6 +14,15 @@ The app needs a public URL. The owner already connected the repo to Railway.
   releasable. Alternative rejected: manual deploys. Source: user statement, 2026-11-11.
 - **`main` is protected and CI must pass before merge**, so a red build cannot be merged and
   deployed. See `repo-and-collaboration.md`.
+- **App and database run in Singapore, with `/up` as the health check.** What: the app service
+  moved from US West; a deployment replaces the running one only after `/up` answers. Why: close
+  to the developers, and a broken release stays offline. Trade-off: none recorded. Alternative
+  rejected: staying in US West. Source: yannawatsomon in chat, 2026-11-28.
+- **The app service sets `PORT=80`.** What: a Railway variable. Why: the container listens on 80
+  (Thruster in front of Puma) and Railway sends its health check to `PORT`; without it a
+  deployment failed the check (2026-11-28) and passed once it was set. Trade-off: a recreated
+  service needs the variable again. Alternative rejected: removing the health check. Source:
+  yannawatsomon in chat, 2026-11-29.
 - The generator's Kamal config (`config/deploy.yml`, `.kamal/`) is not the deploy path; Railway
   is. Leave it alone unless Kamal is adopted deliberately.
 
@@ -40,11 +49,13 @@ The app needs a public URL. The owner already connected the repo to Railway.
 - Railway "Wait for CI" for the GitHub trigger: enabled? (The `main` rulesets already block
   merging red PRs, but the admin bypass, currently `always`, would still allow a direct push
   that deploys.) Checked 2026-11-28: "Wait for CI" is on.
-- Production database: PostgreSQL is decided (`stack.md`) but not created yet. Checked
-  2026-11-28: the Railway service has no volume and no database service, so data is lost on each
-  deploy. The app will read `APP_DATABASE_URL`, which can be set before the `pg` code ships.
-  Don't set `DATABASE_URL`: Rails applies it by itself and today's app would stop starting. Turn
-  on backups before real data. Steps: `docs/plans/2026-11-28-postgresql.md`.
-- Set `/up` as the Railway health check path so a failed deploy doesn't replace a working one.
-- Port mapping: the Rails 8 Dockerfile listens on 80 via Thruster; confirm Railway's `PORT`.
+- Production database: the PostgreSQL 18 service exists with a volume (2026-11-28) and
+  `APP_DATABASE_URL` is set. The code still uses SQLite files, which are lost on each deploy,
+  until the `pg` change ships (`docs/plans/2026-11-28-postgresql.md`). Don't set `DATABASE_URL`
+  on the app: Rails applies it by itself and today's app would stop starting.
+- Turn on database backups before real data (not enabled on 2026-11-28).
+- The `ACTIVE_RECORD_ENCRYPTION_*` variables are not set on the app service (2026-11-28); set them
+  before real bidding.
+- A second Railway project also deploys `main`. Decide whether it stays before the `pg` change
+  merges: without `APP_DATABASE_URL` it can't start.
 - Custom domain, staging environment, rollback procedure.

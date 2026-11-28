@@ -7,6 +7,10 @@ class DatabaseGuardTest < ActiveSupport::TestCase
   DEV = "postgresql://u:p@db.example.invalid:5432/lets_auction_dev_a".freeze
   TST = "postgresql://u:p@db.example.invalid:5432/lets_auction_test_a".freeze
   BOTH = { "DEV_DATABASE_URL" => DEV, "TEST_DATABASE_URL" => TST }.freeze
+  # A name that passes both naming rules, so only the one-database rule can refuse it.
+  SHARED = "postgresql://u:p@db.example.invalid:5432/lets_auction_dev_test".freeze
+  # The database the live site uses on the same server.
+  LIVE = "postgresql://u:p@db.example.invalid:5432/railway".freeze
 
   def refused(env_name, env) = assert_raises(DatabaseGuard::Unsafe) { DatabaseGuard.check!(env_name:, env:) }
   def allowed(env_name, env) = assert_nil(DatabaseGuard.check!(env_name:, env:))
@@ -28,8 +32,28 @@ class DatabaseGuardTest < ActiveSupport::TestCase
   end
 
   test "one database for both is refused, whatever the credentials" do
-    same = DEV.sub("u:p@", "other:secret@") + "?sslmode=require"
-    refused("test", { "DEV_DATABASE_URL" => DEV, "TEST_DATABASE_URL" => same })
+    same = SHARED.sub("u:p@", "other:secret@") + "?sslmode=require"
+    error = refused("test", { "DEV_DATABASE_URL" => SHARED, "TEST_DATABASE_URL" => same })
+    assert_match(/one database/, error.message)
+  end
+
+  test "test refuses a database not named for tests, such as the live one" do
+    [ LIVE, DEV, TST.sub("_test_a", "_testing") ].each do |url|
+      error = refused("test", { "TEST_DATABASE_URL" => url })
+      assert_match(/TEST_DATABASE_URL must name/, error.message)
+    end
+  end
+
+  test "development refuses a database not named for development, such as the live one" do
+    [ LIVE, TST ].each do |url|
+      error = refused("development", { "DEV_DATABASE_URL" => url })
+      assert_match(/DEV_DATABASE_URL must name/, error.message)
+    end
+  end
+
+  test "names without a personal suffix are allowed, as CI uses them" do
+    allowed("test", { "TEST_DATABASE_URL" => TST.delete_suffix("_a") })
+    allowed("development", { "DEV_DATABASE_URL" => DEV.delete_suffix("_a") })
   end
 
   test "PRIMARY_DATABASE_URL is refused too, because Rails applies it to the primary database" do
@@ -37,7 +61,8 @@ class DatabaseGuardTest < ActiveSupport::TestCase
   end
 
   test "an omitted port means the default port" do
-    refused("test", { "DEV_DATABASE_URL" => DEV, "TEST_DATABASE_URL" => DEV.sub(":5432", "") })
+    error = refused("test", { "DEV_DATABASE_URL" => SHARED, "TEST_DATABASE_URL" => SHARED.sub(":5432", "") })
+    assert_match(/one database/, error.message)
   end
 
   test "a URL that cannot be read is refused without echoing it" do

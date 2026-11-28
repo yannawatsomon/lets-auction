@@ -16,7 +16,7 @@ Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves
 | Agent boundaries | [agent-boundaries.md](agent-boundaries.md) | Decided | Agents never force-push, delete remote branches or push to `main`; Railway/GitHub settings, secrets and merges only when asked; everything else is each person's own choice; enforced via `.claude/settings.json` (Claude Code) |
 | Project structure | [project-structure.md](project-structure.md) | Decided | Modules `accounts`, `selling`, `catalog`, `bidding`, `payments`, `admin`; one name per module; models hold tables, services hold rules; named seams between modules. Current map: `ai/knowledge/module-map.md` |
 | Stack | [stack.md](stack.md) | Decided | Ruby on Rails 8.1 with Hotwire, PostgreSQL (code still on SQLite), GitHub Actions CI |
-| Deployment | [deployment.md](deployment.md) | Decided | Railway, auto-deploy from `main`; PostgreSQL service not created yet |
+| Deployment | [deployment.md](deployment.md) | Decided | Railway (Singapore), auto-deploy from `main`; PostgreSQL service created, app not using it yet |
 | Scope | — | Open | What lets-auction must do |
 | Product catalog | [product-catalog.md](product-catalog.md) | Open | ข้อกำหนด Catalog การเชื่อมข้อมูลประมูล และข้อเสนอที่รอยืนยัน (#38, #63) |
 | Scope | [scope.md](scope.md) | Open | Milestone 1 rules proposed: sealed + invite-only English auctions, admin-approved results, slip payments |
