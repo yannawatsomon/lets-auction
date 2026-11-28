@@ -6,9 +6,9 @@ module Bidding
   # amount ≥ next minimum (first bid: minimum price; then current price + increment) → insert →
   # move the lot's price, leader and count → audit log → commit → broadcast (#33).
   #
-  # Concurrency: `lock!` is SELECT … FOR UPDATE on Postgres; SQLite runs write transactions as
-  # IMMEDIATE, so they queue. The lot update is also a compare-and-set on `bid_count`, so two
-  # bids can never both win the same price on any database.
+  # Concurrency: `lock!` is SELECT … FOR UPDATE, so a second bid on the lot waits and is then
+  # judged against the committed price. The lot update is also a compare-and-set on `bid_count`,
+  # so two bids can't both win the same price even if the lock were lost.
   class PlaceEnglishBid
     include BidRequest
 
