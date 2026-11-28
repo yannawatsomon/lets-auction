@@ -57,7 +57,7 @@
 - Produces: `DatabaseGuard.check!(env_name: String, env: #[]) -> nil`, raises `DatabaseGuard::Unsafe`.
   Environment variables `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `PARALLEL_WORKERS`.
 
-- [ ] **Step 1: The lead writes `.env`** from `.env.example`, using the `DATABASE_PUBLIC_URL` of the `Postgres` service with the database name changed to `lets_auction_dev_<handle>` and `lets_auction_test_<handle>`. The agent does not read the file.
+- [ ] **Step 1: The lead writes `.env`** from `.env.example`, using the `DATABASE_URL` of the `Postgres` service (it has no `DATABASE_PUBLIC_URL`), with the private host replaced by the public TCP proxy address and the database name changed to `lets_auction_dev_<handle>` and `lets_auction_test_<handle>`. The agent does not read the file.
 - [ ] **Step 2: Write the failing test**
 
 ```ruby

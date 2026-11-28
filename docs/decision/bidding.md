@@ -207,8 +207,8 @@ building anything new.
 - **No proxy/auto-bid.** Why: keeps the bid path simple and auditable. Trade-off: a bidder must
   watch the lot themselves to stay ahead. Source: proposed here; confirmed by @guy127,
   2026-11-21 — matches what's built (no auto-bid path exists).
-- **Concurrency via row lock.** What: `@lot.lock!` (`SELECT … FOR UPDATE` on Postgres; SQLite
-  queues under `IMMEDIATE` transactions) inside the bid transaction, then validate, insert the
+- **Concurrency via row lock.** What: `@lot.lock!` (`SELECT … FOR UPDATE`; PostgreSQL since
+  2026-11-28, see `stack.md`) inside the bid transaction, then validate, insert the
   bid, move `current_price`/`leader_bid_id`/`bid_count` with a compare-and-set
   (`AuctionLot.where(id:, bid_count:).update_all(...)`, so two bids can never both win the same
   price), write the audit log, commit, and only then broadcast. Why: the lock plus the CAS is

@@ -21,7 +21,7 @@ scaffolded as a Rails app in this repo (`lets-auction`).
   on the bids table can be restricted, data survives deploys, and the Milestone 1 design draft
   assumes it. Trade-off: everyone who runs the app installs PostgreSQL, and the Railway service
   costs money by usage. Alternative rejected: SQLite on a Railway volume (one instance only, no
-  row locks). Source: yannawatsomon in chat, 2026-11-28. The code still uses SQLite.
+  row locks). Source: yannawatsomon in chat, 2026-11-28. In the code since foundation PR 1.
 - ~~**Development and test databases are on Railway, separate from production.**~~
   **Superseded (2026-11-29):** one service holds them all, see the next bullet. What: a second
   PostgreSQL service reached over its public address; the URL is a local secret, never

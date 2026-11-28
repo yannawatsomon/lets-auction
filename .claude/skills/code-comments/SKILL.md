@@ -47,7 +47,7 @@ Comment a method when any of these is true:
 Inside a method, comment the reason for a choice a reader might "fix" by mistake:
 
 ```ruby
-# Compare-and-set on bid_count: SQLite ignores row locks, so this is what stops two winners.
+# Compare-and-set on bid_count: it stops two winners even if a caller forgets the row lock.
 ```
 
 ## Syntax by file type
