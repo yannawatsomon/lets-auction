@@ -38,7 +38,7 @@ AGENTS.md          entry point for all AI agents
 CLAUDE.md          Claude Code (imports AGENTS.md)
 ai/                shared context, knowledge, playbooks
 docs/decision/     decision log (what + why)
-.claude/           shared Claude Code permissions + 2 optional skills
+.claude/           shared Claude Code permissions + skills (code comments; 2 optional)
 .github/           CI, PR/issue templates, Dependabot, Copilot pointer
 app/ config/ db/ test/   the Rails app
 ```

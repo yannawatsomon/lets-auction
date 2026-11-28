@@ -21,8 +21,9 @@ hard rules, but each person already has their own agent rules, skills and habits
   bullet. What: `ai/context`, `ai/knowledge`, `ai/playbooks`. Why: one
   discoverable place, reviewed via PRs. Trade-off: needs discipline to keep current. Alternative
   rejected: wiki (not versioned with code, not visible to agents). Source: user, 2026-11-10.
-- **Only two own skills ship in `.claude/skills/`: `security-review` and `record-decision`.**
-  What: both optional. No third-party skills are vendored (the 15 copies of `obra/superpowers`
+- ~~**Only two own skills ship in `.claude/skills/`: `security-review` and `record-decision`.**~~
+  **Superseded in part (2026-11-28):** `code-comments` is a third own skill, see the last bullet.
+  No third-party skills are vendored, and these two stay optional. Original: What: both optional. No third-party skills are vendored (the 15 copies of `obra/superpowers`
   and `mattpocock/skills`, `THIRD_PARTY.md` and `licenses/` were removed 2026-11-11), and
   `decision-first` and `update-ai-hub` were dropped. Why: collaborators install the skills they
   like; committed copies forced one workflow on everyone, duplicated plugins people already had
@@ -39,6 +40,14 @@ hard rules, but each person already has their own agent rules, skills and habits
   more for every agent to read, and no guarantee an agent follows it. Alternative rejected: notes
   kept outside the repo (not pulled) and relying on commit messages (agents don't read them
   unprompted). Source: yannawatsomon in chat, 2026-11-28.
+- **Code carries comments, described in the `code-comments` skill, for every agent and
+  person.** What: `.claude/skills/code-comments/SKILL.md` says what a file header and method
+  comments contain; `AGENTS.md` points every agent to it. Comments are in English. Older files
+  get a header when they are next changed. Why: whoever continues the work, including the same
+  agent later, shouldn't have to rescan the codebase to learn what it does. Trade-off: more to
+  write and keep true; a stale comment misleads; nothing checks it automatically. Alternative
+  rejected: relying only on `ai/knowledge/` notes (further from the code, so they go stale
+  unnoticed). Source: yannawatsomon in chat, 2026-11-28.
 
 ## Open questions
 

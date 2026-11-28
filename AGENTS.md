@@ -42,6 +42,9 @@ Reasons: [`docs/decision/agent-boundaries.md`](docs/decision/agent-boundaries.md
   `ai/context/project.md` and `ai/context/changelog.md`.
 - A change to the flow, rules or structure that others need to know adds an entry to
   `ai/context/changelog.md` in the same PR.
+- Code you write or change carries comments as described in
+  [`.claude/skills/code-comments/SKILL.md`](.claude/skills/code-comments/SKILL.md). Any agent
+  reads that file before editing code.
 
 ## Reference (read when relevant, not required)
 
@@ -51,4 +54,4 @@ Reasons: [`docs/decision/agent-boundaries.md`](docs/decision/agent-boundaries.md
 | Project background, glossary | `ai/context/` |
 | How things work, gotchas | `ai/knowledge/` |
 | Procedures | `ai/playbooks/` |
-| Skills (optional) | `.claude/skills/` — `security-review` (bidding, money, auth, input) and `record-decision` |
+| Skills | `.claude/skills/` — `code-comments` (see Project facts); optional: `security-review` (bidding, money, auth, input) and `record-decision` |
