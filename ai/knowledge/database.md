@@ -46,6 +46,8 @@ before anything connects:
 - Development needs `DEV_DATABASE_URL`, whose database name carries `_dev`. Test needs
   `TEST_DATABASE_URL`, whose name carries `_test`.
 - The two must not be one database.
+- A URL's query may hold only `sslmode`, `sslrootcert` and `connect_timeout`, because Rails applies
+  query options over the host, port and database name.
 - Messages never show a URL.
 
 It covers Rails commands only. `psql` and other tools connect to whatever you give them.

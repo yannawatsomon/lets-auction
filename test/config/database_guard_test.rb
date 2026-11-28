@@ -72,6 +72,20 @@ class DatabaseGuardTest < ActiveSupport::TestCase
     assert_nil error.cause
   end
 
+  # Rails applies a URL's query options over its host, port and database name.
+  test "a query option that could move the connection is refused without echoing it" do
+    %w[database=railway dbname=railway host=other.example.invalid hostaddr=192.0.2.1 port=6000 service=live].each do |option|
+      error = refused("test", { "TEST_DATABASE_URL" => "#{TST}?sslmode=require&#{option}" })
+      assert_match(/TEST_DATABASE_URL has a query option/, error.message)
+      assert_no_match(/railway|other\.example|192\.0\.2\.1|6000|=live/, error.message)
+    end
+    refused("development", { "DEV_DATABASE_URL" => "#{DEV}?database=railway" })
+  end
+
+  test "query options that only affect how to connect are allowed" do
+    allowed("test", { "TEST_DATABASE_URL" => "#{TST}?sslmode=require&sslrootcert=system&connect_timeout=10" })
+  end
+
   test "the error never contains a URL" do
     error = refused("test", BOTH.merge("DATABASE_URL" => DEV))
     assert_no_match(/postgresql:|u:p/, error.message)
