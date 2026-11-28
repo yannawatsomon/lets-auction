@@ -1,40 +1,36 @@
-# SQLite. Versions 3.8.0 and up are supported.
-#   gem install sqlite3
-#
-#   Ensure the SQLite 3 gem is defined in your Gemfile
-#   gem "sqlite3"
-#
+# PostgreSQL (docs/decision/stack.md). Local URLs come from .env (see .env.example) and are
+# checked by config/database_guard.rb before anything connects.
 default: &default
-  adapter: sqlite3
+  adapter: postgresql
+  encoding: unicode
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  timeout: 5000
 
 development:
   <<: *default
-  database: storage/development.sqlite3
+  url: <%= ENV["DEV_DATABASE_URL"] %>
 
-# Warning: The database defined as "test" will be erased and
-# re-generated from your development database when you run "rake".
-# Do not set this db to the same as development or production.
+# Erased and rebuilt by the tests.
 test:
   <<: *default
-  database: storage/test.sqlite3
+  url: <%= ENV["TEST_DATABASE_URL"] %>
 
-# Store production database in the storage/ directory, which by default
-# is mounted as a persistent Docker volume in config/deploy.yml.
+# Railway sets APP_DATABASE_URL (not DATABASE_URL, which Rails would apply by itself). Cache,
+# queue and cable are databases beside it on the same server.
+<% app = ENV["APP_DATABASE_URL"].to_s %>
+<% beside = ->(name) { app.empty? ? "" : URI.parse(app).tap { |u| u.path = "/#{name}" }.to_s } %>
 production:
   primary:
     <<: *default
-    database: storage/production.sqlite3
+    url: <%= app %>
   cache:
     <<: *default
-    database: storage/production_cache.sqlite3
+    url: <%= beside.call("lets_auction_cache") %>
     migrations_paths: db/cache_migrate
   queue:
     <<: *default
-    database: storage/production_queue.sqlite3
+    url: <%= beside.call("lets_auction_queue") %>
     migrations_paths: db/queue_migrate
   cable:
     <<: *default
-    database: storage/production_cable.sqlite3
+    url: <%= beside.call("lets_auction_cable") %>
     migrations_paths: db/cable_migrate

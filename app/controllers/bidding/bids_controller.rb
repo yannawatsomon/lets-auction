@@ -19,7 +19,8 @@ module Bidding
 
     def index
       @page = [ params[:page].to_i, 1 ].max
-      rows = Bid.where(user_id: current_user.id).includes(lot: :auction).order(created_at: :desc)
+      # id breaks ties: PostgreSQL returns equal sort keys in any order, so pages could repeat rows.
+      rows = Bid.where(user_id: current_user.id).includes(lot: :auction).order(created_at: :desc, id: :desc)
         .limit(PER_PAGE + 1).offset((@page - 1) * PER_PAGE).to_a
       @next_page = rows.size > PER_PAGE
       @bids = rows.first(PER_PAGE)

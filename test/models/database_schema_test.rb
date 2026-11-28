@@ -1,0 +1,39 @@
+# Protects what the bidding rules need from the database itself: the check constraints, the
+# partial unique indexes and the foreign keys (docs/decision/bidding.md, docs/decision/stack.md).
+require "test_helper"
+
+class DatabaseSchemaTest < ActiveSupport::TestCase
+  CHECKS = {
+    "auctions" => %w[auctions_cancel_has_reason auctions_ends_after_starts auctions_english_invite_only
+                     auctions_status_valid auctions_type_valid auctions_visibility_valid],
+    "auction_lots" => %w[auction_lots_increment_positive auction_lots_max_ten
+                         auction_lots_min_price_positive auction_lots_status_valid],
+    "auction_participants" => %w[participants_invite_has_inviter participants_source_valid
+                                 participants_status_matches_source participants_status_valid],
+    "bids" => %w[bids_idempotency_key_length bids_type_valid]
+  }.freeze
+
+  def db = ActiveRecord::Base.connection
+
+  test "runs on PostgreSQL" do
+    assert_equal "PostgreSQL", db.adapter_name
+  end
+
+  test "keeps every check constraint" do
+    CHECKS.each { |table, names| assert_equal names, db.check_constraints(table).map(&:name).sort }
+  end
+
+  test "keeps the partial unique indexes bidding relies on" do
+    [ [ "auction_lots", "one_open_lot_per_item" ], [ "bids", "one_sealed_bid_per_user" ] ].each do |table, name|
+      index = db.indexes(table).find { |i| i.name == name }
+      assert index&.unique && index.where.present?, name
+    end
+  end
+
+  test "keeps the foreign keys and stores audit data as jsonb" do
+    pairs = CHECKS.keys.flat_map { |t| db.foreign_keys(t).map { |k| [ k.from_table, k.column ] } }.sort
+    assert_equal [ %w[auction_lots auction_id], %w[auction_lots leader_bid_id],
+                   %w[auction_participants auction_id], %w[bids lot_id] ], pairs
+    assert_equal "jsonb", db.columns("audit_logs").find { |c| c.name == "data" }.sql_type
+  end
+end

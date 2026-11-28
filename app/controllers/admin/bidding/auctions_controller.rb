@@ -1,3 +1,4 @@
+# Admin pages for building, scheduling and cancelling auctions (docs/decision/bidding.md).
 module Admin
   module Bidding
     class AuctionsController < BaseController
@@ -8,7 +9,8 @@ module Admin
       def index
         @page = [ params[:page].to_i, 1 ].max
         @status = params[:status].presence_in(Auction.statuses.keys)
-        scope = Auction.order(starts_at: :desc)
+        # id breaks ties: PostgreSQL returns equal sort keys in any order, so pages could repeat rows.
+        scope = Auction.order(starts_at: :desc, id: :desc)
         scope = scope.where(status: @status) if @status
         @auctions = scope.includes(:lots).limit(PER_PAGE + 1).offset((@page - 1) * PER_PAGE).to_a
         @next_page = @auctions.size > PER_PAGE
@@ -18,7 +20,8 @@ module Admin
       def show
         @available_items = AuctionItems.approved.reject { |i| @auction.item_ids.include?(i.id) }
         @busy_item_ids = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).where.not(auction_id: @auction.id).pluck(:item_id)
-        @participants = @auction.participants.order(:created_at).limit(200)
+        # id breaks ties, so the first 200 are always the same 200.
+        @participants = @auction.participants.order(:created_at, :id).limit(200)
         @invitable_users = @auction.english? ? AuctionParticipant.invitable_users(@auction) : []
       end
 

@@ -7,7 +7,8 @@ module Bidding
 
     def index
       @page = [ params[:page].to_i, 1 ].max
-      rows = Auction.listed_for_buyers.order(:starts_at).includes(:lots).limit(PER_PAGE + 1).offset((@page - 1) * PER_PAGE).to_a
+      # id breaks ties: PostgreSQL returns equal sort keys in any order, so pages could repeat rows.
+      rows = Auction.listed_for_buyers.order(:starts_at, :id).includes(:lots).limit(PER_PAGE + 1).offset((@page - 1) * PER_PAGE).to_a
       @next_page = rows.size > PER_PAGE
       @auctions = rows.first(PER_PAGE)
     end

@@ -1,9 +1,9 @@
 # Stops development and test from using a database they could erase or that belongs to someone
 # else (docs/specs/2026-11-28-foundation-design.md).
 #
-# Connects: nothing calls it yet; the PostgreSQL switch adds config/initializers/database_guard.rb.
-#   It judges the URLs config/database.yml will read. Plain Ruby, loaded with require (outside
-#   autoload) so it can run while Rails is still starting.
+# Connects: config/initializers/database_guard.rb calls it while Rails starts. It judges the URLs
+#   config/database.yml reads. Plain Ruby, loaded with require (outside autoload) so it can run
+#   during startup.
 # Rules: development and test only. DATABASE_URL and PRIMARY_DATABASE_URL must be unset. Test
 #   needs TEST_DATABASE_URL, development needs DEV_DATABASE_URL. A development database name
 #   carries _dev and a test one _test, so neither can be the live database on the same server
