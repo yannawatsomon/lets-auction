@@ -8,6 +8,17 @@ Use your own workflow, skills and habits. This file holds only the few rules tha
 shared, hard-to-undo things. Everything else (when to commit, when to ask, which skills to use)
 is your own choice.
 
+## Read first
+
+Before planning, creating issues or editing code, read:
+
+1. [`ai/context/project.md`](ai/context/project.md): where the product is going (Thai).
+2. [`ai/context/changelog.md`](ai/context/changelog.md): what changed and what is being
+   reworked (Thai). Read it again after every pull.
+
+On product direction they win over older design drafts, specs, plans and issues. The code may
+still follow the old design. If you find a conflict, tell your user.
+
 ## Hard rules
 
 Reasons: [`docs/decision/agent-boundaries.md`](docs/decision/agent-boundaries.md).
@@ -27,7 +38,10 @@ Reasons: [`docs/decision/agent-boundaries.md`](docs/decision/agent-boundaries.md
 - Branch names: `<github-handle>-<type>-[<issue>-]<detail>` (CI rejects others). Details in
   [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - CI runs `bin/rails db:test:prepare test`, `bin/rubocop` and `bin/brakeman`.
-- Files are written in English; Thai is welcome in discussion and in `ai/context/glossary.md`.
+- Files are written in English; Thai is welcome in discussion and in `ai/context/glossary.md`,
+  `ai/context/project.md` and `ai/context/changelog.md`.
+- A change to the flow, rules or structure that others need to know adds an entry to
+  `ai/context/changelog.md` in the same PR.
 
 ## Reference (read when relevant, not required)
 

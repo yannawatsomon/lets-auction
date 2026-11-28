@@ -108,8 +108,11 @@ building anything new.
   only gate. Why: no collateral system exists; the admin chooses who is invited. Trade-off: a
   winner who never pays costs time (the lot passes to the next rank). Source: confirmed by
   @guy127, 2026-11-11 ("not yet"; revisit before real high-value use).
-- **Only onboarded buyers can join; the grade decides the participant list; no deposit.**
-  What: a buyer can register for a sealed event only after completing onboarding with grade
+- ~~**Only onboarded buyers can join; the grade decides the participant list; no deposit.**~~
+  **Superseded in part (2026-11-28):** the grade no longer decides; a user needs the bidding
+  right, see [`product-direction.md`](product-direction.md). No deposit and "checked at
+  registration or invite, not on every bid" still hold. The code still checks the grade.
+  Original: What: a buyer can register for a sealed event only after completing onboarding with grade
   A–D. The admin can invite to English lots only grade A buyers whose proof of income is
   approved. Registration (sealed) and invite + accept (English) still apply on top. No deposit.
   The grade is checked when the buyer registers or is invited, not on every bid. Why: everyone
@@ -118,7 +121,9 @@ building anything new.
 - **No separate auditor role; admins do all checking.** What: the roles are buyer, seller and
   admin only. Everything the SPEC gave an "auditor" (ผู้ตรวจสอบ) — viewing sealed rankings once a
   lot is closed, approving results, reading the audit log — is done by any one admin. Every such
-  action is written to `audit_logs`. Why: the team has no auditor. Trade-off: no second person
+  action is written to `audit_logs`. **Changed (2026-11-28):** buyer and seller are rights on
+  one account, see [`product-direction.md`](product-direction.md); there is still no auditor.
+  Why: the team has no auditor. Trade-off: no second person
   checks an admin; the audit log is the only trail. Alternative rejected: an `auditor` role or
   two-admin approval. Source: @guy127 in chat, 2026-11-11.
 - **No two-admin reveal and no commitment hash.** What: one admin can view sealed rankings
@@ -157,7 +162,9 @@ building anything new.
   2026-11-21 — implemented (`app/services/bidding/bid_request.rb`).
 - **No OTP, deposit, credit limit or per-bid tier check in this milestone.** What: the
   onboarding grade is checked once, at registration or invite (see above), so the bid endpoint
-  only checks the participant status. Why: no SMS provider or collateral system exists yet;
+  only checks the participant status. **Changed (2026-11-28):** what is checked there becomes
+  the bidding right instead of the grade, see [`product-direction.md`](product-direction.md).
+  Why: no SMS provider or collateral system exists yet;
   `scope.md` proposes no deposit for Milestone 1. Trade-off: no protection against a winner who
   doesn't pay (mitigated by "next rank pays" above). Alternative rejected: SPEC's OTP +
   credit-lock flow (blocked on providers and on the collateral decision). Source: draft; SPEC

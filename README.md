@@ -1,12 +1,14 @@
 # lets-auction
 
-> TODO: one-line description. See [`ai/context/project.md`](ai/context/project.md).
+> An auction website: anyone browses, verified users bid, admins run the auctions.
+> Direction: [`ai/context/project.md`](ai/context/project.md) (Thai).
 
 Ruby on Rails app, deployed to Railway from `main`. Continues the earlier `we-auction` repo.
 
 ## Status
 
-Early. Scaffolded 2026-11-11; scope is not written down yet — see
+Early; most features run on mock data. The foundation is being reworked (2026-11-28): see
+[`ai/context/changelog.md`](ai/context/changelog.md) and
 [`docs/decision/`](docs/decision/README.md).
 
 ## Run it

@@ -1,6 +1,6 @@
 # User onboarding
 
-**Status:** Decided (2026-11-11) · **Effort:** M · **Deadline risk:** Medium — buyers can't join any auction until onboarding exists
+**Status:** Decided (2026-11-11), partly superseded (2026-11-28) · **Effort:** M · **Deadline risk:** Medium — buyers can't join any auction until onboarding exists
 
 ## Context
 
@@ -12,16 +12,23 @@ It replaces the "no KYC" part of [`scope.md`](scope.md) and of
 [`bidding.md`](bidding.md) (no deposit still holds there).
 Tracked by the User Onboarding milestone (#15–#21, #66).
 
+**2026-11-28:** [`product-direction.md`](product-direction.md) changes who verifies identity and
+what unlocks bidding. The score no longer decides who may bid. The code still works the old way.
+
 ## Decisions
 
-- **Every buyer completes onboarding; sellers and admins skip it.** What: a buyer must reach
+- ~~**Every buyer completes onboarding; sellers and admins skip it.**~~ **Superseded
+  (2026-11-28):** sellers verify identity too; admins have a separate account, see
+  [`product-direction.md`](product-direction.md). Original: What: a buyer must reach
   `completed` before registering for a sealed event or being invited to an English lot.
   Browsing stays open. The rules in `bidding.md` still apply on top: register for sealed,
   invite + accept for English. Why: protects sellers on every auction type, not only the 20M THB lots.
   Trade-off: more friction before a buyer's first bid. Alternative rejected: English buyers
   only (sealed sellers stay unprotected); buyers and sellers (sellers don't need a credit
   check to list). Source: eyetanamas-max in chat, 2026-11-11.
-- **The credit grade decides which auctions a buyer can join.** What: A → sealed and English;
+- ~~**The credit grade decides which auctions a buyer can join.**~~ **Superseded
+  (2026-11-28):** an admin checks proof of assets once and passing allows bidding, with no
+  levels, see [`product-direction.md`](product-direction.md). Original: What: A → sealed and English;
   B, C, D → sealed only; E → no auctions yet. The grade decides who can be on the participant
   list: a buyer below the grade can't register (sealed) and the admin can't invite them
   (English, grade A only). It is checked at registration or invite, not on every bid. Why: ties the riskiest lots to the strongest profiles without a deposit.
@@ -64,7 +71,9 @@ Tracked by the User Onboarding milestone (#15–#21, #66).
   step 4 (the ID would be stored before consent). Source: eyetanamas-max in chat, 2026-11-12
   (#17).
 
-- **Grade A needs proof of income.** What: a buyer whose score reaches grade A must attach
+- ~~**Grade A needs proof of income.**~~ **Superseded (2026-11-28):** everyone who wants to bid
+  sends proof of assets for an admin to check, see
+  [`product-direction.md`](product-direction.md). Original: What: a buyer whose score reaches grade A must attach
   proof of income before the admin can invite them to English lots. Why: income is
   self-declared and carries the most weight, and English lots are 20M THB or more. Trade-off:
   a file upload and an admin review step. Accepted: one of a salary slip, a 6-month bank
@@ -129,6 +138,8 @@ Score v1 (`score_version = 1`):
 | Occupation | 25 | government / state enterprise → 25 · private employee → 21 · business owner → 17 · retired → 13 · freelancer → 10 · student / other → 4 |
 | Total work experience | 15 | ≥ 10 years → 15 · 5–9 → 11 · 2–4 → 7 · < 2 → 3 |
 | Phone verified by OTP | 10 | 0 in Milestone 1 (no OTP) |
+
+The "Can join" column is superseded (2026-11-28) and describes the current code only.
 
 | Grade | Score | Can join |
 |---|---|---|
