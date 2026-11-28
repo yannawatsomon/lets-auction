@@ -21,13 +21,23 @@ scaffolded as a Rails app in this repo (`lets-auction`).
   on the bids table can be restricted, data survives deploys, and the Milestone 1 design draft
   assumes it. Trade-off: everyone who runs the app installs PostgreSQL, and the Railway service
   costs money by usage. Alternative rejected: SQLite on a Railway volume (one instance only, no
-  row locks). Source: yannawatsomon in chat, 2026-11-28. The code still uses SQLite.
-- **Development and test databases are on Railway, separate from production.** What: a second
+  row locks). Source: yannawatsomon in chat, 2026-11-28. In the code since foundation PR 1.
+- ~~**Development and test databases are on Railway, separate from production.**~~
+  **Superseded (2026-11-29):** one service holds them all, see the next bullet. What: a second
   PostgreSQL service reached over its public address; the URL is a local secret, never
   committed. CI uses its own database. Why: nothing to install beyond the app itself. Trade-off:
   needs a network connection, tests run slower, and traffic to the service costs money.
   Alternative rejected: PostgreSQL in a local Docker container, or installed in WSL. Source:
   yannawatsomon in chat, 2026-11-28.
+- **One PostgreSQL service for the live site, development and test.** What: the production Railway
+  PostgreSQL service also holds each developer's databases (`lets_auction_dev_<handle>`,
+  `lets_auction_test_<handle>`), reached over its public address; the URL is a local secret. The
+  app refuses a development or test database whose name lacks `_dev` or `_test`. CI uses its own
+  database. Why: one service to run and pay for. Trade-off: the URL carries the server's
+  administrator password, so whoever holds `.env` can read, change or delete live data;
+  development load and mistakes reach the live server; the name rule only covers this app, not
+  other database tools. Alternative rejected: a second PostgreSQL service for development. Source:
+  yannawatsomon in chat, 2026-11-29.
 - **Rails views with Hotwire; no separate frontend.** What: server-rendered pages, importmap,
   Stimulus and Action Cable. A JavaScript library for the 2.5D or 3D landing page may be loaded
   for that page. Why: one application and one thing for the team to learn. Trade-off: fewer

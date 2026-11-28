@@ -7,8 +7,9 @@ module Bidding
     before_action :require_login
 
     def index
+      # id breaks ties, so the newest 50 are always the same 50.
       @invitations = AuctionParticipant.via_invited.where(user_id: current_user.id)
-        .where.not(status: "revoked").includes(:auction).order(created_at: :desc).limit(50)
+        .where.not(status: "revoked").includes(:auction).order(created_at: :desc, id: :desc).limit(50)
     end
 
     def accept

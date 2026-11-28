@@ -10,9 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_000000) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
   create_table "auction_lots", force: :cascade do |t|
-    t.integer "auction_id", null: false
+    t.bigint "auction_id", null: false
     t.bigint "item_id", null: false
     t.integer "lot_no", null: false
     t.bigint "min_price_cents", null: false
@@ -26,16 +29,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
     t.index ["auction_id", "item_id"], name: "index_auction_lots_on_auction_id_and_item_id", unique: true
     t.index ["auction_id", "lot_no"], name: "index_auction_lots_on_auction_id_and_lot_no", unique: true
     t.index ["auction_id"], name: "index_auction_lots_on_auction_id"
-    t.index ["item_id"], name: "one_open_lot_per_item", unique: true, where: "status IN ('scheduled', 'live', 'closed')"
+    t.index ["item_id"], name: "one_open_lot_per_item", unique: true, where: "((status)::text = ANY ((ARRAY['scheduled'::character varying, 'live'::character varying, 'closed'::character varying])::text[]))"
     t.index ["leader_bid_id"], name: "index_auction_lots_on_leader_bid_id"
     t.check_constraint "bid_increment_cents IS NULL OR bid_increment_cents > 0", name: "auction_lots_increment_positive"
-    t.check_constraint "lot_no BETWEEN 1 AND 10", name: "auction_lots_max_ten"
+    t.check_constraint "lot_no >= 1 AND lot_no <= 10", name: "auction_lots_max_ten"
     t.check_constraint "min_price_cents > 0", name: "auction_lots_min_price_positive"
-    t.check_constraint "status IN ('scheduled', 'live', 'closed', 'sold', 'unsold', 'cancelled')", name: "auction_lots_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['scheduled'::character varying, 'live'::character varying, 'closed'::character varying, 'sold'::character varying, 'unsold'::character varying, 'cancelled'::character varying]::text[])", name: "auction_lots_status_valid"
   end
 
   create_table "auction_participants", force: :cascade do |t|
-    t.integer "auction_id", null: false
+    t.bigint "auction_id", null: false
     t.bigint "user_id", null: false
     t.string "source", null: false
     t.string "status", null: false
@@ -49,10 +52,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
     t.index ["auction_id", "user_id"], name: "index_auction_participants_on_auction_id_and_user_id", unique: true
     t.index ["auction_id"], name: "index_auction_participants_on_auction_id"
     t.index ["user_id", "status"], name: "index_auction_participants_on_user_id_and_status"
-    t.check_constraint "(source = 'registered' AND status IN ('registered', 'revoked')) OR (source = 'invited' AND status IN ('invited', 'accepted', 'revoked'))", name: "participants_status_matches_source"
-    t.check_constraint "source <> 'invited' OR invited_by_id IS NOT NULL", name: "participants_invite_has_inviter"
-    t.check_constraint "source IN ('registered', 'invited')", name: "participants_source_valid"
-    t.check_constraint "status IN ('registered', 'invited', 'accepted', 'revoked')", name: "participants_status_valid"
+    t.check_constraint "source::text <> 'invited'::text OR invited_by_id IS NOT NULL", name: "participants_invite_has_inviter"
+    t.check_constraint "source::text = 'registered'::text AND (status::text = ANY (ARRAY['registered'::character varying, 'revoked'::character varying]::text[])) OR source::text = 'invited'::text AND (status::text = ANY (ARRAY['invited'::character varying, 'accepted'::character varying, 'revoked'::character varying]::text[]))", name: "participants_status_matches_source"
+    t.check_constraint "source::text = ANY (ARRAY['registered'::character varying, 'invited'::character varying]::text[])", name: "participants_source_valid"
+    t.check_constraint "status::text = ANY (ARRAY['registered'::character varying, 'invited'::character varying, 'accepted'::character varying, 'revoked'::character varying]::text[])", name: "participants_status_valid"
   end
 
   create_table "auctions", force: :cascade do |t|
@@ -70,12 +73,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["status", "starts_at"], name: "index_auctions_on_status_and_starts_at"
-    t.check_constraint "auction_type <> 'english' OR visibility = 'invite_only'", name: "auctions_english_invite_only"
-    t.check_constraint "auction_type IN ('sealed_first_price', 'english')", name: "auctions_type_valid"
+    t.check_constraint "auction_type::text <> 'english'::text OR visibility::text = 'invite_only'::text", name: "auctions_english_invite_only"
+    t.check_constraint "auction_type::text = ANY (ARRAY['sealed_first_price'::character varying, 'english'::character varying]::text[])", name: "auctions_type_valid"
     t.check_constraint "ends_at > starts_at", name: "auctions_ends_after_starts"
-    t.check_constraint "status <> 'cancelled' OR cancel_reason IS NOT NULL", name: "auctions_cancel_has_reason"
-    t.check_constraint "status IN ('draft', 'scheduled', 'live', 'awaiting_approval', 'published', 'cancelled')", name: "auctions_status_valid"
-    t.check_constraint "visibility IN ('public', 'invite_only')", name: "auctions_visibility_valid"
+    t.check_constraint "status::text <> 'cancelled'::text OR cancel_reason IS NOT NULL", name: "auctions_cancel_has_reason"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'scheduled'::character varying, 'live'::character varying, 'awaiting_approval'::character varying, 'published'::character varying, 'cancelled'::character varying]::text[])", name: "auctions_status_valid"
+    t.check_constraint "visibility::text = ANY (ARRAY['public'::character varying, 'invite_only'::character varying]::text[])", name: "auctions_visibility_valid"
   end
 
   create_table "audit_logs", force: :cascade do |t|
@@ -83,24 +86,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
     t.string "action", null: false
     t.string "entity_type", null: false
     t.bigint "entity_id", null: false
-    t.json "data", default: {}, null: false
+    t.jsonb "data", default: {}, null: false
     t.datetime "created_at", null: false
     t.index ["action", "created_at"], name: "index_audit_logs_on_action_and_created_at"
     t.index ["entity_type", "entity_id"], name: "index_audit_logs_on_entity_type_and_entity_id"
   end
 
   create_table "bids", force: :cascade do |t|
-    t.integer "lot_id", null: false
+    t.bigint "lot_id", null: false
     t.bigint "user_id", null: false
     t.string "auction_type", null: false
     t.text "amount_cents", null: false
     t.string "idempotency_key", null: false
     t.datetime "created_at", null: false
     t.index ["lot_id", "created_at"], name: "index_bids_on_lot_id_and_created_at"
-    t.index ["lot_id", "user_id"], name: "one_sealed_bid_per_user", unique: true, where: "auction_type = 'sealed_first_price'"
+    t.index ["lot_id", "user_id"], name: "one_sealed_bid_per_user", unique: true, where: "((auction_type)::text = 'sealed_first_price'::text)"
     t.index ["user_id", "idempotency_key"], name: "index_bids_on_user_id_and_idempotency_key", unique: true
-    t.check_constraint "auction_type IN ('sealed_first_price', 'english')", name: "bids_type_valid"
-    t.check_constraint "length(idempotency_key) BETWEEN 1 AND 200", name: "bids_idempotency_key_length"
+    t.check_constraint "auction_type::text = ANY (ARRAY['sealed_first_price'::character varying, 'english'::character varying]::text[])", name: "bids_type_valid"
+    t.check_constraint "length(idempotency_key::text) >= 1 AND length(idempotency_key::text) <= 200", name: "bids_idempotency_key_length"
   end
 
   add_foreign_key "auction_lots", "auctions"

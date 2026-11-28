@@ -1,3 +1,5 @@
+# CI for pull requests and main: security scans, lint and tests on PostgreSQL. Railway waits for it
+# before deploying main (docs/decision/deployment.md).
 name: CI
 
 on:
@@ -68,12 +70,21 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    # A throwaway server for this job, on the live server's major version. It asks for no password
+    # (trust): only this job can reach it, and it is gone when the job ends.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Install packages
         run: |
@@ -92,9 +103,19 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
+          TEST_DATABASE_URL: postgresql://postgres@localhost:5432/lets_auction_test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
+
+      # What a deploy does on its first boot (bin/docker-entrypoint), on the job's own server.
+      - name: Prepare the production databases
+        env:
+          RAILS_ENV: production
+          APP_DATABASE_URL: postgresql://postgres@localhost:5432/lets_auction_production
+          SECRET_KEY_BASE_DUMMY: "1"
+        run: |
+          bin/rails db:prepare
+          bin/rails runner 'missing = [ Auction, SolidCache::Entry, SolidQueue::Job, SolidCable::Message ].reject(&:table_exists?); abort "missing tables: #{missing.join(", ")}" if missing.any?'
 
       - name: Test catalog JavaScript behavior
         run: node --test test/javascript/*_test.mjs

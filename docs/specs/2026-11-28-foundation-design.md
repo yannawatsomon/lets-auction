@@ -32,8 +32,8 @@ Decisions this builds on: [`product-direction.md`](../decision/product-direction
 
 - Losing a tested bidding rule (concurrency, sealed secrecy, append-only bids, own-item block).
 - Any real personal data, password, key or database URL in this public repo.
-- A development machine or a test run connected to the production database (preparing the test
-  database erases it).
+- A development machine or a test run using the live site's database (preparing the test database
+  erases it). Changed 2026-11-29: they share its server, in databases of their own.
 - A default or seeded admin password in production.
 
 ## Constraints
@@ -60,19 +60,20 @@ Decisions this builds on: [`product-direction.md`](../decision/product-direction
   `APP_DATABASE_URL` (changed while planning: Rails applies `DATABASE_URL` by itself, so setting
   it early would stop today's app). Solid Cache, Queue and Cable stay on their own databases on
   the same server.
-- Development and test use a second Railway PostgreSQL service, never the production one, over
-  its public TCP address. Region: Singapore, close to the developers. Each person's URL sits in a
-  git-ignored local file; `.env.example` shows placeholders (`.gitignore` ignores `/.env*`
-  today, so the example needs an exception, and the file needs something to load it). Development
-  and test use different
-  database names, with a per-person suffix so people sharing the server don't collide. The app
-  refuses to run tests when the test URL is missing. CI keeps its own PostgreSQL service.
+- Development and test use databases of their own on the production PostgreSQL server, over its
+  public TCP address (changed 2026-11-29 by the lead: no second service). Their names carry `_dev`
+  or `_test` plus a per-person suffix, and the app refuses other names, so the live database can't
+  be picked by mistake. Each person's URL sits in a git-ignored local file; `.env.example` shows
+  placeholders (`.gitignore` ignores `/.env*` today, so the example needs an exception, and the
+  file needs something to load it). The app refuses to run tests when the test URL is missing. CI
+  keeps its own PostgreSQL service.
 - CI test job gets a PostgreSQL service. `Dockerfile` installs the PostgreSQL client libraries.
 - Replace the old migrations with one baseline for the five existing tables.
 - Run the concurrency tests against real row locks.
 - README and `ai/knowledge/` say how to connect a local checkout to the development database.
 - Railway, before merging: add the PostgreSQL service, set `/up` as health check, set the
-  database variables, confirm the three `ACTIVE_RECORD_ENCRYPTION_*` variables exist.
+  database variables, confirm the three `ACTIVE_RECORD_ENCRYPTION_*` variables exist. State on
+  2026-11-29: `deployment.md`.
 - Done when: CI is green on PostgreSQL and the deployed site starts.
 
 ### PR 2: accounts and login
@@ -133,9 +134,7 @@ and how the extra databases for cache, queue and cable are configured.
 ## Needed from the lead
 
 - Ruby from `.ruby-version` installed in WSL.
-- Agreement from the Railway account owner for the cost of two database services and of traffic
-  to the development one.
-- Before the production database is created: keep the app in US West, or move app and database
-  to Singapore (moving a database later causes downtime). The production database goes in the
-  app's region.
+- Agreement from the Railway account owner for the cost of the database service and of public
+  traffic from development.
+- Region: decided 2026-11-28, app and database in Singapore.
 - Before step 2: which documents prove identity and assets. Before step 3: file storage.

@@ -2,8 +2,8 @@ require "test_helper"
 
 # #37 — bids arriving at the same moment, each on its own database connection (no shared test
 # transaction), released together by a barrier. This is closer to two real requests than the
-# unit tests, which share Rails' test connection. SQLite runs write transactions as IMMEDIATE;
-# on Postgres the lot row lock does the same job. Either way the invariants below must hold.
+# unit tests, which share Rails' test connection. PostgreSQL row locks and unique indexes decide
+# who goes first; the invariants below must hold whichever bid that is.
 class BiddingConcurrencyTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
@@ -68,6 +68,76 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     a.schedule!
     BUYERS.each { |id| AuctionParticipant.invite!(auction: a, user: MockData.user(id), admin: ADMIN).accept!(user: MockData.user(id)) }
     [ a, lot ]
+  end
+
+  # Waits until another connection to this database is blocked on a lock.
+  def wait_for_blocked_connection
+    sql = "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+    deadline = Time.current + 20.seconds
+    # uncached: the query cache would keep answering with the first count.
+    until ActiveRecord::Base.uncached { ActiveRecord::Base.connection.select_value(sql) }.positive?
+      flunk "nothing waited for the lot lock" if Time.current > deadline
+      sleep 0.05
+    end
+  end
+
+  test "a locked lot cannot be locked by a second connection" do
+    _auction, lot = sealed_lot
+    held = Queue.new
+    release = Queue.new
+    holder = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        AuctionLot.transaction do
+          AuctionLot.find(lot.id).lock!
+          held << true
+          release.pop
+        end
+      end
+    end
+    held.pop
+    assert_raises(ActiveRecord::LockWaitTimeout) do
+      AuctionLot.transaction { AuctionLot.lock("FOR UPDATE NOWAIT").find(lot.id) }
+    end
+  ensure
+    release&.push(true)
+    holder&.join
+  end
+
+  test "english: a bid that waits for the lot is judged against the price committed meanwhile" do
+    a, lot = english_lot
+    now = a.starts_at + 1.minute
+    price = Baht.format(lot.min_price_cents)
+    held = Queue.new
+    release = Queue.new
+    # Stands in for a bid that takes the lock first and moves the price before letting go.
+    holder = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        AuctionLot.transaction do
+          row = AuctionLot.find(lot.id).lock!
+          held << true
+          release.pop
+          row.update_columns(current_price_cents: lot.min_price_cents, bid_count: 1)
+        end
+      end
+    end
+    held.pop
+    late = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: MockData.user(21), amount_text: price, idempotency_key: "late", now:)
+        "accepted"
+      rescue Bidding::Error => e
+        e.code
+      end
+    end
+    wait_for_blocked_connection
+    release.push(true)
+
+    assert_equal "bid_too_low", late.value
+    assert_equal 0, lot.bids.count
+  ensure
+    release&.push(true)
+    holder&.join
+    late&.join
   end
 
   test "sealed: the same buyer submitting twice at once gets exactly one bid" do

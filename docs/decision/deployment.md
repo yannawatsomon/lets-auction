@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — the production database service isn't created yet
+**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — database backups are off
 
 ## Context
 
@@ -14,12 +14,21 @@ The app needs a public URL. The owner already connected the repo to Railway.
   releasable. Alternative rejected: manual deploys. Source: user statement, 2026-11-11.
 - **`main` is protected and CI must pass before merge**, so a red build cannot be merged and
   deployed. See `repo-and-collaboration.md`.
+- **App and database run in Singapore, with `/up` as the health check.** What: the app service
+  moved from US West; a deployment replaces the running one only after `/up` answers. Why: close
+  to the developers, and a broken release stays offline. Trade-off: none recorded. Alternative
+  rejected: staying in US West. Source: yannawatsomon in chat, 2026-11-28.
+- **The app service sets `PORT=80`.** What: a Railway variable. Why: the container listens on 80
+  (Thruster in front of Puma) and Railway sends its health check to `PORT`; without it a
+  deployment failed the check (2026-11-28) and passed once it was set. Trade-off: a recreated
+  service needs the variable again. Alternative rejected: removing the health check. Source:
+  yannawatsomon in chat, 2026-11-29.
 - The generator's Kamal config (`config/deploy.yml`, `.kamal/`) is not the deploy path; Railway
   is. Leave it alone unless Kamal is adopted deliberately.
 
 ## Rules / examples
 
-- Secrets (`RAILS_MASTER_KEY`, `DATABASE_URL`, ...) are Railway variables, never committed.
+- Secrets (`SECRET_KEY_BASE`, `APP_DATABASE_URL`, ...) are Railway variables, never committed.
   `config/master.key` is git-ignored and stays that way.
 - Optional Railway variable `MOCK_PRODUCT_ONBOARDING=true` shows the mock product-onboarding
   pages in production (sellers only; see `product-onboarding.md`). Unset by default.
@@ -33,18 +42,19 @@ The app needs a public URL. The owner already connected the repo to Railway.
   `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`
   (bids) and `SOLID_QUEUE_IN_PUMA=1` (auctions open/close on time). Demo data:
   `bin/rails bidding:demo_seed`. Steps: `ai/knowledge/bidding-demo-on-railway.md`.
-- The app's health endpoint is `/up` (whether Railway uses it as a health check is open).
+- The app connects through `APP_DATABASE_URL`. `bin/docker-entrypoint` runs `db:prepare` on every
+  boot: it builds the tables, and the cache, queue and cable databases beside the main one, when
+  they are missing. CI runs the same step on its own server. Don't set `DATABASE_URL` on the app:
+  Rails would apply it over the URL in `config/database.yml`.
 
 ## Open questions
 
 - Railway "Wait for CI" for the GitHub trigger: enabled? (The `main` rulesets already block
   merging red PRs, but the admin bypass, currently `always`, would still allow a direct push
   that deploys.) Checked 2026-11-28: "Wait for CI" is on.
-- Production database: PostgreSQL is decided (`stack.md`) but not created yet. Checked
-  2026-11-28: the Railway service has no volume and no database service, so data is lost on each
-  deploy. The app will read `APP_DATABASE_URL`, which can be set before the `pg` code ships.
-  Don't set `DATABASE_URL`: Rails applies it by itself and today's app would stop starting. Turn
-  on backups before real data. Steps: `docs/plans/2026-11-28-postgresql.md`.
-- Set `/up` as the Railway health check path so a failed deploy doesn't replace a working one.
-- Port mapping: the Rails 8 Dockerfile listens on 80 via Thruster; confirm Railway's `PORT`.
+- Turn on database backups before real data (not enabled on 2026-11-28).
+- The `ACTIVE_RECORD_ENCRYPTION_*` variables are not set on the app service (2026-11-28); set them
+  before real bidding.
+- A second Railway project also deploys `main`. Decide whether it stays before the `pg` change
+  merges: without `APP_DATABASE_URL` it can't start.
 - Custom domain, staging environment, rollback procedure.

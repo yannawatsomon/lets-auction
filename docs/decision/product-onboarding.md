@@ -124,7 +124,8 @@ client → `stack.md`.
   2026-11-25.
 - **Production file storage:** which S3-compatible service, and who approves the gem? Blocks
   the production half of #49.
-- **Database:** the row-lock rule cannot be tested on SQLite → `stack.md`.
+- ~~**Database:** the row-lock rule cannot be tested on SQLite.~~ PostgreSQL since 2026-11-28 →
+  `stack.md`.
 - **Users and auth** do not exist on `main` yet → `auth.md`, user-onboarding milestone (#16).
   Blocks #48 onward.
 - **Language of the design docs** (Thai vs English) → `README.md` open questions.

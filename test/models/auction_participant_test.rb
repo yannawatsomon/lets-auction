@@ -1,3 +1,4 @@
+# Who may join an auction and how invitations change state (docs/decision/bidding.md).
 require "test_helper"
 
 class AuctionParticipantTest < ActiveSupport::TestCase
@@ -154,8 +155,12 @@ class AuctionParticipantTest < ActiveSupport::TestCase
   test "database keeps status consistent with source and one row per user" do
     a = auction
     p = AuctionParticipant.register!(auction: a, user: C)
-    assert_raises(ActiveRecord::StatementInvalid) { p.update_columns(status: "accepted") }
-    dup = AuctionParticipant.new(auction: a, user_id: C.id, source: "registered", status: "registered", grade_at_entry: "C")
+    # A failed statement aborts the whole PostgreSQL transaction, so this one gets a savepoint
+    # and the test can keep using the database.
+    assert_raises(ActiveRecord::StatementInvalid) do
+      AuctionParticipant.transaction(requires_new: true) { p.update_columns(status: "accepted") }
+    end
+    dup =AuctionParticipant.new(auction: a, user_id: C.id, source: "registered", status: "registered", grade_at_entry: "C")
     assert_raises(ActiveRecord::RecordNotUnique) { dup.save!(validate: false) }
   end
 
