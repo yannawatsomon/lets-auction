@@ -27,11 +27,12 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
 - Encrypted attributes are filtered from logs automatically; the `amount` **request param** is
   filtered too (`config/initializers/filter_parameter_logging.rb`, #31). Keep it that way.
 - Append-only is enforced in the model (`readonly?` once saved, `before_update` /
-  `before_destroy` raise). `Bid.delete_all` / `update_all` skip callbacks, so never call them;
-  on Postgres the app's DB role should get no `UPDATE`/`DELETE` on `bids`. SQLite can't revoke
-  privileges, and triggers would be lost by `schema.rb`, so it's model-only for now.
-- `created_at` is written by Rails with microseconds (precision 6). On Postgres switch the
-  default to `clock_timestamp()` as the design draft says.
+  `before_destroy` raise). `Bid.delete_all` / `update_all` skip callbacks, so never call them.
+  The app's database role should also get no `UPDATE`/`DELETE` on `bids`. That is not set up (the
+  app connects as the PostgreSQL superuser), and a trigger would be lost by `schema.rb`, so the
+  rule is model-only for now.
+- `created_at` is written by Rails with microseconds (precision 6). The design draft makes
+  `clock_timestamp()` the column default; that is not done.
 - No SQL `ORDER BY amount`: the ciphertext sorts randomly. Always rank with `Bid.ranking`.
 
 ## Placing a sealed bid (#31)
@@ -57,9 +58,9 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
   (no extensions) → not the seller → not the current leader → amount ≥
   `AuctionLot#next_minimum_cents` (first bid = minimum price, then current price + increment)
   → insert → update `current_price_cents`, `leader_bid_id`, `bid_count` → audit log.
-- The lot update is a compare-and-set on `bid_count`; if another bid moved the lot first, the
-  bid is rolled back with `price_moved` (409). This keeps it correct even where row locks are
-  ignored (SQLite) — Rails 8 also runs SQLite write transactions as IMMEDIATE.
+- `lock!` makes a second bid on the lot wait, so it is judged against the committed price
+  (`bid_too_low`). The lot update is also a compare-and-set on `bid_count`: if the lot moved
+  anyway, the bid is rolled back with `price_moved` (409).
 - Error codes: `not_invited`, `bidding_closed`, `own_item`, `already_leading`, `bid_too_low`,
   `price_moved`, `idempotency_conflict`.
 - Gotcha for tests: `travel_to` drops sub-seconds, so `travel_to(auction.ends_at)` can land

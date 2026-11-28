@@ -15,7 +15,12 @@ Early; most features run on mock data. The foundation is being reworked (2026-11
 
 Ruby version is in `.ruby-version`. On Windows use WSL, with the checkout in the WSL filesystem.
 
+The app needs PostgreSQL. Before the first run, copy `.env.example` to `.env` and put in your own
+development and test database URLs; [`ai/knowledge/database.md`](ai/knowledge/database.md) says
+where they can come from.
+
 ```bash
+cp .env.example .env   # once, then edit it
 bin/setup      # installs gems, prepares the database, starts the server
 bin/dev        # start the server later
 bin/rails db:test:prepare test   # tests (what CI runs)

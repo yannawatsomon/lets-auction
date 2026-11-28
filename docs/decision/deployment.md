@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — the app doesn't use the PostgreSQL service yet, and backups are off
+**Status:** Decided · **Effort:** S · **Deadline risk:** Medium — database backups are off
 
 ## Context
 
@@ -28,7 +28,7 @@ The app needs a public URL. The owner already connected the repo to Railway.
 
 ## Rules / examples
 
-- Secrets (`RAILS_MASTER_KEY`, `DATABASE_URL`, ...) are Railway variables, never committed.
+- Secrets (`SECRET_KEY_BASE`, `APP_DATABASE_URL`, ...) are Railway variables, never committed.
   `config/master.key` is git-ignored and stays that way.
 - Optional Railway variable `MOCK_PRODUCT_ONBOARDING=true` shows the mock product-onboarding
   pages in production (sellers only; see `product-onboarding.md`). Unset by default.
@@ -42,17 +42,16 @@ The app needs a public URL. The owner already connected the repo to Railway.
   `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`
   (bids) and `SOLID_QUEUE_IN_PUMA=1` (auctions open/close on time). Demo data:
   `bin/rails bidding:demo_seed`. Steps: `ai/knowledge/bidding-demo-on-railway.md`.
-- The app's health endpoint is `/up` (whether Railway uses it as a health check is open).
+- The app connects through `APP_DATABASE_URL`. `bin/docker-entrypoint` runs `db:prepare` on every
+  boot: it builds the tables, and the cache, queue and cable databases beside the main one, when
+  they are missing. CI runs the same step on its own server. Don't set `DATABASE_URL` on the app:
+  Rails would apply it over the URL in `config/database.yml`.
 
 ## Open questions
 
 - Railway "Wait for CI" for the GitHub trigger: enabled? (The `main` rulesets already block
   merging red PRs, but the admin bypass, currently `always`, would still allow a direct push
   that deploys.) Checked 2026-11-28: "Wait for CI" is on.
-- Production database: the PostgreSQL 18 service exists with a volume (2026-11-28) and
-  `APP_DATABASE_URL` is set. The code still uses SQLite files, which are lost on each deploy,
-  until the `pg` change ships (`docs/plans/2026-11-28-postgresql.md`). Don't set `DATABASE_URL`
-  on the app: Rails applies it by itself and today's app would stop starting.
 - Turn on database backups before real data (not enabled on 2026-11-28).
 - The `ACTIVE_RECORD_ENCRYPTION_*` variables are not set on the app service (2026-11-28); set them
   before real bidding.

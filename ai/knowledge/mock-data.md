@@ -58,7 +58,7 @@ password (`session[:bidding_demo_unlocked]`). See `bidding-demo-on-railway.md`.
 - `auctions.created_by_id` and `auction_lots.item_id` have no foreign key yet. Mock items never
   change status, so an item added to a lot stays `approved` in the YAML; the partial unique
   index `one_open_lot_per_item` is what stops it being in two unfinished lots.
-- IDs are plain integers (SQLite default), not the design draft's UUIDs.
+- Primary keys are PostgreSQL `bigint`, not the design draft's UUIDs.
 - `auction_participants.user_id` / `invited_by_id` / `revoked_by_id` have no foreign key yet.
 - Store items live in memory and reset on server restart, so a lot can point at an item id the
   store no longer has; pages then show "สินค้า #<id>".

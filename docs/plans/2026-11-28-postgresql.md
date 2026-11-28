@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Ruby from `.ruby-version` (4.0.10). Run every command in WSL from the repository root.
-- Branch `yannawatsomon-refactor-postgresql`, cut from `main` after the documentation PR is merged.
+- Branch `yannawatsomon-refactor-switch-to-postgresql`, cut from `main` after the documentation PR is merged.
 - This repo is public: no password, key or database URL in git, logs or chat. Never print `.env`.
 - Never point development or tests at the live database (`railway`). Their database names carry
   `_dev` and `_test`.
@@ -57,7 +57,7 @@
 - Produces: `DatabaseGuard.check!(env_name: String, env: #[]) -> nil`, raises `DatabaseGuard::Unsafe`.
   Environment variables `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `PARALLEL_WORKERS`.
 
-- [ ] **Step 1: The lead writes `.env`** from `.env.example`, using the `DATABASE_PUBLIC_URL` of the `Postgres` service with the database name changed to `lets_auction_dev_<handle>` and `lets_auction_test_<handle>`. The agent does not read the file.
+- [ ] **Step 1: The lead writes `.env`** from `.env.example`, using the `DATABASE_URL` of the `Postgres` service (it has no `DATABASE_PUBLIC_URL`), with the private host replaced by the public TCP proxy address and the database name changed to `lets_auction_dev_<handle>` and `lets_auction_test_<handle>`. The agent does not read the file.
 - [ ] **Step 2: Write the failing test**
 
 ```ruby
@@ -256,7 +256,7 @@ end
 - Modify: `.github/workflows/ci.yml`, `Dockerfile`, `README.md`, `.gitignore` and `.dockerignore` (comments), `ai/knowledge/mock-data.md`, `ai/knowledge/bidding-bids.md`, `ai/context/changelog.md`, `docs/decision/stack.md`, `docs/decision/README.md`, `docs/decision/deployment.md`
 - Create: `ai/knowledge/database.md`
 
-- [ ] **Step 1:** CI `test` job: add a `postgres` service using PostgreSQL 18 (the live server's major version), password `postgres` (throwaway), port 5432, health check `pg_isready`; set `TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lets_auction_test` on the test step.
+- [ ] **Step 1:** CI `test` job: add a `postgres` service using PostgreSQL 18 (the live server's major version), no password (`trust`, throwaway server), port 5432, health check `pg_isready`; set `TEST_DATABASE_URL: postgresql://postgres@localhost:5432/lets_auction_test` on the test step.
 - [ ] **Step 2:** `Dockerfile`: in the base stage replace `sqlite3` with `postgresql-client`; add `libpq-dev` to the build stage.
 - [ ] **Step 3:** `ai/knowledge/database.md`: the shared Railway server and its risks, `.env`, per-person database names, the guard's rules, `bin/rails db:prepare`, why tests are slow from a laptop and that CI runs the full suite, and that revoking `UPDATE`/`DELETE` on `bids` is still not done. Link it from `ai/knowledge/README.md`.
 - [ ] **Step 4:** README "Run it" gains the `.env` step. Remove or correct the SQLite statements in the listed knowledge and decision files.

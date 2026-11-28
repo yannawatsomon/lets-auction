@@ -25,6 +25,9 @@ This repo is **public** — never commit secrets, tokens, `.env` files or person
 Ruby version is in `.ruby-version`. On Windows use WSL and keep the checkout in the WSL
 filesystem (`~/`), not `/mnt/c` — see `ai/knowledge/rails-wsl-gotchas.md`.
 
+The app needs PostgreSQL. Copy `.env.example` to `.env` and fill in your database URLs first
+(`ai/knowledge/database.md`).
+
 ```bash
 bin/setup
 bin/dev
