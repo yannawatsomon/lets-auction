@@ -1,6 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import { CatalogRefreshLoop } from "catalog_refresh_loop"
 
+// Keeps the catalog current (docs/decision/product-catalog.md): every 30 seconds it fetches the
+// same URL and replaces each "results" region (the home page stage and the lists). It waits while
+// the page is hidden, a dialog is open or focus is inside a region.
 export default class extends Controller {
   static targets = ["results", "updatedAt", "error", "retry"]
   static values = { url: String, enabled: { type: Boolean, default: true } }
@@ -31,7 +34,8 @@ export default class extends Controller {
 
   canRefresh() {
     return this.element.isConnected && !document.hidden &&
-      !this.element.querySelector("dialog[open]") && !this.resultsTarget.contains(document.activeElement)
+      !this.element.querySelector("dialog[open]") &&
+      !this.resultsTargets.some(target => target.contains(document.activeElement))
   }
 
   retry() {
@@ -48,11 +52,18 @@ export default class extends Controller {
     const html = await response.text()
     if (signal.aborted || !this.canRefresh()) return
     const page = new DOMParser().parseFromString(html, "text/html")
-    const results = page.querySelector("[data-catalog-refresh-target='results']")
+    const results = page.querySelectorAll("[data-catalog-refresh-target='results']")
     const updatedAt = page.querySelector("time[data-catalog-refresh-target='updatedAt']")
-    if (!results || !updatedAt) throw new Error("Incomplete catalog refresh response")
+    const targets = [...this.resultsTargets]
+    if (!results.length || results.length !== targets.length || !updatedAt) {
+      throw new Error("Incomplete catalog refresh response")
+    }
     const scroll = { left: window.scrollX, top: window.scrollY }
-    this.resultsTarget.replaceWith(document.importNode(results, true))
+    targets.forEach((target, index) => {
+      const next = document.importNode(results[index], true)
+      this.keepChosenSlide(target, next)
+      target.replaceWith(next)
+    })
     this.updatedAtTarget.dateTime = updatedAt.dateTime
     this.updatedAtTarget.textContent = updatedAt.textContent
     this.errorTarget.hidden = true
@@ -60,6 +71,13 @@ export default class extends Controller {
     // Results are now the first page, so a later reload must use the same state.
     history.replaceState(history.state, "", `${url.pathname}${url.search}${window.location.hash}`)
     window.scrollTo(scroll.left, scroll.top)
+  }
+
+  // The new stage starts at the lot the visitor had in view (catalog_carousel_controller.js).
+  keepChosenSlide(from, to) {
+    const name = "data-catalog-carousel-current-value"
+    const chosen = from.querySelector(`[${name}]`)?.getAttribute(name)
+    if (chosen) to.querySelector("[data-controller~='catalog-carousel']")?.setAttribute(name, chosen)
   }
 
   showFailure() {

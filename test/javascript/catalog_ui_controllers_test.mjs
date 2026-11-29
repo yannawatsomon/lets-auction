@@ -70,3 +70,51 @@ test("detail dialog opens closes and only dismisses for backdrop clicks", async 
   detail.close()
   assert.equal(open, false)
 })
+
+// The home page stage: one slide per highlighted lot, chosen by its thumbnail.
+async function stage() {
+  const carousel = await controller("catalog_carousel")
+  const calls = []
+  const thumb = lot => ({ dataset: { lot }, pressed: null, setAttribute(name, value) { if (name === "aria-pressed") this.pressed = value } })
+  carousel.hasTrackTarget = true
+  carousel.slideTargets = [{ dataset: { lot: "3" } }, { dataset: { lot: "1" } }]
+  carousel.thumbTargets = [thumb("3"), thumb("1")]
+  carousel.trackTarget = { clientWidth: 600, scrollLeft: 0, scrollTo: options => calls.push(options) }
+  carousel.controlsTarget = { hidden: true }
+  return { carousel, calls }
+}
+
+function withMotion(matches, run) {
+  const original = globalThis.window
+  try {
+    globalThis.window = { matchMedia: () => ({ matches }) }
+    run()
+  } finally { globalThis.window = original }
+}
+
+test("choosing a thumbnail scrolls to its slide and marks it", async () => {
+  const { carousel, calls } = await stage()
+  withMotion(false, () => carousel.select({ currentTarget: carousel.thumbTargets[1] }))
+  assert.deepEqual(calls, [{ left: 600, behavior: "smooth" }])
+  assert.deepEqual(carousel.thumbTargets.map(t => t.pressed), ["false", "true"])
+  assert.equal(carousel.currentValue, "1")
+})
+
+test("a slide kept across a refresh is shown at once, and a lot that left is ignored", async () => {
+  const { carousel, calls } = await stage()
+  carousel.hasCurrentValue = true
+  carousel.currentValue = "1"
+  withMotion(false, () => carousel.connect())
+  assert.deepEqual(calls, [{ left: 600, behavior: "instant" }])
+  carousel.currentValue = "99"
+  withMotion(false, () => carousel.connect())
+  assert.equal(calls.length, 1)
+})
+
+test("scrolling by hand marks the slide in view", async () => {
+  const { carousel } = await stage()
+  carousel.trackTarget.scrollLeft = 590
+  carousel.sync()
+  assert.equal(carousel.currentValue, "1")
+  assert.deepEqual(carousel.thumbTargets.map(t => t.pressed), ["false", "true"])
+})

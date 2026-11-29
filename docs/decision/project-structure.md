@@ -63,4 +63,5 @@ with `selling-*` classes, `app/services/selling/`.
 
 ## Open questions
 
-- Whether the landing page stays inside `catalog` or becomes its own page (design reference).
+- ~~Whether the landing page stays inside `catalog` or becomes its own page~~ It stays inside
+  `catalog` (2026-11-29, see [`product-catalog.md`](product-catalog.md)).

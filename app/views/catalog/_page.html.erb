@@ -1,3 +1,10 @@
+<%# The home page and /catalog (docs/decision/product-catalog.md,
+    docs/plans/2026-11-29-home-stage.md): the stage on the home page, then filters and the lots by
+    status.
+
+    Connects: CatalogPage sets the instance variables; catalog_refresh_controller.js replaces
+      every "results" region from the same URL.
+    Rules: the filters stay outside those regions, so a refresh never overwrites what is typed. %>
 <% content_for :title, "สินค้าประมูล | Lets Auction" %>
 <% content_for :head do %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9,16 +16,22 @@
 <main class="catalog-preview" lang="th" data-controller="catalog-refresh"
   data-catalog-refresh-url-value="<%= catalog_navigation_url(@catalog_url, @filters, {}) %>"
   data-catalog-refresh-enabled-value="<%= refresh_enabled %>">
-  <div class="accounts-bar"><%= render "accounts/nav" %></div>
-  <%= render "shared/flash" %>
-  <header class="catalog-hero">
-    <div>
-      <p class="catalog-eyebrow">LET’S AUCTION / MARKETPLACE</p>
+  <div class="catalog-night">
+    <%= render "catalog/header" %>
+    <div class="catalog-wrap"><%= render "shared/flash" %></div>
+    <header class="catalog-hero catalog-wrap">
       <h1>สินค้าประมูล</h1>
       <p>ค้นหาสินค้าและเลือกวิธีประมูลที่เหมาะกับคุณ</p>
-    </div>
-    <div class="catalog-hero__side">AUCTION MARKETPLACE<strong>ค้นพบสินทรัพย์ที่ใช่</strong></div>
-  </header>
+    </header>
+    <% if @catalog_overview %>
+      <div class="catalog-wrap" data-catalog-refresh-target="results">
+        <% unless @catalog_load_error || @filters.errors.any? || @pagination.errors.any? %>
+          <%= render "catalog/highlights", highlights: @highlights, filtered: catalog_filtered?(@filters) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <div class="catalog-body catalog-wrap">
   <div class="catalog-filter-heading"><h2>ค้นหาและกรองสินค้า</h2><span>ปรับตัวกรองเพื่อค้นหารายการที่สนใจ</span></div>
   <%= render "catalog/filters", filters: @filters, categories: @categories, url: @catalog_url %>
   <div class="catalog-refresh-status" aria-live="polite">
@@ -45,7 +58,6 @@
       <h2>รายการสินค้าประมูล <span id="catalog-total" role="status"><%= @sections.values.sum(&:size) %> รายการ</span></h2>
       <% unless @catalog_overview %><%= link_to "← กลับหน้ารวมสินค้า", root_path, class: "catalog-back" %><% end %>
     </div>
-    <%= render "catalog/highlights", highlights: @highlights if @catalog_overview %>
   <% end %>
 
   <% labels = {
@@ -55,7 +67,7 @@
   } %>
   <% @sections.each do |status, lots| %>
     <% visible_lots = @catalog_overview ? lots.first(3) : @pagination.items(status, lots) %>
-    <section class="<%= @catalog_overview ? "catalog-overview-section" : "catalog-listing-section" %>" aria-labelledby="section-<%= status %>">
+    <section class="<%= @catalog_overview ? "catalog-overview-section" : "catalog-listing-section" %> catalog-section--<%= status %>" aria-labelledby="section-<%= status %>">
       <div class="catalog-preview__section-heading">
         <h2 id="section-<%= status %>"><%= labels.fetch(status)[0] %> <span><%= lots.size %> รายการ</span></h2>
         <p><%= labels.fetch(status)[1] %></p>
@@ -83,5 +95,6 @@
       <% end %>
     </section>
   <% end %>
+  </div>
   </div>
 </main>
