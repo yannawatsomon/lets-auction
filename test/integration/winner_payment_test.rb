@@ -60,6 +60,7 @@ class WinnerPaymentTest < ActionDispatch::IntegrationTest
     assert_select "[data-payment-quote-url-value=?]", "/payment/quote?order=#{@order.id}"
     assert_not_includes response.body, "แหวนเพชรเม็ดใหญ่"
     assert_select ".payment-demo-tag", "ชำระเงินจำลอง"
+    assert_select ".payment-item-image svg.catalog-art[data-art=?]", CatalogHelper::ART_KEYS.fetch(@item.category, "vase")
   end
 
   test "the quote answers with the order's amounts" do

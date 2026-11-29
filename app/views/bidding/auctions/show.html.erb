@@ -3,8 +3,8 @@
 <%= link_to "← กลับไปงานประมูล", bidding_auctions_path, class: "bidding-btn bidding-btn--link" %>
 
 <div class="bidding-row">
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="bidding-chip bidding-chip--type"><%= bidding_type_label(@auction) %></span><%= bidding_status_chip(@auction) %></div>
+  <div class="bidding-column">
+    <div class="bidding-tags"><span class="bidding-chip bidding-chip--type"><%= bidding_type_label(@auction) %></span><%= bidding_status_chip(@auction) %></div>
     <h1><%= @auction.title %></h1>
     <% if @auction.description.present? %><p class="bidding-hint"><%= @auction.description %></p><% end %>
     <div class="bidding-stats">
@@ -45,12 +45,14 @@
 
 <section class="bidding-card" aria-labelledby="lots-h">
   <h2 id="lots-h">สินค้าในงาน</h2>
+  <p class="bidding-hint">ภาพเป็นภาพประกอบตามหมวด ยังไม่มีรูปสินค้า</p>
   <% @auction.lots.each do |lot| %>
+    <% lot_item = lot.item %>
     <div class="bidding-pick">
-      <span class="bidding-pick__thumb" aria-hidden="true"></span>
+      <span class="bidding-pick__thumb catalog-tint--<%= catalog_art_key(lot_item&.category) %>" aria-hidden="true"><%= render "catalog/art", category: lot_item&.category %></span>
       <span class="bidding-pick__body">
-        <span class="bidding-pick__title"><%= link_to "ล็อต #{lot.lot_no} · #{lot.item&.title || "สินค้า ##{lot.item_id}"}", bidding_lot_path(lot) %></span>
-        <span class="bidding-pick__sub"><%= lot.item&.category %> · ราคาเริ่มต้นขั้นต่ำ <%= bidding_baht(lot.min_price_cents) %></span>
+        <span class="bidding-pick__title"><%= link_to "ล็อต #{lot.lot_no} · #{lot_item&.title || "สินค้า ##{lot.item_id}"}", bidding_lot_path(lot) %></span>
+        <span class="bidding-pick__sub"><%= lot_item&.category %> · ราคาเริ่มต้นขั้นต่ำ <%= bidding_baht(lot.min_price_cents) %></span>
       </span>
     </div>
   <% end %>

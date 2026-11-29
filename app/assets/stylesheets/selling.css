@@ -1,10 +1,10 @@
 /* Seller pages (/selling). The generic .card, .btn, .field, .chip and table.list come from
    application.css. */
-.selling-notice { border-radius: 10px; padding: 14px 16px; background: var(--warn-bg); color: var(--warn); }
+.selling-notice { border-radius: var(--radius-control); padding: 14px 16px; background: var(--warn-bg); color: var(--warn); }
 .selling-chip--pending_review { background: var(--warn-bg); color: var(--warn); }
-.selling-chip--info_requested, .selling-chip--withdrawn { background: var(--tile); color: var(--ink); }
+.selling-chip--info_requested, .selling-chip--withdrawn { background: var(--surface); color: var(--charcoal); }
 .selling-chip--approved, .selling-chip--sold { background: var(--ok-bg); color: var(--ok); }
-.selling-chip--in_auction { background: var(--ink); color: var(--cream); }
+.selling-chip--in_auction { background: var(--primary-tint); color: var(--primary-ink); }
 .selling-chip--rejected { background: var(--bad-bg); color: var(--bad); }
 .selling-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .selling-form textarea { min-height: 120px; }

@@ -1,0 +1,42 @@
+/* The design tokens every module's stylesheet uses (docs/decision/product-catalog.md): white
+   ground, ink text, one purple action colour, navy bars, 8px controls and 12px cards.
+
+   Connects: application.css, bidding.css, catalog.css, catalog_preview.css, selling.css,
+     admin.css and accounts.css.
+   Rules: change a colour here, not in a module, and check text contrast when you do. Corners:
+     controls --radius-control, cards --radius-card, tags --radius-tag; only filter tabs are pills. */
+:root {
+  --ink: #1a1a1a;
+  --charcoal: #37352f;
+  --slate: #5d5b54;
+  --white: #ffffff;
+  --surface: #f6f5f4;
+  --hairline: #e5e3df;
+  --hairline-soft: #ede9e4;
+  --hairline-strong: #c8c4be;
+
+  --primary: #5645d4;
+  --primary-pressed: #4534b3;
+  --primary-tint: #e6e0f5;
+  --primary-ink: #391c57;
+  --link: #005bab;
+
+  --night: #070f24;
+  --navy: #0a1530;
+  --navy-mid: #1a2a52;
+  --night-muted: #c9c6be;
+  --glow: #8f82ee;
+  --gold-price: #f5d75e;
+
+  --ok-bg: #d9f3e1; --ok: #0f5c20;
+  --info-bg: #dcecfa; --info: #004c8c;
+  --warn-bg: #fef7d6; --warn: #6b4500;
+  --bad-bg: #fde0ec; --bad: #8f1d14;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-tag: 6px;
+
+  --font: Inter, "IBM Plex Sans Thai", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}

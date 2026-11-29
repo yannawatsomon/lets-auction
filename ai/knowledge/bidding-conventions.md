@@ -15,7 +15,7 @@ can't clash with other milestones (catalog, selling, user onboarding, payment).
 | Controllers | `Bidding::`, `Admin::Bidding::` (base: `Admin::Bidding::BaseController`, under the shared `Admin::BaseController`) | `Bidding::InvitationsController` |
 | Views | `app/views/bidding/`, `app/views/admin/bidding/` | |
 | Layouts | `bidding` (buyers), the shared `admin` layout for admin pages | `<body class="bidding">` |
-| CSS | `app/assets/stylesheets/bidding.css`; tokens `--bidding-*` on `.bidding`; classes `bidding-<block>`, `bidding-<block>--<modifier>`, `bidding-<block>__<part>` | `bidding-btn bidding-btn--primary` |
+| CSS | `app/assets/stylesheets/bidding.css`; colours from `tokens.css`; classes `bidding-<block>`, `bidding-<block>--<modifier>`, `bidding-<block>__<part>` | `bidding-btn bidding-btn--primary` |
 | Helpers | `BiddingHelper`, methods `bidding_*` (Rails shares helpers across all views) | `bidding_baht(cents)`, `bidding_time(t)` |
 | Flash partial | `bidding/_flash` | |
 
@@ -38,12 +38,13 @@ returns the newest 500 auction lots with `id`, `name`, `category`, `auction_type
 
 ## Gotchas
 
-- `application.css` (the generic `.topbar`, `.btn`, `.card`… from #28) and
+- `application.css` (the `.site-bar` top bar, and the generic `.btn`, `.card`… from #28) and
   `shared/_flash` / `ApplicationHelper#baht` are **shared**: selling and payment build on them.
-  Bidding pages no longer use them (they use `bidding.css`), but don't delete or rename them.
+  Bidding pages use only the top bar from it (the rest is `bidding.css`); don't delete or rename them.
+- Colours, corners and type come from `tokens.css`. Change a colour there, not in `bidding.css`.
 
 - Propshaft's `stylesheet_link_tag :app` loads **every** file in `app/assets/stylesheets` on
-  **every** page. Never put unscoped selectors (`body`, `.card`, `.btn`, `:root` tokens) in
+  **every** page. Never put unscoped selectors (`body`, `.card`, `.btn`, `:root`) in
   `bidding.css`; scope under `.bidding` or prefix with `bidding-`.
 - Login belongs to the accounts module (`accounts.md`); an admin who logs in lands on
   `/admin/bidding/auctions`. Bidding layouts show `accounts/_nav`.

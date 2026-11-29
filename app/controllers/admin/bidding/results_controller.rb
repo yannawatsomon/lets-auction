@@ -20,7 +20,7 @@ module Admin
       def approve
         auction = Auction.find(params[:id])
         ::Bidding::Results.approve!(auction:, admin: current_user)
-        redirect_to results_admin_bidding_auction_path(auction), notice: "อนุมัติผลแล้ว แจ้งผู้ชนะแล้ว (ชำระภายใน 48 ชั่วโมง)", status: :see_other
+        redirect_to results_admin_bidding_auction_path(auction), notice: "อนุมัติผลแล้ว ผู้ชนะเห็นสิทธิ์ซื้อในหน้าผลของตัวเอง (ชำระภายใน 48 ชั่วโมง)", status: :see_other
       end
 
       def disqualify

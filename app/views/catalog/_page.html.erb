@@ -1,16 +1,10 @@
-<%# The home page and /catalog (docs/decision/product-catalog.md,
-    docs/decision/product-catalog.md): the stage on the home page, then filters and the lots by
-    status.
+<%# The home page and /catalog (docs/decision/product-catalog.md): the stage on the home page,
+    then filters and the lots by status.
 
     Connects: CatalogPage sets the instance variables; catalog_refresh_controller.js replaces
       every "results" region from the same URL.
     Rules: the filters stay outside those regions, so a refresh never overwrites what is typed. %>
 <% content_for :title, "สินค้าประมูล | Lets Auction" %>
-<% content_for :head do %>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<% end %>
 
 <% refresh_enabled = !@catalog_load_error && @filters.errors.empty? && @pagination.errors.empty? %>
 <main class="catalog-preview" lang="th" data-controller="catalog-refresh"

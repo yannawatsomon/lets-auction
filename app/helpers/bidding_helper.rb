@@ -5,7 +5,7 @@ module BiddingHelper
     "draft" => "ร่าง", "scheduled" => "เผยแพร่แล้ว", "live" => "กำลังประมูล",
     "awaiting_approval" => "รอประกาศผล", "published" => "ประกาศผลแล้ว", "cancelled" => "ยกเลิก"
   }.freeze
-  TYPE_LABELS = { "sealed_first_price" => "ยื่นซอง · ราคาเดียว", "english" => "English · ขึ้นราคา (เชิญเท่านั้น)" }.freeze
+  TYPE_LABELS = { "sealed_first_price" => "ยื่นซองราคาเดียว", "english" => "English ขึ้นราคา (เชิญเท่านั้น)" }.freeze
   PARTICIPANT_LABELS = { "registered" => "ลงทะเบียนแล้ว", "invited" => "รอตอบรับ", "accepted" => "ตอบรับแล้ว", "revoked" => "ยกเลิกสิทธิ์แล้ว" }.freeze
   THAI_MONTHS = %w[ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.].freeze
 
@@ -22,7 +22,7 @@ module BiddingHelper
 
   # 15 พ.ย. 2026 18:00 (Asia/Bangkok)
   def bidding_time(time)
-    return "—" unless time
+    return "ยังไม่กำหนด" unless time
 
     t = time.in_time_zone
     "#{t.day} #{THAI_MONTHS[t.month - 1]} #{t.year} #{t.strftime('%H:%M')}"

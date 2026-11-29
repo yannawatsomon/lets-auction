@@ -3,17 +3,18 @@
     Connects: Admin::Bidding::ResultsController; Bidding::OrderStore for the offers.
     Rules: amounts are shown only after the close, and each view is audit-logged.
     Mock: payment is a mock QR (Bidding::Checkout) or the admin's "mark paid" button. %>
-<% content_for :title, "ประกาศผล · #{@auction.title}" %>
+<% content_for :title, "ประกาศผล: #{@auction.title}" %>
 <%= link_to "← กลับไปหน้างาน", admin_bidding_auction_path(@auction), class: "bidding-btn bidding-btn--link" %>
 <div class="bidding-head">
-  <div style="display:flex;flex-direction:column;gap:8px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="bidding-chip bidding-chip--type"><%= bidding_type_label(@auction) %></span><%= bidding_status_chip(@auction) %></div>
-    <h1>ประกาศผล · <%= @auction.title %></h1>
-    <p class="bidding-hint">ปิดรับ <%= bidding_time(@auction.ends_at) %> · จัดอันดับ: ราคาสูง → ต่ำ, เท่ากันคนยื่นก่อนชนะ<%= " · English นับ bid สูงสุดของแต่ละคน" if @auction.english? %> · การเปิดดูหน้านี้ถูกบันทึกใน audit log</p>
+  <div class="bidding-column">
+    <div class="bidding-tags"><span class="bidding-chip bidding-chip--type"><%= bidding_type_label(@auction) %></span><%= bidding_status_chip(@auction) %></div>
+    <h1>ประกาศผล: <%= @auction.title %></h1>
+    <p class="bidding-hint">ปิดรับ <%= bidding_time(@auction.ends_at) %> จัดอันดับจากราคาสูงไปต่ำ ราคาเท่ากันคนยื่นก่อนชนะ<%= " (English นับ bid สูงสุดของแต่ละคน)" if @auction.english? %></p>
+    <p class="bidding-hint">การเปิดดูหน้านี้ถูกบันทึกใน audit log</p>
   </div>
   <% if @auction.awaiting_approval? %>
     <%= button_to "ยืนยัน (Approve) + ประกาศผล", approve_results_admin_bidding_auction_path(@auction), class: "bidding-btn bidding-btn--primary",
-          form: { data: { turbo_confirm: "อนุมัติผลทุกล็อตและแจ้งผู้ชนะ? ทำย้อนกลับไม่ได้" } } %>
+          form: { data: { turbo_confirm: "อนุมัติผลทุกล็อตและเสนอสิทธิ์ซื้อให้ผู้ชนะ? ทำย้อนกลับไม่ได้" } } %>
   <% end %>
 </div>
 
@@ -24,7 +25,7 @@
   <section class="bidding-card bidding-card--scroll" aria-labelledby="lot-<%= lot.id %>">
     <div class="bidding-head">
       <h2 id="lot-<%= lot.id %>">ล็อต <%= lot.lot_no %> · <%= lot.item&.title || "สินค้า ##{lot.item_id}" %></h2>
-      <span class="bidding-hint">ราคาเริ่มต้น <%= bidding_baht(lot.min_price_cents) %> · <%= results.size %> รายการ · สถานะล็อต: <%= lot.status %></span>
+      <span class="bidding-hint">ราคาเริ่มต้น <%= bidding_baht(lot.min_price_cents) %>, <%= results.size %> รายการ (สถานะล็อต: <%= lot.status %>)</span>
     </div>
     <% if results.empty? %>
       <p class="bidding-hint">ไม่มีผู้เสนอราคา · ล็อตนี้ขายไม่ออก (สินค้ากลับเป็น Approve แล้ว)</p>

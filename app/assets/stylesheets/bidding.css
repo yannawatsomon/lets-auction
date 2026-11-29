@@ -1,166 +1,150 @@
 /*
- * Bidding milestone styles (#27–#37). Propshaft loads every stylesheet on every page, so
- * everything here is scoped: tokens live on `.bidding` (the <body> class of the bidding
- * layouts) and every class starts with `bidding-`. Look adapted from the team UI mockup:
- * cream ground, ink text, gold accent, IBM Plex Sans Thai, 44px+ touch targets.
+ * Bidding styles (#27–#37) for the buyer pages and the auction admin pages. Propshaft loads every
+ * stylesheet on every page, so every class starts with `bidding-` and nothing is unscoped.
+ * Colours, corners and type come from tokens.css; the top bar from .site-bar (application.css).
  */
 .bidding {
-  --bidding-cream: #F5F3EE;
-  --bidding-ink: #15171C;
-  --bidding-ink-2: #2A2D35;
-  --bidding-muted: #5C5F68;
-  --bidding-body: #4A4D55;
-  --bidding-line: #E2DED4;
-  --bidding-line-soft: #EEEAE1;
-  --bidding-field: #BDB7A8;
-  --bidding-tile: #E7E3D9;
-  --bidding-white: #FFFFFF;
-  --bidding-gold: #D9C08A;
-  --bidding-gold-ink: #7A5C22;
-  --bidding-ok-bg: #E3F1E8; --bidding-ok: #1F4D33;
-  --bidding-warn-bg: #FDF3E1; --bidding-warn: #6B4500;
-  --bidding-bad-bg: #FBE9E7; --bidding-bad: #8F1D14;
-  --bidding-radius: 12px;
-
   margin: 0;
-  background: var(--bidding-cream);
-  color: var(--bidding-ink);
-  font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.55;
 }
 .bidding *, .bidding *::before, .bidding *::after { box-sizing: border-box; }
-.bidding a { color: var(--bidding-gold-ink); }
-.bidding a:hover { color: #5A4317; }
+.bidding-page a { color: var(--link); }
 /* Titles are typed by people: a long unbroken one wraps instead of widening the page. */
-.bidding h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.bidding h2 { margin: 0; font-size: 19px; font-weight: 600; }
+.bidding h1 { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.bidding h2 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.45; }
 
-.bidding-topbar {
-  background: var(--bidding-ink); color: var(--bidding-cream);
-  padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: 12px;
-}
-.bidding-topbar a { color: #C9CBD1; text-decoration: none; }
-.bidding-topbar a.bidding-brand { color: var(--bidding-cream); display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
-.bidding-topbar nav { display: flex; flex-wrap: wrap; gap: 4px; font-size: 15px; }
-.bidding-topbar nav a { min-height: 44px; display: flex; align-items: center; padding: 0 12px; }
-.bidding-topbar nav a[aria-current="page"] { color: var(--bidding-cream); font-weight: 600; }
-.bidding-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--bidding-ink-2); color: var(--bidding-gold); }
-.bidding-who { font-size: 14px; color: #C9CBD1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.bidding-pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-tag); background: var(--primary-tint); color: var(--primary-ink); }
 
-.bidding-page { max-width: 1360px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+.bidding-page { max-width: 1264px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 20px; }
 .bidding-row { display: flex; flex-wrap: wrap; gap: 20px; }
 .bidding-row > * { flex: 1 1 460px; min-width: 0; }
+.bidding-column { display: flex; flex-direction: column; gap: 16px; }
+.bidding-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bidding-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 
-.bidding-card { background: var(--bidding-white); border: 1px solid var(--bidding-line); border-radius: var(--bidding-radius); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.bidding-card { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-card); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .bidding-card--scroll { overflow-x: auto; }
 .bidding-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-.bidding-stat { background: var(--bidding-white); border: 1px solid var(--bidding-line); border-radius: 10px; padding: 14px 16px; }
-.bidding-stat__k { font-size: 13px; color: var(--bidding-muted); }
-.bidding-stat__v { font-size: 18px; font-weight: 700; }
-.bidding-hint { font-size: 14px; color: var(--bidding-body); overflow-wrap: anywhere; }
+.bidding-stat { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-card); padding: 14px 16px; }
+.bidding-stat__k { font-size: 13px; color: var(--slate); }
+.bidding-stat__v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bidding-hint { font-size: 14px; color: var(--slate); overflow-wrap: anywhere; }
+/* The flex gap spaces paragraphs. */
+:where(.bidding-page, .bidding-card, .bidding-column) p { margin: 0; }
 
 .bidding-btn {
-  font: inherit; font-size: 15px; min-height: 48px; padding: 0 20px; border-radius: 8px;
-  border: 1px solid var(--bidding-field); background: var(--bidding-white); color: var(--bidding-ink);
+  font: inherit; font-size: 15px; font-weight: 500; min-height: 44px; padding: 0 18px; border-radius: var(--radius-control);
+  border: 1px solid var(--hairline-strong); background: var(--white); color: var(--ink);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   text-decoration: none; cursor: pointer;
 }
-.bidding-btn--primary { background: var(--bidding-ink); color: var(--bidding-cream); border-color: var(--bidding-ink); font-weight: 600; }
-.bidding a.bidding-btn--primary { color: var(--bidding-cream); }
-.bidding-btn--danger { color: var(--bidding-bad); border-color: var(--bidding-bad); }
-.bidding-btn--link { border: 0; background: transparent; color: var(--bidding-gold-ink); padding: 0; min-height: 44px; }
-.bidding-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.bidding-btn:hover { background: var(--surface); }
+.bidding-btn:active { transform: translateY(1px); }
+.bidding a.bidding-btn { color: var(--ink); }
+.bidding-btn--primary { background: var(--primary); color: var(--white); border-color: var(--primary); }
+.bidding-btn--primary:hover { background: var(--primary-pressed); }
+.bidding a.bidding-btn--primary { color: var(--white); }
+.bidding-btn--danger { color: var(--bad); border-color: var(--bad); }
+.bidding-btn--link, .bidding a.bidding-btn--link { border: 0; background: transparent; color: var(--link); padding: 0; align-self: flex-start; }
+.bidding-btn--link:hover { background: transparent; text-decoration: underline; }
+.bidding-btn[disabled] { background: var(--surface); border-color: var(--hairline); color: var(--slate); cursor: not-allowed; }
 .bidding-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 form.bidding-inline { display: inline; }
 
 .bidding-field { display: flex; flex-direction: column; gap: 8px; }
-.bidding-field label { font-size: 14px; font-weight: 500; }
+.bidding-field label { font-size: 14px; font-weight: 600; }
 .bidding-field input, .bidding-field select, .bidding-field textarea {
-  font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px;
-  border: 1px solid var(--bidding-field); border-radius: 8px; background: var(--bidding-white); color: var(--bidding-ink);
+  font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); background: var(--white); color: var(--ink);
 }
+.bidding-field input:focus, .bidding-field select:focus, .bidding-field textarea:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
 .bidding-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.bidding-field-error { font-size: 13px; color: var(--bidding-bad); }
+.bidding-field-error { font-size: 13px; color: var(--bad); }
 
 .bidding-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 760px; }
-.bidding-table th { text-align: left; color: var(--bidding-muted); font-size: 13px; font-weight: 500; padding: 10px 8px; border-bottom: 1px solid var(--bidding-line); }
-.bidding-table td { padding: 12px 8px; border-bottom: 1px solid var(--bidding-line-soft); vertical-align: middle; }
+.bidding-table th { text-align: left; color: var(--slate); font-size: 13px; font-weight: 600; padding: 10px 8px; border-bottom: 1px solid var(--hairline); }
+.bidding-table td { padding: 14px 8px; border-bottom: 1px solid var(--hairline-soft); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.bidding-table tr:last-child td { border-bottom: 0; }
 
-.bidding-chip { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-.bidding-chip--draft { background: var(--bidding-warn-bg); color: var(--bidding-warn); }
-.bidding-chip--scheduled { background: var(--bidding-tile); color: var(--bidding-ink); }
-.bidding-chip--live, .bidding-chip--published { background: var(--bidding-ok-bg); color: var(--bidding-ok); }
-.bidding-chip--awaiting_approval { background: var(--bidding-ink); color: var(--bidding-cream); }
-.bidding-chip--cancelled { background: var(--bidding-bad-bg); color: var(--bidding-bad); }
-.bidding-chip--type { background: var(--bidding-ink); color: var(--bidding-gold); }
+.bidding-chip { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-tag); white-space: nowrap; background: var(--surface); color: var(--charcoal); }
+.bidding-chip--draft { background: var(--warn-bg); color: var(--warn); }
+.bidding-chip--scheduled { background: var(--info-bg); color: var(--info); }
+.bidding-chip--live, .bidding-chip--published { background: var(--ok-bg); color: var(--ok); }
+.bidding-chip--awaiting_approval, .bidding-chip--type { background: var(--primary-tint); color: var(--primary-ink); }
+.bidding-chip--cancelled { background: var(--bad-bg); color: var(--bad); }
 
-.bidding-flash { border-radius: 10px; padding: 14px 16px; font-size: 15px; }
-.bidding-flash--notice { background: var(--bidding-ok-bg); color: var(--bidding-ok); }
-.bidding-flash--alert { background: var(--bidding-bad-bg); color: var(--bidding-bad); }
+.bidding-flash { border-radius: var(--radius-control); padding: 12px 16px; font-size: 15px; }
+.bidding-flash--notice { background: var(--ok-bg); color: var(--ok); }
+.bidding-flash--alert { background: var(--bad-bg); color: var(--bad); }
 
 /* Tell buyers whether they can join before they press anything. */
-.bidding-notice { border-radius: 10px; padding: 14px 16px; font-size: 15px; line-height: 1.6; }
-.bidding-notice--ok { background: var(--bidding-ok-bg); color: var(--bidding-ok); }
-.bidding-notice--warn { background: var(--bidding-warn-bg); color: var(--bidding-warn); }
+.bidding-notice { border-radius: var(--radius-control); padding: 12px 16px; font-size: 15px; line-height: 1.6; }
+.bidding-notice--ok { background: var(--ok-bg); color: var(--ok); }
+.bidding-notice--warn { background: var(--warn-bg); color: var(--warn); }
+.bidding-page .bidding-notice a { color: inherit; font-weight: 600; }
 
-.bidding-pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; min-height: 64px; border: 1px solid var(--bidding-field); background: var(--bidding-white); }
-.bidding-pick--in { background: var(--bidding-ink); color: var(--bidding-cream); border-color: var(--bidding-ink); }
-.bidding-pick--in a { color: var(--bidding-gold); }
-.bidding-pick__thumb { width: 48px; height: 48px; background: var(--bidding-tile); border-radius: 6px; flex: 0 0 auto; }
+.bidding-pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--radius-card); min-height: 64px; border: 1px solid var(--hairline); background: var(--white); }
+.bidding-pick--in { background: var(--primary-tint); border-color: var(--primary); }
+.bidding-pick__thumb { width: 72px; border-radius: var(--radius-control); flex: 0 0 auto; overflow: hidden; }
 .bidding-pick__body { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; }
 .bidding-pick__title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.bidding-pick__sub { font-size: 13px; color: var(--bidding-body); }
-.bidding-pick--in .bidding-pick__sub { color: #C9CBD1; }
+.bidding-pick__sub { font-size: 13px; color: var(--slate); }
 .bidding-pick form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.bidding-pick input { font: inherit; font-size: 15px; min-height: 44px; width: 140px; padding: 0 10px; border: 1px solid var(--bidding-field); border-radius: 8px; }
+.bidding-pick input { font: inherit; font-size: 15px; min-height: 44px; width: 140px; padding: 0 10px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); }
 .bidding-count { font-size: 15px; font-weight: 600; }
-.bidding-count--full { color: var(--bidding-bad); }
+.bidding-count--full { color: var(--bad); }
 
-.bidding-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.bidding-cards .bidding-card { gap: 10px; }
-a.bidding-cover { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px; }
-.bidding-cover__img { background: var(--bidding-tile); border-radius: 8px; height: 140px; }
+.bidding-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.bidding-cards .bidding-card { gap: 10px; padding: 0; overflow: hidden; }
+.bidding a.bidding-cover { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; }
+.bidding-cover > :not(.bidding-cover__img) { margin-inline: 20px; }
+.bidding-cover__img { padding: 12px 32px; background: var(--surface); }
+.bidding-cover__img .catalog-art { max-width: 240px; margin: 0 auto; }
 
 .bidding-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-@media (max-width: 640px) {
-  .bidding-topbar, .bidding-page { padding-left: 16px; padding-right: 16px; }
-  .bidding h1 { font-size: 24px; }
-}
-
-/* Bid room (#31), adapted from mockup "SealedBid". */
-.bidding-lot__media { height: 320px; }
-.bidding-rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--bidding-body); line-height: 1.6; }
-.bidding-rules strong { color: var(--bidding-ink); }
+/* Bid room (#31). The drawing stands in for the item's photo (catalog/_art). */
+.bidding-lot__media { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: var(--radius-card); font-size: 12px; color: var(--charcoal); }
+.bidding-lot__media .catalog-art { max-width: 360px; }
+.bidding-rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--slate); line-height: 1.6; }
+.bidding-rules strong { color: var(--ink); }
 .bidding-amount-input { font-size: 24px !important; font-weight: 600; }
-.bidding-amount-big { font-size: 36px; font-weight: 700; }
+.bidding-amount-big { font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bidding-btn--big { min-height: 52px; font-size: 17px; }
-.bidding-card--confirm { border: 2px solid var(--bidding-ink); max-width: 560px; }
-.bidding-card--sealed { border-color: #1F6B45; }
-.bidding-ok-title { color: #1F6B45; }
-.bidding-receipt { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; background: var(--bidding-cream); border-radius: 8px; padding: 16px; font-size: 14px; }
-.bidding-receipt dt { color: var(--bidding-body); }
+.bidding-card--confirm { border-color: var(--primary); max-width: 560px; }
+.bidding-card--sealed { border-color: var(--ok); }
+.bidding-ok-title { color: var(--ok); }
+.bidding-receipt { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; background: var(--surface); border-radius: var(--radius-control); padding: 16px; font-size: 14px; }
+.bidding-receipt dt { color: var(--slate); }
 .bidding-receipt dd { margin: 0; text-align: right; }
-.bidding-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.bidding-mono { font-family: var(--mono); }
 .bidding-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; min-height: 44px; }
-.bidding-check input { width: 20px; height: 20px; margin: 0; }
+.bidding-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
 
-/* English live room + bid history (#34), adapted from mockup "Lot". */
+/* English live room and bid history (#34). */
 .bidding-live { display: flex; flex-direction: column; gap: 16px; }
 .bidding-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 15px; }
-.bidding-history__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bidding-line-soft); }
+.bidding-history__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline-soft); }
 .bidding-history__row:last-child { border-bottom: 0; }
 .bidding-history__row--mine .bidding-history__who { font-weight: 600; }
 .bidding [hidden] { display: none !important; }
 
-/* Results (#36), adapted from mockups A3 / B6. */
-.bidding-result--win { background: var(--bidding-ink); color: var(--bidding-cream); border-color: var(--bidding-ink); }
-.bidding-result--win .bidding-hint, .bidding-result--win .bidding-stat__k { color: #C9CBD1; }
-.bidding-result--win .bidding-stat { background: #22252D; border-color: #22252D; }
-.bidding-result__eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .06em; color: var(--bidding-gold); }
-.bidding-result:not(.bidding-result--win) .bidding-result__eyebrow { color: var(--bidding-muted); }
+/* Results (#36). */
+.bidding-result--win { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.bidding-result--win .bidding-hint, .bidding-result--win .bidding-stat__k { color: var(--night-muted); }
+.bidding-result--win .bidding-stat { background: var(--navy-mid); border-color: var(--navy-mid); }
+.bidding-result--win .bidding-stat__v { color: var(--gold-price); }
+.bidding-result__eyebrow { font-size: 15px; font-weight: 600; color: var(--gold-price); }
+.bidding-result:not(.bidding-result--win) .bidding-result__eyebrow { color: var(--slate); }
 .bidding-inline-form { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.bidding-inline-form input { font: inherit; font-size: 14px; min-height: 44px; padding: 0 10px; border: 1px solid var(--bidding-field); border-radius: 8px; width: 160px; }
-.bidding-description { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--bidding-body); }
+.bidding-inline-form input { font: inherit; font-size: 14px; min-height: 44px; padding: 0 10px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); width: 160px; }
+.bidding-description { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--charcoal); }
+
+@media (max-width: 640px) {
+  .bidding-page { padding: 24px 16px 48px; }
+  .bidding h1 { font-size: 24px; }
+  .bidding-card { padding: 18px; }
+}

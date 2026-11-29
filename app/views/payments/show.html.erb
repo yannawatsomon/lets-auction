@@ -5,8 +5,8 @@
 <main class="payment-page"
       data-controller="payment"
       data-payment-quote-url-value="<%= @order.real? ? payment_quote_path(order: @order.order_id) : payment_quote_path %>">
-  <header class="payment-header">
-    <%= link_to "Lets Auction", root_path, class: "payment-brand" %>
+  <header class="site-bar payment-header">
+    <%= link_to "Lets Auction", root_path, class: "site-bar__brand" %>
     <span class="payment-demo-tag"><%= @order.real? ? "ชำระเงินจำลอง" : "ข้อมูลตัวอย่าง" %></span>
   </header>
 
@@ -35,9 +35,9 @@
 
     <div class="payment-grid">
       <section class="payment-card payment-item-card" aria-labelledby="payment-item-heading">
-        <div class="payment-item-image" role="img" aria-label="<%= @order.item_image_alt %>">
-          <span class="payment-gem" aria-hidden="true"></span>
-          <span><%= @order.real? ? "ยังไม่มีรูปสินค้า" : "ภาพสินค้าตัวอย่าง" %></span>
+        <div class="payment-item-image catalog-tint--<%= catalog_art_key(@order.item_category) %>" role="img" aria-label="<%= @order.item_image_alt %>">
+          <%= render "catalog/art", category: @order.item_category %>
+          <span><%= @order.real? ? "ภาพประกอบ ยังไม่มีรูปสินค้า" : "ภาพประกอบสินค้าตัวอย่าง" %></span>
         </div>
         <div class="payment-item-details">
           <p class="payment-eyebrow">รายการที่ชนะการประมูล</p>

@@ -44,7 +44,7 @@ does not follow them yet.
   touch every module).
 - **Shared platform code is listed, and changed with care.** What: the shared parts named in
   `AGENTS.md`. A module may add to `application.css` or the shared helpers only if the
-  addition is generic; module-specific styles go in the module's own stylesheet and are scoped
+  addition is generic; colours and corners come from `tokens.css`; module-specific styles go in the module's own stylesheet and are scoped
   to it (Propshaft loads all stylesheets on every page). Why: one module's selector must not
   restyle another module's page.
 - **Mock data stays behind its seam and is listed.** What: every mock store says what it fakes

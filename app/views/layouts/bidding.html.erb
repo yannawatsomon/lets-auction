@@ -2,19 +2,18 @@
 <!DOCTYPE html>
 <html lang="th">
   <head>
-    <title><%= [content_for(:title), "Bidding · Lets Auction"].compact.join(" · ") %></title>
+    <title><%= [content_for(:title), "Lets Auction"].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <%= render "shared/fonts" %>
     <link rel="icon" href="/icon.png" type="image/png">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
   <body class="bidding">
-    <header class="bidding-topbar">
-      <%= link_to "Lets Auction · Bidding", bidding_auctions_path, class: "bidding-brand" %>
+    <header class="site-bar">
+      <%= link_to "Lets Auction", root_path, class: "site-bar__brand" %>
       <nav aria-label="เมนูหลัก">
         <%= link_to "งานประมูล", bidding_auctions_path, "aria-current": (controller_name == "auctions" ? "page" : nil) %>
         <% if BuyerStanding.may_bid?(current_user) %>
@@ -22,7 +21,7 @@
           <%= link_to "ประมูลของฉัน", bidding_bids_path, "aria-current": (controller_name == "bids" ? "page" : nil) %>
         <% end %>
       </nav>
-      <div class="bidding-who">
+      <div class="site-bar__who">
         <%= render "accounts/nav" %>
       </div>
     </header>

@@ -45,7 +45,7 @@
         <button type="button" class="catalog-detail-dialog__close" aria-label="ปิดรายละเอียด" data-action="catalog-detail#close">×</button>
         <p class="catalog-eyebrow">AUCTION DETAIL</p>
         <h2 id="<%= detail_heading %>"><%= lot.name %></h2>
-        <p><%= lot.category %> · <%= status_label %> · <%= auction_label %></p>
+        <p><%= lot.category %> (<%= status_label %>, <%= auction_label %>)</p>
         <% if min_price_cents %><p>ราคาเริ่มต้น <strong><%= Baht.format(min_price_cents) %> ฿</strong></p><% end %>
         <p>ยังไม่มีหน้ารายละเอียดของรายการนี้</p>
         <button type="button" class="catalog-detail-dialog__done" data-action="catalog-detail#close">ปิดหน้าต่าง</button>

@@ -4,8 +4,8 @@
 <% content_for :title, "ใบเสร็จ #{@payment.receipt_number} · Lets Auction" %>
 
 <main class="payment-page">
-  <header class="payment-header">
-    <%= link_to "Lets Auction", root_path, class: "payment-brand" %>
+  <header class="site-bar payment-header">
+    <%= link_to "Lets Auction", root_path, class: "site-bar__brand" %>
     <span class="payment-demo-tag"><%= @order.real? ? "ชำระเงินจำลอง" : "ข้อมูลตัวอย่าง" %></span>
   </header>
 
