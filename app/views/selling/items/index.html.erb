@@ -9,7 +9,10 @@
 </div>
 
 <% unless current_user.selling_right? %>
-  <div class="selling-notice" role="status"><%= t("selling.items.no_right") %></div>
+  <div class="selling-notice" role="status">
+    <%= t("selling.items.no_right") %>
+    <% unless current_user.admin? %><%= link_to t("selling.items.ask_right"), accounts_rights_path %><% end %>
+  </div>
 <% end %>
 
 <%= form_with url: selling_root_path, method: :get, class: "head" do %>

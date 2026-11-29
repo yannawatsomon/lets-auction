@@ -39,7 +39,7 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", bidding_auction_registration_path(a), count: 0
     post bidding_auction_registration_path(a, format: :json)
     assert_response :forbidden
-    assert_equal({ "error" => "bidding_right_required", "message" => "บัญชีนี้ยังไม่มีสิทธิ์ประมูล ติดต่อแอดมิน" }, response.parsed_body)
+    assert_equal({ "error" => "bidding_right_required", "message" => "บัญชีนี้ยังไม่มีสิทธิ์ประมูล ขอได้ที่หน้า “สิทธิ์ของฉัน”" }, response.parsed_body)
   end
 
   test "after the right is removed the pages stop offering to bid" do

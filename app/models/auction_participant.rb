@@ -91,7 +91,7 @@ class AuctionParticipant < ApplicationRecord
     end
 
     def check_may_join!(auction, user)
-      raise Error.new("bidding_right_required", "บัญชีนี้ยังไม่มีสิทธิ์ประมูล ติดต่อแอดมิน", :forbidden) unless BuyerStanding.may_bid?(user)
+      raise Error.new("bidding_right_required", "บัญชีนี้ยังไม่มีสิทธิ์ประมูล ขอได้ที่หน้า “สิทธิ์ของฉัน”", :forbidden) unless BuyerStanding.may_bid?(user)
       if auction.lots.any? { |l| l.item&.seller_id == user.id }
         raise Error.new("own_item", "เข้าร่วมงานที่มีสินค้าของคุณเองไม่ได้", :forbidden)
       end

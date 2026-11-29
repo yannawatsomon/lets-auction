@@ -1,4 +1,6 @@
-<%# The logged-in account's identity and rights (Accounts::RightsController). %>
+<%# The logged-in account's identity and rights (Accounts::RightsController). Each right shows as
+    held, waiting, or open to ask, with the reason if the last request was turned down. Asking
+    posts to Accounts::RightRequestsController and needs a verified identity. %>
 <% content_for :title, t(".title") %>
 <h1><%= t(".title") %></h1>
 <% if @user.admin? %>
@@ -14,4 +16,33 @@
       <p><%= link_to t(".verify"), accounts_identity_path, class: "btn primary" %></p>
     <% end %>
   </section>
+
+  <% RightRequest::KINDS.each do |kind| %>
+    <% latest = @latest[kind] %>
+    <section class="card" id="right-<%= kind %>">
+      <h2><%= t(".kinds.#{kind}") %></h2>
+      <% if @user.holds_right?(kind) %>
+        <p><span class="chip accounts-chip--held"><%= t(".held") %></span></p>
+      <% elsif latest&.pending? %>
+        <p><span class="chip accounts-chip--waiting"><%= t(".waiting") %></span></p>
+        <% if latest.note %><p class="hint"><%= latest.note %></p><% end %>
+      <% else %>
+        <% if latest&.rejected? %>
+          <p class="accounts-rejected"><%= t(".rejected", reason: latest.reason) %></p>
+        <% end %>
+        <% if @user.identity_verified? %>
+          <%= form_with url: accounts_right_requests_path, class: "accounts-form" do %>
+            <%= hidden_field_tag :kind, kind, id: "kind_#{kind}" %>
+            <div class="field">
+              <label for="note_<%= kind %>"><%= t(".note.#{kind}") %></label>
+              <%= text_area_tag :note, nil, id: "note_#{kind}", maxlength: RightRequest::NOTE_MAX, rows: 3 %>
+            </div>
+            <%= submit_tag t(".ask.#{kind}"), class: "btn primary" %>
+          <% end %>
+        <% else %>
+          <p class="hint"><%= t(".verify_first") %></p>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
 <% end %>

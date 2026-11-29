@@ -8,6 +8,7 @@ Rails.application.routes.draw do
     # The logged-in account's mock identity step and rights.
     resource :identity, only: %i[show update]
     resource :rights, only: :show
+    resources :right_requests, only: :create
   end
 
   # Bidding milestone (#27–#37): every bidding page lives under /bidding or /admin/bidding.
