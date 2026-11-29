@@ -1,3 +1,4 @@
+# The 30-second refresh: server time moves lots between statuses; the address keeps filters.
 require "test_helper"
 
 class CatalogRefreshTest < ActionDispatch::IntegrationTest

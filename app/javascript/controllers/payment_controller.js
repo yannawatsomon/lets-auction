@@ -1,5 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
+// The payment page (payments/show): shows the fields that belong to the chosen delivery,
+// method and tax invoice, asks the server for the new total when delivery changes and holds
+// the submit button meanwhile. The server computes every amount (PaymentQuote).
 export default class extends Controller {
   static targets = [
     "cashHint", "delivery", "form", "invoiceField",

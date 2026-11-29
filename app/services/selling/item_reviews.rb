@@ -1,5 +1,5 @@
 # An admin's review of the items sellers send (docs/decision/product-onboarding.md,
-# docs/specs/2026-11-29-rights-and-item-review-design.md).
+# docs/decision/product-direction.md).
 #
 # Connects: writes ItemReview and AuditLog rows and moves the Item. Called by the admin review
 #   pages; the admin menu reads waiting_count. Messages are in config/locales/selling.th.yml.

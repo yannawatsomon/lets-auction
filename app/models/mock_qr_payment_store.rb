@@ -1,6 +1,6 @@
-# MOCK PromptPay QR payments for the #55 mockup: in memory until the payment
-# step stores payments in tables, with no payment gateway in Milestone 1
-# (docs/decision/scope.md). A restart forgets every QR and receipt.
+# MOCK PromptPay QR payments (#55): kept in memory, with no payment gateway
+# (docs/decision/scope.md). A restart forgets every QR and receipt; the order's own status is
+# in the database. PaymentsController makes a QR and PaymentQrsController shows and confirms it.
 #
 # One payment = one single-use QR for an exact amount. It expires QR_LIFETIME after it is made.
 # A gateway would confirm it by webhook; here the demo buttons call #apply_event! instead, with the

@@ -1,3 +1,5 @@
+<%# A buyer's own result for a lot (#36): the one offered the lot can pay or decline; others see
+    their rank and amount, never anyone else's. %>
 <% content_for :title, "ผลการประมูล" %>
 <%= link_to "← กลับไปห้องประมูล", bidding_lot_path(@lot), class: "bidding-btn bidding-btn--link" %>
 <p class="bidding-hint">ประกาศผลแล้ว · ล็อต <%= @lot.lot_no %> · <%= @lot.item&.title %> · มีผู้เสนอทั้งหมด <%= @results.size %> ราย</p>

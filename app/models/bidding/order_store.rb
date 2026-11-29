@@ -1,6 +1,6 @@
 module Bidding
   # The one way offers and orders are read and written after results are approved (#36,
-  # docs/plans/2026-11-29-orders-table.md).
+  # ai/knowledge/bidding-bids.md).
   #
   # Connects: Order and LotDisqualification. Called by Bidding::Results, the result pages and the
   #   sweep job; the ranking comes from the bids (AuctionLot#results).

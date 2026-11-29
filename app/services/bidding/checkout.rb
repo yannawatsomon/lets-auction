@@ -1,6 +1,6 @@
 module Bidding
   # What the payment pages may know and do about a winner's order: the seam from payment to
-  # bidding (docs/decision/project-structure.md, docs/plans/2026-11-29-winner-payment.md).
+  # bidding (docs/decision/project-structure.md, ai/knowledge/payment-qr-mockup.md).
   #
   # Connects: OrderStore and Results. Called by the payment controllers (OrderCheckout).
   # Rules: only the order's buyer learns of it or pays it.

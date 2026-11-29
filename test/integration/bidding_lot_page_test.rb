@@ -1,4 +1,4 @@
-# The lot page as the item's public description (docs/plans/2026-11-29-catalog-real-auctions.md):
+# The lot page as the item's public description (ai/knowledge/catalog.md):
 # what a visitor reads about the item, and what never shows.
 require "test_helper"
 

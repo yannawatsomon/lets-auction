@@ -1,3 +1,4 @@
+# Thai mobile numbers: the accepted forms and the stored +66 form.
 require "test_helper"
 
 class ThaiPhoneNumberTest < ActiveSupport::TestCase

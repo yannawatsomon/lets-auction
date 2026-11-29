@@ -1,3 +1,4 @@
+# The in-memory mock QR (#55): one use, expiry, repeated or wrong webhooks and receipts.
 require "test_helper"
 
 class MockQrPaymentStoreTest < ActiveSupport::TestCase

@@ -1,3 +1,4 @@
+# Opening and closing on time (#35): the scheduled jobs and the every-minute sweep.
 require "test_helper"
 
 class Bidding::AuctionJobsTest < ActiveJob::TestCase

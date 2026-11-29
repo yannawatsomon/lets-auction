@@ -1,5 +1,5 @@
 # Bidding reads items only through AuctionItems, which moves their status as auctions go on
-# (docs/decision/product-onboarding.md, foundation design PR 4).
+# (docs/decision/product-onboarding.md).
 require "test_helper"
 
 class AuctionItemsTest < ActiveSupport::TestCase

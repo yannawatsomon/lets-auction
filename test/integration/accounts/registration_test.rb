@@ -1,4 +1,4 @@
-# Signing up (docs/specs/2026-11-28-foundation-design.md, PR 2): a new account starts with no
+# Signing up (docs/decision/auth.md, PR 2): a new account starts with no
 # rights, and every refusal is explained in Thai.
 require "test_helper"
 

@@ -1,3 +1,5 @@
+<%# Search and filters of the catalog: a GET form, so a filtered list has its own address
+    (Catalog::Filters). %>
 <%# locals: (filters:, categories:, url:) %>
 <%= form_with url: url, method: :get, class: "catalog-filters", data: { turbo: false }, aria: { label: "ค้นหาและกรองสินค้าประมูล" } do |form| %>
   <div class="catalog-filters__grid">

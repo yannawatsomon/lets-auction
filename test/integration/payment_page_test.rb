@@ -1,3 +1,4 @@
+# What the sample payment page shows, including courier delivery.
 require "test_helper"
 
 class PaymentPageTest < ActionDispatch::IntegrationTest

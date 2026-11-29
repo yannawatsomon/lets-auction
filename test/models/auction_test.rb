@@ -1,3 +1,4 @@
+# Rules of auctions and lots (docs/decision/bidding.md), including what the database refuses.
 require "test_helper"
 
 class AuctionTest < ActiveSupport::TestCase

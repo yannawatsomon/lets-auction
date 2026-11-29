@@ -1,4 +1,4 @@
-# Real accounts and logins (docs/specs/2026-11-28-foundation-design.md, PR 2). Two new tables;
+# Real accounts and logins (docs/decision/auth.md, PR 2). Two new tables;
 # no existing data changes. The bidding tables get foreign keys to users in a later step.
 class CreateUsersAndSessions < ActiveRecord::Migration[8.1]
   def change

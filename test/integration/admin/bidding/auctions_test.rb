@@ -1,3 +1,4 @@
+# Admins building, scheduling and cancelling auctions (docs/decision/bidding.md).
 require "test_helper"
 
 class Admin::Bidding::AuctionsTest < ActionDispatch::IntegrationTest

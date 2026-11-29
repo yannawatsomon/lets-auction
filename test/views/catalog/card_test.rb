@@ -1,3 +1,4 @@
+# The catalog card: labels, the drawing in place of a photo, safe links and escaping.
 require "test_helper"
 
 class CatalogCardTest < ActionView::TestCase

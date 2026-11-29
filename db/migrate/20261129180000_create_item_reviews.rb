@@ -1,4 +1,4 @@
-# An admin's decisions on items (docs/specs/2026-11-29-rights-and-item-review-design.md). Adds a
+# An admin's decisions on items (docs/decision/product-direction.md). Adds a
 # version number to items, so a decision from a page opened before the item changed is refused
 # (existing items start at 0), and a new table of decisions.
 class CreateItemReviews < ActiveRecord::Migration[8.1]

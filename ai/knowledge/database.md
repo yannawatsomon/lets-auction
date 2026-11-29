@@ -82,4 +82,3 @@ It covers Rails commands only. `psql` and other tools connect to whatever you gi
 ## References
 
 - `docs/decision/stack.md`, `docs/decision/deployment.md`
-- `docs/specs/2026-11-28-foundation-design.md`

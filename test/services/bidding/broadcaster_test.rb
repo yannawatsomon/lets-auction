@@ -1,3 +1,4 @@
+# What goes over the WebSocket (#33): English prices with masked leaders, never sealed bids.
 require "test_helper"
 
 class Bidding::BroadcasterTest < ActiveSupport::TestCase

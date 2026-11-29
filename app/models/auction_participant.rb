@@ -75,7 +75,7 @@ class AuctionParticipant < ApplicationRecord
     end
 
     # Why `user` can't register for (sealed) or be invited to (English) `auction`, or nil.
-    # Used to tell the user before they press anything (SPEC UX: "บอกสิทธิ์ก่อนกด").
+    # Used to tell the user before they press anything ("บอกสิทธิ์ก่อนกด").
     def ineligibility(auction:, user:)
       check_may_join!(auction, user)
       nil

@@ -1,3 +1,4 @@
+# The sample payment page (#45): amounts from the server, method rules and no false success.
 require "test_helper"
 
 class PaymentsControllerTest < ActionDispatch::IntegrationTest

@@ -1,4 +1,4 @@
-# A winner paying their own order (docs/plans/2026-11-29-winner-payment.md): who reaches it, what
+# A winner paying their own order (ai/knowledge/payment-qr-mockup.md): who reaches it, what
 # the amount is, when it can be paid and what paying does.
 require "test_helper"
 

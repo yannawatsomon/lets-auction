@@ -1,3 +1,4 @@
+# Offers after approval (#36): 48 hours, disqualifying, declining, expiry, next rank, unsold.
 require "test_helper"
 
 class Bidding::ResultsTest < ActiveSupport::TestCase

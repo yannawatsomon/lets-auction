@@ -1,12 +1,12 @@
 # Payment: QR and receipt mockup (#55)
-Last verified: 2026-11-24
+Last verified: 2026-11-30
 
 ## Summary
 
-A clickable mockup of #55 (PromptPay QR, countdown, webhook, receipt) so the team can review the
-screens. It has no gateway, no table and no real QR, because Milestone 1 pays by uploaded slip
-and has no gateway (`docs/decision/scope.md`), and the team adds no tables for now
-(`docs/decision/bidding.md`).
+A mock of PromptPay QR payment (#55): QR, countdown, simulated webhook and receipt. It has no
+gateway, no payment table and no real QR (`docs/decision/scope.md`). The order a winner pays is
+real; the money is not. `/payment` without `order` shows a made-up sample order, and the fee and
+delivery amounts are made up too.
 
 ## A winner's order (2026-11-29)
 

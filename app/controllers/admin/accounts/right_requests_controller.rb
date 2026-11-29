@@ -1,7 +1,7 @@
 module Admin
   module Accounts
     # The queue of right requests and the decision on each
-    # (docs/specs/2026-11-29-rights-and-item-review-design.md).
+    # (docs/decision/product-direction.md).
     #
     # Connects: ::Accounts::RightRequests holds the rules and the messages; written ::Accounts
     #   because Accounts alone means this admin namespace here.

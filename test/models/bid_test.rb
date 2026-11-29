@@ -1,3 +1,4 @@
+# A bid is encrypted, append-only and unique (docs/decision/bidding.md).
 require "test_helper"
 
 class BidTest < ActiveSupport::TestCase

@@ -1,3 +1,4 @@
+# English bidding over HTTP (#32): invited buyers only, minimum amounts and errors.
 require "test_helper"
 
 class BiddingEnglishBidTest < ActionDispatch::IntegrationTest

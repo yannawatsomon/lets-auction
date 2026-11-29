@@ -1,3 +1,5 @@
+# The home page: the stage and one row per status (docs/decision/product-catalog.md).
+# CatalogPage loads and filters the lots.
 class HomeController < ApplicationController
   include CatalogPage
 

@@ -27,9 +27,9 @@ class AuctionLot < ApplicationRecord
       auction.starts_at <= now && now < auction.ends_at
   end
 
-  # One bidder's place on this lot (#35). Not stored anywhere: the team builds on mock data and
-  # adds no new tables for now (bidding.md), and the ranking is deterministic, so it is computed
-  # from the bids whenever needed and survives restarts. Rank 1 = would-be winner.
+  # One bidder's place on this lot (#35). Not stored: the ranking is deterministic, so it is
+  # computed from the bids whenever needed. Offers made from it are Order rows. Rank 1 = would-be
+  # winner.
   Result = Data.define(:rank, :user_id, :bid) do
     def amount_cents = bid.amount
     def user = User.find_by(id: user_id)

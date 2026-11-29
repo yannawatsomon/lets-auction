@@ -1,4 +1,4 @@
-# The seller pages under /selling (foundation design PR 4; rules from
+# The seller pages under /selling (rules from
 # docs/decision/product-onboarding.md): who may list items, what they see and what they may change.
 require "test_helper"
 

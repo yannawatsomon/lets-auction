@@ -58,5 +58,4 @@ notified of a change.
 
 ## References
 
-- `docs/decision/product-onboarding.md`, `docs/design/product-onboarding-flow.md`,
-  [`mock-data.md`](mock-data.md), [`accounts.md`](accounts.md)
+- `docs/decision/product-onboarding.md`, [`accounts.md`](accounts.md)

@@ -1,3 +1,9 @@
+# What the buyer chose on the payment form (#45).
+#
+# Connects: PaymentsController#preview validates it.
+# Rules: cash only with self pickup; a tax invoice needs a 13-digit tax id, branch, address
+# and email.
+# Mock: only QR goes further (MockQrPaymentStore); the other methods show a notice.
 class PaymentSubmission
   include ActiveModel::Model
   include ActiveModel::Attributes

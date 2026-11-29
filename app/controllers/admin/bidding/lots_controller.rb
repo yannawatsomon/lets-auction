@@ -1,3 +1,7 @@
+# Adds an item to a draft auction and takes one out (docs/decision/bidding.md, #28).
+#
+# Connects: Auction holds the rules; items come through AuctionItems.
+# Rules: an English lot needs a bid increment in baht; every change is audit-logged.
 module Admin
   module Bidding
     class LotsController < BaseController

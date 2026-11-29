@@ -1,4 +1,4 @@
-# The mock identity step (docs/specs/2026-11-29-rights-and-item-review-design.md): a name and a
+# The mock identity step (docs/decision/product-direction.md): a name and a
 # phone on the account. The columns are nullable, so existing accounts keep working unverified.
 class AddIdentityToUsers < ActiveRecord::Migration[8.1]
   def change

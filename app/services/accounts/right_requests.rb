@@ -1,5 +1,5 @@
 # Asking for the bidding or selling right, and deciding on it
-# (docs/specs/2026-11-29-rights-and-item-review-design.md).
+# (docs/decision/product-direction.md).
 #
 # Connects: writes RightRequest, the right's timestamp on User and AuditLog rows. Called by the
 #   rights page, the admin queue and the sample data. Messages are in

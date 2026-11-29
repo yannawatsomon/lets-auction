@@ -1,3 +1,4 @@
+# The only data bidding gives the catalog: public facts, who sees English lots, one item query.
 require "test_helper"
 
 class Bidding::CatalogFeedTest < ActiveSupport::TestCase

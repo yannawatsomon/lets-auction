@@ -1,5 +1,5 @@
 # The admin queue of right requests and the menu every admin page shares
-# (docs/specs/2026-11-29-rights-and-item-review-design.md).
+# (docs/decision/product-direction.md).
 require "test_helper"
 
 class Admin::Accounts::RightRequestsTest < ActionDispatch::IntegrationTest

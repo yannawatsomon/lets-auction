@@ -1,3 +1,4 @@
+# Choosing the stage's lots: price order, ties, five at most, ongoing only.
 require "test_helper"
 
 class CatalogHighlightsTest < ActiveSupport::TestCase

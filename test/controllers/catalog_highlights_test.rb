@@ -1,3 +1,4 @@
+# What the home page stage selects and when it empties (docs/decision/product-catalog.md).
 require "test_helper"
 
 class CatalogHighlightsControllerTest < ActionDispatch::IntegrationTest

@@ -6,7 +6,7 @@
 
 Every auction in Milestone 1 needs some protection against a winner who never pays, most of
 all the invite-only English lots of 20M THB or more. The requirement draft
-[`docs/design/user-onboarding.md`](../design/user-onboarding.md) describes a 4-step onboarding:
+`user-onboarding.md` (removed 2026-11-30, in git history) describes a 4-step onboarding:
 national ID and phone → occupation, income and experience → credit score → result and confirm.
 It replaces the "no KYC" part of [`scope.md`](scope.md) and of
 [`bidding.md`](bidding.md) (no deposit still holds there).

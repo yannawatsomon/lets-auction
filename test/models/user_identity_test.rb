@@ -1,4 +1,4 @@
-# The mock identity step on an account (docs/specs/2026-11-29-rights-and-item-review-design.md):
+# The mock identity step on an account (docs/decision/product-direction.md):
 # a name and a Thai mobile number verify it at once.
 require "test_helper"
 

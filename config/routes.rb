@@ -11,7 +11,7 @@ Rails.application.routes.draw do
     resources :right_requests, only: :create
   end
 
-  # Bidding milestone (#27–#37): every bidding page lives under /bidding or /admin/bidding.
+  # Admin pages, one namespace per module (docs/decision/project-structure.md).
   namespace :admin do
     # Right requests waiting for an admin's decision.
     namespace :accounts do
@@ -34,6 +34,7 @@ Rails.application.routes.draw do
       end
     end
 
+    # Bidding (#27–#37): every bidding page lives under /bidding or /admin/bidding.
     namespace :bidding do
       resources :auctions, except: :destroy do
         member do
@@ -87,8 +88,8 @@ Rails.application.routes.draw do
     get "receipt", action: :receipt, as: :payment_qr_receipt
   end
 
-  # Selling: a seller's own items (docs/decision/product-onboarding.md). Admin review pages come
-  # with foundation step 3.
+  # Selling: a seller's own items (docs/decision/product-onboarding.md). Admins review them under
+  # /admin/selling above.
   namespace :selling do
     root "items#index"
     resources :items, only: %i[new create edit update destroy] do

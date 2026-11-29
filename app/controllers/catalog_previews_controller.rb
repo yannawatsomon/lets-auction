@@ -1,3 +1,4 @@
+# Development-only copy of the home page at /catalog-preview; 404 anywhere else.
 class CatalogPreviewsController < ApplicationController
   include CatalogPage
 

@@ -1,3 +1,4 @@
+# Load more on /catalog: totals, independent sections, bad page numbers and a failing inventory.
 require "test_helper"
 
 class CatalogLoadMoreTest < ActionDispatch::IntegrationTest

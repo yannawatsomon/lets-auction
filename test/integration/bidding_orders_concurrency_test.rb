@@ -1,6 +1,6 @@
 # Two ways of closing an order arriving together, each on its own database connection (no shared
 # test transaction): one wins, and the lot goes to the next rank at most once
-# (docs/plans/2026-11-29-orders-table.md).
+# (ai/knowledge/bidding-bids.md).
 require "test_helper"
 
 class BiddingOrdersConcurrencyTest < ActiveSupport::TestCase

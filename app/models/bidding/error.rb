@@ -1,6 +1,6 @@
 module Bidding
   # A bidding rule the user broke. `code` goes into `{ error:, message: }`; the message is Thai
-  # and says what happened, whether the bid is safe, and what to do next (SPEC UX).
+  # and says what happened, whether the bid is safe, and what to do next.
   class Error < StandardError
     attr_reader :code, :http_status
 

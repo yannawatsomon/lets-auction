@@ -1,3 +1,4 @@
+# The home page renders, filters in place and refuses invalid filters.
 require "test_helper"
 
 class HomeControllerTest < ActionDispatch::IntegrationTest

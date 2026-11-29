@@ -1,3 +1,4 @@
+# Baht text and satang (app/lib/baht.rb): what is accepted and how amounts are shown.
 require "test_helper"
 
 class BahtTest < ActiveSupport::TestCase

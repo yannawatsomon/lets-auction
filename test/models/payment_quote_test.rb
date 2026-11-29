@@ -1,3 +1,4 @@
+# Payment amounts in satang: delivery, VAT and rounding.
 require "test_helper"
 
 class PaymentQuoteTest < ActiveSupport::TestCase

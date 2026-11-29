@@ -5,7 +5,7 @@
 ## ที่มา
 
 Issue [#38](https://github.com/yannawatsomon/lets-auction/issues/38) ใช้บันทึกข้อตกลงก่อนพัฒนาหน้า Catalog โดยอ้างอิง
-[`requirement/product-catalog.md`](../../requirement/product-catalog.md) และข้อกำหนด Highlights กับตัวกรองประเภทประมูลใน
+`requirement/product-catalog.md` (removed 2026-11-30, in git history) และข้อกำหนด Highlights กับตัวกรองประเภทประมูลใน
 [#63](https://github.com/yannawatsomon/lets-auction/issues/63)
 
 ณ วันที่ 2026-11-11 checkout นี้มีเพียง Rails scaffold และ schema ของแอปยังว่างอยู่ ฟิลด์ auction/lot ใน #28 และการจัดการเวลาประมูลใน #35 ยังเป็นข้อกำหนด ไม่ใช่โค้ดที่พัฒนาแล้วใน checkout นี้ จึงต้องประสานงานก่อนเขียน query

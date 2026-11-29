@@ -1,3 +1,7 @@
+# Load more on /catalog: how many lots of each status to show, from the ongoing_page,
+# upcoming_page and ended_page counters.
+#
+# Rules: 12 per page, at most 100 pages; anything but a whole number is an error.
 module Catalog
   class Pagination
     include ActiveModel::Model

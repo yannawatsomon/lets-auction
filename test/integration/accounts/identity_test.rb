@@ -1,4 +1,4 @@
-# The mock identity page (docs/specs/2026-11-29-rights-and-item-review-design.md): who reaches
+# The mock identity page (docs/decision/product-direction.md): who reaches
 # it, what it stores and what a request can't change.
 require "test_helper"
 

@@ -1,5 +1,5 @@
 # What a seller may upload (docs/decision/product-onboarding.md). Nothing calls the policy until
-# files come back with foundation step 3; the test keeps the decided limits.
+# uploads are built; the test keeps the decided limits.
 require "test_helper"
 
 class Selling::UploadPolicyTest < ActiveSupport::TestCase

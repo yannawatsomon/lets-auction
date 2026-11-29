@@ -106,5 +106,4 @@ Behind Railway `request.remote_ip` is the proxy, so production reads the visitor
 
 ## References
 
-- `docs/decision/auth.md`, `docs/specs/2026-11-28-foundation-design.md`,
-  `docs/specs/2026-11-29-rights-and-item-review-design.md`
+- `docs/decision/auth.md`, `docs/decision/product-direction.md`

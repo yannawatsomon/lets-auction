@@ -1,3 +1,7 @@
+# The lots on the home page stage: at most five ongoing ones, highest starting price first
+# (docs/decision/product-catalog.md).
+#
+# Connects: CatalogPage passes the filtered sections; catalog/_highlights shows them.
 module Catalog
   class Highlights
     Entry = Data.define(:lot, :status)

@@ -1,3 +1,5 @@
+# Who may watch an auction over the WebSocket and what they get (docs/decision/realtime.md):
+# participants and admins only, and nothing about sealed bids.
 require "test_helper"
 
 class Bidding::AuctionChannelTest < ActionCable::Channel::TestCase
