@@ -13,6 +13,9 @@ module Accounts
 
     module_function
 
+    # For the admin menu.
+    def waiting_count = RightRequest.pending.count
+
     def submit!(user:, kind:, note: nil)
       refuse(:unknown_kind) unless RightRequest::KINDS.include?(kind)
 

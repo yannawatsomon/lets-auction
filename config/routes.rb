@@ -13,6 +13,16 @@ Rails.application.routes.draw do
 
   # Bidding milestone (#27–#37): every bidding page lives under /bidding or /admin/bidding.
   namespace :admin do
+    # Right requests waiting for an admin's decision.
+    namespace :accounts do
+      resources :right_requests, only: :index do
+        member do
+          post :approve
+          post :reject
+        end
+      end
+    end
+
     namespace :bidding do
       resources :auctions, except: :destroy do
         member do

@@ -26,6 +26,31 @@ th:
           attributes:
             phone:
               not_thai_mobile: "ไม่ถูกต้อง (10 หลัก ขึ้นต้น 06, 08 หรือ 09)"
+  # The menu every admin page shows, and the accounts pages under /admin/accounts.
+  admin:
+    menu:
+      label: "เมนูแอดมิน"
+      auctions: "จัดการ Auction"
+      right_requests: "คำขอสิทธิ์ (%{count})"
+    accounts:
+      right_requests:
+        index:
+          title: "คำขอสิทธิ์"
+          waiting: "รออยู่ %{count} คำขอ"
+          empty: "ไม่มีคำขอรอตรวจ"
+          display_name: "ชื่อที่แสดง"
+          email: "อีเมล"
+          phone: "เบอร์มือถือ"
+          asked_at: "ส่งเมื่อ"
+          note: "ข้อมูลประกอบ"
+          no_note: "ไม่ได้กรอก"
+          reason: "เหตุผลที่ไม่อนุมัติ"
+          approve: "อนุมัติ"
+          reject: "ไม่อนุมัติ"
+        approve:
+          done: "อนุมัติแล้ว"
+        reject:
+          done: "บันทึกว่าไม่อนุมัติแล้ว"
   accounts:
     login_required: "กรุณาเข้าสู่ระบบก่อน"
     too_many: "ลองบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่"

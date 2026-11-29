@@ -1,0 +1,12 @@
+/*
+ * The shared admin frame and admin pages that aren't a module's own look. Propshaft loads every
+ * stylesheet on every page, so every class starts with `admin-`. Uses the tokens and the generic
+ * .card, .btn and .field of application.css.
+ */
+.admin-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #2A2D35; color: #D9C08A; }
+.admin-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.admin-facts dt { color: var(--muted); font-size: 14px; }
+.admin-facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.admin-decide { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.admin-reject { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; flex: 1; }
+.admin-reject .field { flex: 1; min-width: 220px; }
