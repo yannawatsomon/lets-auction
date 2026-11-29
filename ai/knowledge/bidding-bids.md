@@ -37,8 +37,9 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
 
 ## Placing a sealed bid (#31)
 
-- `Bidding::PlaceSealedBid` runs the checks in one transaction (participant → open by server
-  time → not the seller → ≥ minimum → no earlier bid → insert → `AuditLog`).
+- `Bidding::PlaceSealedBid` runs the checks in one transaction (registered participant who still
+  holds the bidding right → open by server time → not the seller → ≥ minimum → no earlier bid →
+  insert → `AuditLog`). `PlaceEnglishBid` asks for the right the same way.
 - Open/closed is decided by **time**: `AuctionLot#accepting_bids?(now)` = auction and lot not
   cancelled/closed and `starts_at <= now < ends_at`. Bids work before the open/close jobs
   (#35) exist; the jobs only move statuses.
@@ -71,6 +72,8 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
 - `Bidding::AuctionChannel` (`{ channel: "Bidding::AuctionChannel", auction_id }`): admins, or
   active participants (registered sealed / accepted English). Everyone else is rejected.
   Streams: `bidding:auction:<id>` and, for buyers, `bidding:auction:<id>:user:<user_id>`.
+  The channel doesn't ask for the bidding right: someone whose right was removed still sees the
+  live price, and can't bid.
 - `Bidding::Broadcaster` builds every message. `lot.state` on subscribe (with `server_time`);
   `bid.accepted` + `bid.outbid` (to the old leader only) after an English bid **commits**;
   `lot_closed` / `result_published` are ready for #35 / #36. Sealed auctions get no bid events

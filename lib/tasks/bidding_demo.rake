@@ -52,7 +52,7 @@ module BiddingDemoSeed
       a.delete
     end
 
-    # 1. Sealed, open now: buyers 22 and 23 have bid; 21 (grade A) registered but hasn't bid.
+    # 1. Sealed, open now: buyers 22 and 23 have bid; 21 registered but hasn't bid.
     s = make("ตัวอย่าง: งานยื่นซอง (เปิดรับอยู่)", "sealed_first_price", small.first(2))
     [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: s, user: user(id)) }
     go_live(s, now, 2.days)
@@ -61,11 +61,9 @@ module BiddingDemoSeed
       Bidding::PlaceSealedBid.call(lot:, user: user(id), amount_text: amt, idempotency_key: "demo-s-#{id}", now:)
     end
 
-    # 2. English, live now: 21 invited+accepted (grade A). 26 is added straight as accepted so two
-    #    people can outbid each other in the demo (in production only approved grade A can be invited).
+    # 2. English, live now: 21 and 26 invited and accepted, so two people can outbid each other.
     e = make("ตัวอย่าง: English ประมูลสด", "english", big.first(1), inc: 50_000_000)
-    AuctionParticipant.invite!(auction: e, user: user(21), admin:).accept!(user: user(21))
-    AuctionParticipant.create!(auction: e, user_id: 26, source: "invited", status: "accepted", invited_by_id: 1, grade_at_entry: "A", accepted_at: now)
+    [ 21, 26 ].each { |id| AuctionParticipant.invite!(auction: e, user: user(id), admin:).accept!(user: user(id)) }
     go_live(e, now, 3.hours)
     el = e.lots.first
     Bidding::PlaceEnglishBid.call(lot: el, user: user(26), amount_text: Baht.format(el.min_price_cents), idempotency_key: "demo-e-1", now:)

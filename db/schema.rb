@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,7 +46,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
     t.datetime "accepted_at"
     t.datetime "revoked_at"
     t.bigint "revoked_by_id"
-    t.string "grade_at_entry", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["auction_id", "user_id"], name: "index_auction_participants_on_auction_id_and_user_id", unique: true
@@ -132,6 +131,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
   add_foreign_key "auction_lots", "auctions"
   add_foreign_key "auction_lots", "bids", column: "leader_bid_id"
   add_foreign_key "auction_participants", "auctions"
+  add_foreign_key "auction_participants", "users"
+  add_foreign_key "auction_participants", "users", column: "invited_by_id"
+  add_foreign_key "auction_participants", "users", column: "revoked_by_id"
+  add_foreign_key "auctions", "users", column: "created_by_id"
+  add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "bids", "auction_lots", column: "lot_id"
+  add_foreign_key "bids", "users"
   add_foreign_key "sessions", "users"
 end

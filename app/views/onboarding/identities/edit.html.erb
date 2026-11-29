@@ -1,3 +1,4 @@
+<%# Step 1: national ID, phone and consent (#17). %>
 <% content_for :title, "ยืนยันตัวตน" %>
 <%= render "onboarding/intro" %>
 <%= render "onboarding/steps", onboarding: @saved, current: 1 %>
@@ -43,7 +44,7 @@
       <div class="field">
         <label class="ob-check">
           <%= f.check_box :consent, { "aria-invalid": @onboarding.errors[:consent].any? }, "1", "0" %>
-          <span>ฉันยินยอมให้ Lets Auction เก็บและใช้เลขบัตรประชาชน เบอร์โทร และข้อมูลรายได้ เพื่อยืนยันตัวตนและประเมินสิทธิ์การประมูล</span>
+          <span>ฉันยินยอมให้ Lets Auction เก็บและใช้เลขบัตรประชาชน เบอร์โทร และข้อมูลรายได้ เพื่อยืนยันตัวตน</span>
         </label>
         <% @onboarding.errors[:consent].each do |m| %><span class="field-error"><%= m %></span><% end %>
       </div>

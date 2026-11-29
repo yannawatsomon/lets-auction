@@ -2,7 +2,8 @@
     The page renders the current state; bidding-live-lot keeps it fresh from AuctionChannel. %>
 <% leading = @lot.leader_bid&.user_id == current_user&.id && current_user.present? %>
 <% open = @lot.accepting_bids?(@now) %>
-<% can_bid = @participant&.accepted? %>
+<% may_bid = BuyerStanding.may_bid?(current_user) %>
+<% can_bid = @participant&.accepted? && may_bid %>
 <% deadline = @now < @auction.starts_at ? @auction.starts_at : @auction.ends_at %>
 <div class="bidding-live" data-controller="bidding-live-lot"
      data-bidding-live-lot-auction-id-value="<%= @auction.id %>"
@@ -37,6 +38,8 @@
 
     <% if current_user.nil? %>
       <div class="bidding-notice bidding-notice--warn">เข้าสู่ระบบก่อนเพื่อเสนอราคา</div>
+    <% elsif !may_bid %>
+      <div class="bidding-notice bidding-notice--warn">บัญชีนี้ไม่มีสิทธิ์ประมูล</div>
     <% elsif @participant&.invited? %>
       <div class="bidding-notice bidding-notice--warn">ตอบรับคำเชิญก่อนจึงจะเสนอราคาได้</div>
       <%= button_to "ตอบรับคำเชิญ", accept_bidding_invitation_path(@participant), class: "bidding-btn bidding-btn--primary" %>

@@ -71,7 +71,8 @@ Rails.application.routes.draw do
     resources :uploads, only: %i[create update], param: :key
   end
 
-  # Buyer onboarding (docs/decision/user-onboarding.md). Buyers only; others get 404.
+  # Old onboarding pages (docs/decision/user-onboarding.md). They gate nothing: signed-in
+  # non-admins in development and test, 404 on the live site.
   # URL says "user-onboarding" to keep it apart from /product-onboarding; helpers stay onboarding_*.
   resource :onboarding, only: :show, path: "user-onboarding"
   namespace :onboarding, path: "user-onboarding" do

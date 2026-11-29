@@ -21,12 +21,12 @@ class Onboarding::ScoreTest < ActionDispatch::IntegrationTest
     assert_equal "/user-onboarding/score", onboarding_score_path
   end
 
-  test "sellers and guests get 404" do
+  test "guests are sent to login; a user without the bidding right is let in" do
     get onboarding_score_path
-    assert_response :not_found
+    assert_redirected_to new_accounts_session_path
     login(SELLER)
     post onboarding_score_path
-    assert_response :not_found
+    assert_redirected_to edit_onboarding_employment_path # the earlier steps first, as for anyone
   end
 
   test "a buyer who hasn't finished step 2 is sent to it" do

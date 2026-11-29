@@ -2,18 +2,10 @@ require "test_helper"
 
 class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
   def admin = user(1)
-  def buyer_a = user(21)   # grade A with approved proof (only one in the mock)
+  def buyer_a = user(21)
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
-    BuyerStanding.approve_income_proof!(26)
-    OnboardingStore.add_assessment(CreditAssessment.new(user_id: 26, score: 90, grade: "A", score_version: 1,
-      inputs: {}.freeze, reasons: {}.freeze, created_at: Time.current))
-    u = OnboardingStore.find(26)
-    u.status = "completed"
-    OnboardingStore.save(u)
     @b = user(26)
 
     @auction = Auction.create!(title: "English", auction_type: "english",
@@ -66,6 +58,16 @@ class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
     @auction.participants.find_by(user_id: pending.id).update_columns(status: "invited")
     assert_code("not_invited") { place(user: pending, amount: baht(@lot.min_price_cents)) }
     assert_code("not_invited") { place(user: user(23), amount: baht(@lot.min_price_cents)) }
+  end
+
+  test "a leader who loses the right keeps the bid and can't raise it" do
+    min = @lot.min_price_cents
+    mine = place(amount: baht(min)).bid
+    buyer_a.update!(bidding_right_at: nil)
+    place(user: @b, amount: baht(min + 20_000_000))
+
+    assert_code("bidding_right_required") { place(amount: baht(min + 40_000_000)) }
+    assert_equal [ mine ], @lot.bids.where(user_id: buyer_a.id).to_a
   end
 
   test "ends exactly on time, no extension" do

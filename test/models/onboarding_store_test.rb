@@ -91,10 +91,10 @@ class OnboardingStoreTest < ActiveSupport::TestCase
     assert_equal ids.size, ids.uniq.size
   end
 
-  test "every seeded onboarding belongs to a mock buyer" do
+  test "every seeded onboarding belongs to a sample user with the bidding right" do
     OnboardingStore.all.each do |onboarding|
-      assert user(onboarding.user_id)&.buyer?, "user #{onboarding.user_id} is not a mock buyer"
+      assert user(onboarding.user_id)&.bidding_right?, "user #{onboarding.user_id} has no bidding right"
     end
-    assert user(FRESH_BUYER)&.buyer?
+    assert user(FRESH_BUYER)&.bidding_right?
   end
 end

@@ -6,7 +6,6 @@ require "test_helper"
 module MockStores
   def reset_mock_stores
     OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
   end
 end
@@ -31,11 +30,10 @@ class MockDataBoundaryTest < ActiveSupport::TestCase
       assert_empty MockData.items
       assert_empty ProductOnboarding::Store.all
       assert_empty OnboardingStore.all
-      assert_empty BuyerStanding.approved_proof_ids
+      # No mock record can make someone eligible: only the right on their own row does.
       real = User.find(21)
-      assert_nil BuyerStanding.grade(real)
-      assert_not BuyerStanding.onboarded?(real)
-      assert_not BuyerStanding.income_proof_approved?(real)
+      real.update!(bidding_right_at: nil)
+      assert_not BuyerStanding.may_bid?(real)
     end
   end
 
@@ -65,14 +63,13 @@ class MockDataMissingUserPagesTest < ActionDispatch::IntegrationTest
 
   test "admin pages cope with a missing user" do
     scheduled = auction(schedule: true)
-    AuctionParticipant.register!(auction: scheduled, user: User.find(22))
     draft = auction(schedule: false)
-    User.where(id: [ 11, 12, 22 ]).delete_all
+    # Only the sellers of mock items can be missing: people in bidding records can't be deleted.
+    User.where(id: [ 11, 12 ]).delete_all
 
     login(1)
     get admin_bidding_auction_path(scheduled)
     assert_response :success
-    assert_select ".bidding-pick__title", text: "ผู้ใช้ #22"
     get admin_bidding_auction_path(draft)
     assert_response :success
     assert_select ".bidding-pick__sub"

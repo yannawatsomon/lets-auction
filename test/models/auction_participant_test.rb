@@ -2,23 +2,13 @@
 require "test_helper"
 
 class AuctionParticipantTest < ActiveSupport::TestCase
-  # Grades come from user onboarding's mock (db/mock/user_onboardings.yml): 21 A, 22 B,
-  # 23 C, 24 D, 25 E, 26 not started. Proof of income: db/mock/bidding_income_proofs.yml (21).
+  # Sample users 21–26 hold the bidding right (db/sample_users.yml), sellers and admins don't.
   def admin = user(1)
-  def a_ok = user(21)
+  def buyer_a = user(21)
   def buyer_b = user(22)
   def buyer_c = user(23)
-  def buyer_d = user(24)
-  def buyer_e = user(25)
-  def not_onboarded = user(26)
   def seller = user(11)
-
-  setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
-  end
-
-  teardown { BuyerStanding.reset! }
+  def without_right = user(25).tap { |u| u.update!(bidding_right_at: nil) }
 
   def auction(type: "sealed_first_price", schedule: true)
     a = Auction.create!(title: "งาน", auction_type: type, starts_at: 1.day.from_now, ends_at: 2.days.from_now, created_by_id: 1)
@@ -36,25 +26,30 @@ class AuctionParticipantTest < ActiveSupport::TestCase
     e
   end
 
-  # --- sealed: grade A–D may register ---------------------------------------------------
+  # --- sealed: the bidding right is enough ----------------------------------------------
 
-  test "sealed: grades A–D register, with or without proof of income" do
+  test "sealed: any user with the right registers, onboarded or not" do
     a = auction
-    [ a_ok, buyer_b, buyer_c, buyer_d ].each do |u|
-      p = AuctionParticipant.register!(auction: a, user: u)
+    (21..26).each do |id|
+      p = AuctionParticipant.register!(auction: a, user: user(id))
       assert p.registered?
       assert p.can_bid?
-      assert_equal BuyerStanding.grade(u), p.grade_at_entry
     end
   end
 
-  test "sealed: grade E, not onboarded, seller and admin are refused" do
+  test "sealed: no right, a seller without it and an admin are refused" do
     a = auction
-    assert_code("grade_not_allowed") { AuctionParticipant.register!(auction: a, user: buyer_e) }
-    assert_code("onboarding_required") { AuctionParticipant.register!(auction: a, user: not_onboarded) }
-    assert_code("buyer_only") { AuctionParticipant.register!(auction: a, user: seller) }
-    assert_code("buyer_only") { AuctionParticipant.register!(auction: a, user: admin) }
+    [ without_right, seller, admin, nil ].each do |u|
+      assert_code("bidding_right_required") { AuctionParticipant.register!(auction: a, user: u) }
+    end
     assert_equal 0, a.participants.count
+  end
+
+  test "removing the right keeps the participant row" do
+    a = auction
+    p = AuctionParticipant.register!(auction: a, user: buyer_c)
+    buyer_c.update!(bidding_right_at: nil)
+    assert p.reload.registered?
   end
 
   test "sealed: registering twice returns the same row" do
@@ -78,70 +73,78 @@ class AuctionParticipantTest < ActiveSupport::TestCase
     assert_code("registration_revoked") { AuctionParticipant.register!(auction: a, user: buyer_c) }
   end
 
-  test "grade comes from user onboarding: a recalculated grade counts at the next registration" do
-    a = auction
-    OnboardingStore.add_assessment(CreditAssessment.new(user_id: buyer_e.id, score: 60, grade: "C", score_version: 1,
-      inputs: {}.freeze, reasons: {}.freeze, created_at: Time.current))
-    assert_equal "C", AuctionParticipant.register!(auction: a, user: buyer_e).grade_at_entry
-  end
-
   test "english auctions can't be self-registered" do
-    assert_code("not_sealed") { AuctionParticipant.register!(auction: auction(type: "english"), user: a_ok) }
+    assert_code("not_sealed") { AuctionParticipant.register!(auction: auction(type: "english"), user: buyer_a) }
   end
 
-  # --- english: only grade A with approved proof can be invited --------------------------
+  # --- english: the admin invites users who hold the right -------------------------------
 
-  test "english: grade A with approved proof is invited, accepts, can bid" do
+  test "english: a user with the right is invited, accepts, can bid" do
     a = auction(type: "english")
-    inv = AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin)
+    inv = AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
     assert inv.invited?
     assert_not inv.can_bid?
-    inv.accept!(user: a_ok)
+    inv.accept!(user: buyer_a)
     assert inv.reload.accepted?
     assert inv.can_bid?
   end
 
-  test "english: proof pending, lower grades, not onboarded, sellers are refused" do
+  test "english: invite needs the right" do
     a = auction(type: "english")
-    BuyerStanding.revoke_income_proof!(a_ok.id)
-    assert_code("income_proof_required") { AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin) }
-    assert_code("grade_not_allowed") { AuctionParticipant.invite!(auction: a, user: buyer_b, admin: admin) }
-    assert_code("grade_not_allowed") { AuctionParticipant.invite!(auction: a, user: buyer_d, admin: admin) }
-    assert_code("grade_not_allowed") { AuctionParticipant.invite!(auction: a, user: buyer_e, admin: admin) }
-    assert_code("onboarding_required") { AuctionParticipant.invite!(auction: a, user: not_onboarded, admin: admin) }
-    assert_code("buyer_only") { AuctionParticipant.invite!(auction: a, user: seller, admin: admin) }
+    [ without_right, seller, nil ].each do |u|
+      assert_code("bidding_right_required") { AuctionParticipant.invite!(auction: a, user: u, admin: admin) }
+    end
     assert_equal 0, a.participants.count
   end
 
-  test "english: invite works on a draft, not after the start" do
-    assert AuctionParticipant.invite!(auction: auction(type: "english", schedule: false), user: a_ok, admin: admin)
-    a = auction(type: "english")
-    assert_code("auction_started") { AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin, now: a.starts_at) }
+  test "english: an invited user whose right was removed can't accept" do
+    inv = AuctionParticipant.invite!(auction: auction(type: "english"), user: buyer_a, admin: admin)
+    buyer_a.update!(bidding_right_at: nil)
+    assert_code("bidding_right_required") { inv.accept!(user: buyer_a) }
+    assert inv.reload.invited?
   end
 
-  test "english: invitable list shows only grade A with approved proof, not yet invited" do
+  # --- own item: one account may hold both rights ----------------------------------------
+
+  test "one account with both rights can't join its own item's auction" do
+    sealed = auction
+    english = auction(type: "english")
+    [ sealed, english ].each { |a| a.lots.first.item.seller.update!(bidding_right_at: Time.current) }
+
+    owner = sealed.lots.first.item.seller
+    assert_code("own_item") { AuctionParticipant.register!(auction: sealed, user: owner) }
+    owner = english.lots.first.item.seller
+    assert_code("own_item") { AuctionParticipant.invite!(auction: english, user: owner, admin: admin) }
+    assert_not_includes AuctionParticipant.invitable_users(english).map(&:id), owner.id
+  end
+
+  test "english: invite works on a draft, not after the start" do
+    assert AuctionParticipant.invite!(auction: auction(type: "english", schedule: false), user: buyer_a, admin: admin)
     a = auction(type: "english")
-    assert_equal [ 21 ], AuctionParticipant.invitable_users(a).map(&:id)
-    BuyerStanding.revoke_income_proof!(21)
-    assert_empty AuctionParticipant.invitable_users(a)
-    BuyerStanding.approve_income_proof!(21)
-    AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin)
-    assert_empty AuctionParticipant.invitable_users(a)
+    assert_code("auction_started") { AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin, now: a.starts_at) }
+  end
+
+  test "english: the invite list is the users with the right, not yet invited" do
+    a = auction(type: "english")
+    without_right
+    assert_equal [ 21, 22, 23, 24, 26 ], AuctionParticipant.invitable_users(a).map(&:id)
+    AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
+    assert_equal [ 22, 23, 24, 26 ], AuctionParticipant.invitable_users(a).map(&:id)
   end
 
   test "english: only the invited buyer can accept, and not after revoke" do
     a = auction(type: "english")
-    inv = AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin)
+    inv = AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
     assert_code("not_found") { inv.accept!(user: buyer_b) }
     inv.revoke!(admin: admin)
-    assert_code("invitation_revoked") { inv.accept!(user: a_ok) }
+    assert_code("invitation_revoked") { inv.accept!(user: buyer_a) }
   end
 
   test "english: revoked buyer can be re-invited" do
     a = auction(type: "english")
-    inv = AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin)
+    inv = AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
     inv.revoke!(admin: admin)
-    again = AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin)
+    again = AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
     assert again.invited?
     assert_equal 1, a.participants.count
   end
@@ -160,17 +163,17 @@ class AuctionParticipantTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) do
       AuctionParticipant.transaction(requires_new: true) { p.update_columns(status: "accepted") }
     end
-    dup =AuctionParticipant.new(auction: a, user_id: buyer_c.id, source: "registered", status: "registered", grade_at_entry: "C")
+    dup = AuctionParticipant.new(auction: a, user_id: buyer_c.id, source: "registered", status: "registered")
     assert_raises(ActiveRecord::RecordNotUnique) { dup.save!(validate: false) }
   end
 
   test "visibility: english is hidden from people who aren't invited" do
     a = auction(type: "english")
     assert_not a.visible_to?(nil)
-    assert_not a.visible_to?(a_ok)
+    assert_not a.visible_to?(buyer_a)
     assert a.visible_to?(admin)
-    AuctionParticipant.invite!(auction: a, user: a_ok, admin: admin)
-    assert a.visible_to?(a_ok)
+    AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
+    assert a.visible_to?(buyer_a)
     assert auction.visible_to?(nil)
     assert_not auction(schedule: false).visible_to?(buyer_c)
   end

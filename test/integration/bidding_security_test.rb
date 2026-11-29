@@ -9,8 +9,6 @@ class BiddingSecurityTest < ActionDispatch::IntegrationTest
   SECRET_B = "87,654.32" # buyer 23's sealed bid
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
     Bidding::BidsController::RATE_LIMIT_STORE.clear
     @auction = Auction.create!(title: "งานลับ", auction_type: "sealed_first_price",

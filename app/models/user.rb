@@ -1,10 +1,10 @@
 # One account (docs/specs/2026-11-28-foundation-design.md, PR 2; docs/decision/auth.md).
 #
 # Connects: has many Session rows (one per logged-in browser). Bidding, selling and onboarding code
-#   asks admin?, buyer? and seller?. Sample accounts: Accounts::SampleUsers.
+#   asks admin?, bidding_right? and selling_right?. Sample accounts: Accounts::SampleUsers.
 # Rules: email is unique, stored trimmed and lowercased. One account may hold the bidding right,
-#   the selling right or both; an admin account holds neither. A new password ends every session.
-# Mock: buyer? and seller? answer from the two rights until PR 3 replaces them.
+#   the selling right or both; an admin account holds neither. A right is the time it was granted
+#   (nil: not held). A new password ends every session.
 class User < ApplicationRecord
   PASSWORD_MIN = 8 # the 72-byte maximum comes from has_secure_password
 
@@ -23,9 +23,9 @@ class User < ApplicationRecord
   # Someone who knew the old password must not stay logged in.
   after_update { sessions.delete_all if saved_change_to_password_digest? }
 
-  def buyer? = bidding_right_at.present?
+  def bidding_right? = bidding_right_at.present?
 
-  def seller? = selling_right_at.present?
+  def selling_right? = selling_right_at.present?
 
   private
 

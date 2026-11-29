@@ -3,13 +3,6 @@
 require "test_helper"
 
 class BiddingListOrderTest < ActionDispatch::IntegrationTest
-  setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
-  end
-
-  teardown { BuyerStanding.reset! }
-
   def auction(title, id:, starts_at:)
     a = Auction.create!(id:, title:, auction_type: "sealed_first_price", starts_at:, ends_at: starts_at + 1.day,
                         created_by_id: 1)

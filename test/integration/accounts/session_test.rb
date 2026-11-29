@@ -84,7 +84,7 @@ class Accounts::SessionTest < ActionDispatch::IntegrationTest
     assert_not Session.exists?(old.id)
   end
 
-  test "logging in forgets what the browser session held before" do
+  test "logging out starts a fresh browser session" do
     log_in
     first = session.id.to_s
     delete accounts_session_path

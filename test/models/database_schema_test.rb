@@ -40,7 +40,32 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
   test "keeps the foreign keys and stores audit data as jsonb" do
     pairs = CHECKS.keys.flat_map { |t| db.foreign_keys(t).map { |k| [ k.from_table, k.column ] } }.sort
     assert_equal [ %w[auction_lots auction_id], %w[auction_lots leader_bid_id],
-                   %w[auction_participants auction_id], %w[bids lot_id] ], pairs
+                   %w[auction_participants auction_id], %w[auction_participants invited_by_id],
+                   %w[auction_participants revoked_by_id], %w[auction_participants user_id],
+                   %w[auctions created_by_id], %w[bids lot_id], %w[bids user_id] ], pairs
     assert_equal "jsonb", db.columns("audit_logs").find { |c| c.name == "data" }.sql_type
+  end
+
+  test "bidding tables point at users" do
+    to_users = %w[auctions auction_participants bids audit_logs].flat_map { |t| db.foreign_keys(t) }
+      .select { |k| k.to_table == "users" }.map { |k| [ k.from_table, k.column ] }.sort
+    assert_equal [ %w[auction_participants invited_by_id], %w[auction_participants revoked_by_id],
+                   %w[auction_participants user_id], %w[auctions created_by_id], %w[audit_logs actor_id],
+                   %w[bids user_id] ], to_users
+  end
+
+  test "a user with bidding history can't be deleted" do
+    auction = Auction.create!(title: "งาน", auction_type: "sealed_first_price", starts_at: 1.day.from_now,
+      ends_at: 2.days.from_now, created_by_id: 1)
+    lot = auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    Bid.create!(lot:, user_id: 21, amount: lot.min_price_cents, idempotency_key: "k")
+
+    # The bidder and the admin who created the auction. A failed statement aborts the whole
+    # PostgreSQL transaction, so each try gets a savepoint.
+    [ 21, 1 ].each do |id|
+      assert_raises(ActiveRecord::InvalidForeignKey, "user #{id}") do
+        User.transaction(requires_new: true) { user(id).destroy }
+      end
+    end
   end
 end

@@ -8,7 +8,7 @@ Each milestone was built separately on its own mock data, and the pieces don't f
 listing an item to paying for it. This file records the product-wide choices. The plain-language
 version for the team is [`ai/context/project.md`](../../ai/context/project.md). It changes
 earlier choices in [`user-onboarding.md`](user-onboarding.md), [`bidding.md`](bidding.md) and
-[`scope.md`](scope.md); the code has not changed yet.
+[`scope.md`](scope.md). Since 2026-11-29 accounts and bidding follow them; items do not yet.
 
 ## Decisions
 

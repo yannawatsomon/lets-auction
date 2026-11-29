@@ -1,8 +1,14 @@
 module ProductOnboarding
+  # The product list and the seller's create, edit, withdraw and resubmit actions
+  # (docs/decision/product-onboarding.md).
+  #
+  # Connects: ProductOnboarding::Store and UploadStore; User#selling_right?.
+  # Rules: only a user with the selling right changes products, and only their own.
+  # Mock: products and uploads live in memory, lost on restart.
   class ItemsController < BaseController
     SELLER_ACTIONS = %i[new create edit update destroy resubmit].freeze
 
-    before_action(only: SELLER_ACTIONS) { head :not_found unless current_user&.seller? }
+    before_action(only: SELLER_ACTIONS) { head :not_found unless current_user&.selling_right? }
     before_action :set_item, only: %i[edit update destroy resubmit]
 
     rescue_from(NotFound) { head :not_found }
@@ -12,7 +18,7 @@ module ProductOnboarding
     # A seller sees their own products; anyone else (mock overview) sees all of them.
     def index
       @status = params[:status].presence_in(Item::STATUSES)
-      @items = current_user&.seller? ? Store.for_seller(current_user.id) : Store.all
+      @items = current_user&.selling_right? ? Store.for_seller(current_user.id) : Store.all
       @items = @items.select { |item| item.status == @status } if @status
     end
 

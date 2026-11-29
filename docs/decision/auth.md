@@ -35,7 +35,8 @@ a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
   else's address. Alternative rejected: verification by email (no provider yet).
   Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
 - **Mock records about users exist only in development and test.** What:
-  `MockData.available?` gates the mock items, onboarding answers and income proofs. Why: real
+  `MockData.available?` gates the mock items and onboarding answers (the income proofs went
+  with the bidding right). Why: real
   accounts get ids from 1, the ids those records use, so a new user would inherit them.
   Trade-off: the live site has no items to put in an auction until the items table lands.
   Alternative rejected: starting real ids at 1000 (`db/schema.rb` does not keep a sequence
@@ -50,6 +51,17 @@ a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
   test only; unset, the seed makes one up. Why: no password in a public repo. Trade-off: each
   developer sets or reads their own. Alternative rejected: a shared password in the seeds.
   Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
+
+- **Sign-up says when an email already has an account.** What: the form answers "already used".
+  Why: no email can be sent, so there is no other way to tell the person. Trade-off: someone can
+  learn whether an address has an account, 10 tries an hour per IP. Alternative rejected: one
+  vague message for every failure. Source: yannawatsomon approved the PR 3 plan in chat,
+  2026-11-29.
+- **Granting or removing a right is done in the console and written to the audit log.** What:
+  the commands in `ai/knowledge/accounts.md` add an `audit_logs` row. Why: there is no admin page
+  for rights yet. Trade-off: the row is only written if the person runs both lines, and it names
+  no actor. Alternative rejected: no record until the review pages exist.
+  Source: yannawatsomon approved the PR 3 plan in chat, 2026-11-29.
 
 ## Options considered
 

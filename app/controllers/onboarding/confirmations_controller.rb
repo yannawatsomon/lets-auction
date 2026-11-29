@@ -29,7 +29,6 @@ module Onboarding
       end
 
       @assessment = OnboardingStore.latest_assessment(current_user.id)
-      @tries_left = OnboardingScoring.tries_left(current_user.id)
     end
   end
 end

@@ -1,14 +1,6 @@
 require "test_helper"
 
 class BiddingParticipationTest < ActionDispatch::IntegrationTest
-  # Grades: db/mock/user_onboardings.yml (21 A … 25 E, 26 not started); proof: 21 only.
-  setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
-  end
-
-  teardown { BuyerStanding.reset! }
-
   def auction(type: "sealed_first_price")
     a = Auction.create!(title: "งานทดสอบ", auction_type: type, starts_at: 1.day.from_now, ends_at: 2.days.from_now, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
@@ -38,15 +30,39 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
     assert a.participants.find_by(user_id: 23).registered?
   end
 
-  test "sealed: grade E sees why and gets the error code in JSON" do
+  test "sealed: a user without the right sees why and gets the code in JSON" do
     a = auction
+    user(25).update!(bidding_right_at: nil)
     login(25)
     get bidding_auction_path(a)
-    assert_select ".bidding-notice--warn", /เกรดเครดิต/
+    assert_select ".bidding-notice--warn", /ยังไม่มีสิทธิ์ประมูล/
     assert_select "form[action=?]", bidding_auction_registration_path(a), count: 0
     post bidding_auction_registration_path(a, format: :json)
     assert_response :forbidden
-    assert_equal({ "error" => "grade_not_allowed", "message" => "เกรดเครดิตของคุณยังเข้าร่วมการประมูลไม่ได้" }, response.parsed_body)
+    assert_equal({ "error" => "bidding_right_required", "message" => "บัญชีนี้ยังไม่มีสิทธิ์ประมูล ติดต่อแอดมิน" }, response.parsed_body)
+  end
+
+  test "after the right is removed the pages stop offering to bid" do
+    sealed = auction
+    english = auction(type: "english")
+    AuctionParticipant.register!(auction: sealed, user: user(23))
+    AuctionParticipant.invite!(auction: english, user: user(23), admin: user(1)).accept!(user: user(23))
+    user(23).update!(bidding_right_at: nil)
+    travel_to(sealed.starts_at + 1.hour)
+    login(23)
+
+    get bidding_auction_path(sealed)
+    assert_select ".bidding-notice--warn", /ไม่มีสิทธิ์ประมูล/
+    assert_select ".bidding-notice--ok", count: 0
+
+    get bidding_lot_path(sealed.lots.first)
+    assert_select ".bidding-notice--warn", /ไม่มีสิทธิ์ประมูล/
+    assert_select "input[name=amount]", count: 0
+
+    get bidding_lot_path(english.lots.first)
+    assert_select ".bidding-notice--warn", /ไม่มีสิทธิ์ประมูล/
+    assert_select "input[name=amount]", count: 0
+    assert_select "[data-bidding-live-lot-can-bid-value=false]"
   end
 
   test "english: page is 404 until invited; admin invites; buyer accepts" do
@@ -55,6 +71,7 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
     get bidding_auction_path(a)
     assert_response :not_found
 
+    user(22).update!(bidding_right_at: nil)
     login(1)
     get admin_bidding_auction_path(a)
     assert_select "form[action=?]", admin_bidding_auction_invitations_path(a, user_id: 21)
@@ -71,12 +88,12 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
     assert inv.reload.accepted?
   end
 
-  test "admin can't invite a grade A buyer whose proof is pending" do
+  test "admin can't invite a user without the right" do
     a = auction(type: "english")
-    BuyerStanding.revoke_income_proof!(21)
+    user(21).update!(bidding_right_at: nil)
     login(1)
     post admin_bidding_auction_invitations_path(a, user_id: 21)
-    assert_match "หลักฐานรายได้", flash[:alert]
+    assert_match "สิทธิ์ประมูล", flash[:alert]
     assert_equal 0, a.participants.count
   end
 

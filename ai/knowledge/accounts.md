@@ -19,8 +19,8 @@ grants them. Decisions: `docs/decision/auth.md`.
 ### Code
 
 - `User` (`app/models/user.rb`): email, display name, password digest, `admin`,
-  `bidding_right_at`, `selling_right_at`. `buyer?` and `seller?` answer from the two rights until
-  foundation PR 3.
+  `bidding_right_at`, `selling_right_at`. A right is the time it was granted; `bidding_right?` and
+  `selling_right?` say whether the account holds it. Bidding asks through `BuyerStanding`.
 - `Session` (`app/models/session.rb`): one row per logged-in browser, 14 days. The signed
   `session_id` cookie holds only its id.
 - `Accounts::Authentication` (a concern on `ApplicationController`): `current_user`,
@@ -47,13 +47,34 @@ require "io/console"
 User.create!(email: "<email>", display_name: "<name>", admin: true,
   password: IO.console.getpass("password: "))
 
-# Grant a right (an admin account can't hold one).
-User.find_by!(email: "<email>").update!(bidding_right_at: Time.current)
-User.find_by!(email: "<email>").update!(selling_right_at: Time.current)
-
 # Reset a forgotten password (no email is sent). It logs the person out everywhere.
 User.find_by!(email: "<email>").update!(password: IO.console.getpass("new password: "))
 ```
+
+#### Rights
+
+An admin account can't hold one. Run only the block you mean, both of its change lines: the audit
+row is the only record of the change.
+
+Grant the bidding right:
+
+```ruby
+user = User.find_by!(email: "<email>")
+user.update!(bidding_right_at: Time.current)
+AuditLog.record!(action: "user.bidding_right_granted", entity: user)
+```
+
+Remove it. The person's next bid is refused; bids already made stay and still rank, so check the
+results before approving an auction they bid in.
+
+```ruby
+user = User.find_by!(email: "<email>")
+user.update!(bidding_right_at: nil)
+AuditLog.record!(action: "user.bidding_right_removed", entity: user)
+```
+
+The selling right works the same way: use `selling_right_at` with the action
+`user.selling_right_granted` or `user.selling_right_removed`.
 
 ### Limits
 
@@ -65,8 +86,9 @@ Behind Railway `request.remote_ip` is the proxy, so production reads the visitor
 
 ## Gotchas
 
-- Mock records about users (items, onboarding answers, income proofs) exist only in development
-  and test (`MockData.available?`), because they point at the ids real accounts also get.
+- Mock records about users (items, onboarding answers) exist only in development and test
+  (`MockData.available?`), because they point at the ids real accounts also get.
+- A user named by a bidding record can't be deleted (foreign keys).
 - The `Started ... for <ip>` log lines still show the proxy. To check the limits count real
   visitors, look at `Session.last.ip_address` after logging in.
 - On another host, set `config.x.client_ip_header` to a header that host overwrites, or to `nil`.

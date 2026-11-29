@@ -6,8 +6,6 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
   def admin = user(1)
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
     Bidding::OrderStore.reset!
     @a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)

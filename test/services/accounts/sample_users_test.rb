@@ -48,7 +48,7 @@ class Accounts::SampleUsersTest < ActiveSupport::TestCase
     mine = User.create!(id: 21, email: "mine@example.test", display_name: "ของฉัน", password: TEST_PASSWORD)
     capture_io { seed! }
     assert_equal "mine@example.test", mine.reload.email
-    assert_not mine.buyer?
+    assert_not mine.bidding_right?
     assert_equal IDS, User.order(:id).pluck(:id)
   end
 end

@@ -33,7 +33,7 @@ class Accounts::RegistrationTest < ActionDispatch::IntegrationTest
       sign_up(admin: "1", bidding_right_at: Time.current, selling_right_at: Time.current)
     end
     account = User.find_by!(email: "p@example.test")
-    assert_equal [ false, false, false ], [ account.admin?, account.buyer?, account.seller? ]
+    assert_equal [ false, false, false ], [ account.admin?, account.bidding_right?, account.selling_right? ]
     assert_equal 1, account.sessions.count
     assert_redirected_to root_path
     follow_redirect!

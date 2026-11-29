@@ -41,6 +41,7 @@ The app needs a public URL. The owner already connected the repo to Railway.
 
 ## Rules / examples
 
+- The first production admin was created by hand in the service console (2026-11-29).
 - Secrets (`SECRET_KEY_BASE`, `APP_DATABASE_URL`, ...) are Railway variables, never committed.
   `config/master.key` is git-ignored and stays that way.
 - ~~Optional Railway variable `MOCK_PRODUCT_ONBOARDING=true` shows the mock product-onboarding
@@ -64,8 +65,9 @@ The app needs a public URL. The owner already connected the repo to Railway.
 - Railway "Wait for CI" for the GitHub trigger: enabled? (The `main` rulesets already block
   merging red PRs, but the admin bypass, currently `always`, would still allow a direct push
   that deploys.) Checked 2026-11-28: "Wait for CI" is on.
-- Turn on database backups before real data (not enabled on 2026-11-28). Sign-up is public from
-  the accounts change, so real data starts when it deploys.
+- Database backups are off, and sign-up is public, so real data is already arriving. On 2026-11-29
+  Railway's Backups tab asked for the Pro plan to create one. Upgrade, or dump the database by
+  hand: not decided.
 - The `ACTIVE_RECORD_ENCRYPTION_*` variables are not set on the app service (2026-11-28); set them
   before real bidding.
 - A second Railway project also deploys `main`. Its deployment failed after the PostgreSQL
