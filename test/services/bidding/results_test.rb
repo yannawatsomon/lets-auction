@@ -6,10 +6,9 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
   def admin = user(1)
 
   setup do
-    ProductOnboarding::Store.reset!
     Bidding::OrderStore.reset!
     @a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @item = ProductOnboarding::Store.approved.first
+    @item = item(203)
     @lot = @a.add_item!(@item)
     @a.schedule!
     t = (@a.starts_at + 1.minute).change(usec: 0)
@@ -84,14 +83,14 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
     end
     assert_nil Bidding::OrderStore.current_for_lot(@lot.id)
     assert @lot.reload.unsold?
-    assert @item.approved?
+    assert @item.reload.approved?
   end
 
   test "marking paid sells the lot and the product (mock until payment records it)" do
     o = Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first
     Bidding::Results.mark_paid!(order_id: o.id, admin: admin, now: @now)
     assert @lot.reload.sold?
-    assert @item.sold?
+    assert @item.reload.sold?
     Bidding::Results.expire!(order_id: o.id, now: o.payment_due_at + 1.day)
     assert Bidding::OrderStore.find(o.id).paid?, "a paid order never expires"
   end

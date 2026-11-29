@@ -13,7 +13,7 @@ class AuctionParticipantTest < ActiveSupport::TestCase
   def auction(type: "sealed_first_price", schedule: true)
     a = Auction.create!(title: "งาน", auction_type: type, starts_at: 1.day.from_now, ends_at: 2.days.from_now, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
-    pool = MockData.approved_items.reject { |i| busy.include?(i.id) }
+    pool = approved_items.reject { |i| busy.include?(i.id) }
     item = type == "english" ? pool.max_by(&:min_price_cents) : pool.min_by(&:min_price_cents)
     a.add_item!(item, bid_increment_cents: (type == "english" ? 20_000_000 : nil))
     a.schedule! if schedule
@@ -116,6 +116,18 @@ class AuctionParticipantTest < ActiveSupport::TestCase
     owner = english.lots.first.item.seller
     assert_code("own_item") { AuctionParticipant.invite!(auction: english, user: owner, admin: admin) }
     assert_not_includes AuctionParticipant.invitable_users(english).map(&:id), owner.id
+  end
+
+  test "an invited user whose item was added afterwards can't accept" do
+    a = auction(type: "english", schedule: false)
+    theirs = approved_items.find { |i| i.seller_id != a.lots.first.item.seller_id }
+    owner = theirs.seller
+    owner.update!(bidding_right_at: Time.current)
+    invitation = AuctionParticipant.invite!(auction: a, user: owner, admin: admin)
+    a.add_item!(theirs, bid_increment_cents: 20_000_000)
+    a.schedule!
+
+    assert_code("own_item") { invitation.accept!(user: owner) }
   end
 
   test "english: invite works on a draft, not after the start" do

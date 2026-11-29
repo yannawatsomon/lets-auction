@@ -31,7 +31,7 @@ class Admin::Bidding::AuctionsTest < ActionDispatch::IntegrationTest
     assert a.draft?
     assert_equal ADMIN, a.created_by_id
 
-    item = MockData.approved_items.first
+    item = approved_items.first
     post admin_bidding_auction_lots_path(a), params: { item_id: item.id }
     assert_equal [ item.id ], a.reload.item_ids
 
@@ -59,7 +59,7 @@ class Admin::Bidding::AuctionsTest < ActionDispatch::IntegrationTest
   test "english lots need a valid baht increment" do
     login(ADMIN)
     a = create_auction(type: "english")
-    item = MockData.approved_items.max_by(&:min_price_cents)
+    item = approved_items.max_by(&:min_price_cents)
 
     post admin_bidding_auction_lots_path(a), params: { item_id: item.id, bid_increment: "200,000.123" }
     assert_empty a.reload.lots

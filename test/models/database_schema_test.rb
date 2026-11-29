@@ -39,7 +39,7 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
 
   test "keeps the foreign keys and stores audit data as jsonb" do
     pairs = CHECKS.keys.flat_map { |t| db.foreign_keys(t).map { |k| [ k.from_table, k.column ] } }.sort
-    assert_equal [ %w[auction_lots auction_id], %w[auction_lots leader_bid_id],
+    assert_equal [ %w[auction_lots auction_id], %w[auction_lots item_id], %w[auction_lots leader_bid_id],
                    %w[auction_participants auction_id], %w[auction_participants invited_by_id],
                    %w[auction_participants revoked_by_id], %w[auction_participants user_id],
                    %w[auctions created_by_id], %w[bids lot_id], %w[bids user_id] ], pairs
@@ -62,7 +62,7 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
   test "a user with bidding history can't be deleted" do
     auction = Auction.create!(title: "งาน", auction_type: "sealed_first_price", starts_at: 1.day.from_now,
       ends_at: 2.days.from_now, created_by_id: 1)
-    lot = auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    lot = auction.add_item!(approved_items.min_by(&:min_price_cents))
     Bid.create!(lot:, user_id: 21, amount: lot.min_price_cents, idempotency_key: "k")
 
     # The bidder and the admin who created the auction. A failed statement aborts the whole

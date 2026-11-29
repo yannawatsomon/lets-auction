@@ -1,33 +1,39 @@
-# The one place bidding reads products from (issue #28 follow-up, 2026-11-11).
+# The one place bidding reads items from (docs/decision/project-structure.md: modules reach each
+# other through a named seam).
 #
-# Products come from product onboarding's store (`ProductOnboarding::Store`, ids 201+): an item
-# an admin approves there shows up in "Add สินค้าเข้างาน". Bidding's own demo products
-# (`db/mock/items.yml`, ids 101–108, incl. the ฿20M+ English items) stay as extra mock stock
-# until real data exists. When the `items` table lands, this module becomes `Item.approved` /
-# `Item.find_by` (see ai/knowledge/mock-data.md).
-#
-# Status follows product onboarding's rules: `approved` → `in_auction` when its auction is
-# scheduled, `in_auction` → `approved` when the auction is cancelled or the lot ends unsold.
-# Only store items change status; the YAML demo items are read-only.
+# Connects: Item. Used by Auction, AuctionLot#item, the admin auction pages and the bidding
+#   services.
+# Rules: only an approved item whose seller still holds the selling right is offered to an auction.
+#   Scheduling moves it to in_auction; a cancelled auction or an unsold lot moves it back; payment
+#   marks it sold.
 module AuctionItems
   module_function
 
-  def approved = ProductOnboarding::Store.approved + MockData.approved_items
+  # Items an admin may put in an auction, oldest first.
+  def approved
+    Item.approved.joins(:seller).where.not(users: { selling_right_at: nil }).includes(:seller).order(:id)
+  end
 
-  def find(id) = ProductOnboarding::Store.find(id) || MockData.item(id)
+  def find(id) = Item.find_by(id:)
 
-  def seller(item) = item && User.find_by(id: item.seller_id)
+  def offerable?(item) = item.present? && item.approved? && item.seller.selling_right?
 
-  def mark_in_auction!(item) = transition(item, from: "approved", to: "in_auction")
+  def seller(item) = item&.seller
 
-  def release!(item) = transition(item, from: "in_auction", to: "approved")
+  # The items with these ids, by id, locked until the surrounding transaction ends, so none can
+  # change while an auction is judged. Always locked in id order.
+  def locked(ids) = Item.where(id: ids).order(:id).lock.includes(:seller).index_by(&:id)
 
-  def mark_sold!(item) = transition(item, from: "in_auction", to: "sold")
+  # Raises Item::InvalidTransition unless the item is approved, so an auction can't take an item
+  # that changed meanwhile.
+  def mark_in_auction!(item) = item.transition!(:in_auction)
 
-  def transition(item, from:, to:)
-    return unless item.respond_to?(:transition!)
-    return unless item.status == from
+  def release!(item) = leave_auction(item, :approved)
 
-    item.transition!(to)
+  def mark_sold!(item) = leave_auction(item, :sold)
+
+  # Only an item that is in an auction moves; anything else is left alone.
+  def leave_auction(item, to)
+    item&.with_lock { item.transition!(to) if item.in_auction? }
   end
 end

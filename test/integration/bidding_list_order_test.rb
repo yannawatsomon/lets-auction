@@ -7,7 +7,7 @@ class BiddingListOrderTest < ActionDispatch::IntegrationTest
     a = Auction.create!(id:, title:, auction_type: "sealed_first_price", starts_at:, ends_at: starts_at + 1.day,
                         created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
-    item = MockData.approved_items.reject { |i| busy.include?(i.id) }.min_by(&:min_price_cents)
+    item = approved_items.reject { |i| busy.include?(i.id) }.min_by(&:min_price_cents)
     a.add_item!(item, bid_increment_cents: nil)
     a.schedule!
     a

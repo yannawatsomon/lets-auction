@@ -5,10 +5,9 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
   def other_buyer = user(22)
 
   setup do
-    ProductOnboarding::Store.reset!
     @auction = Auction.create!(title: "งาน", auction_type: "sealed_first_price",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    item = MockData.approved_items.min_by(&:min_price_cents)
+    item = approved_items.min_by(&:min_price_cents)
     @lot = @auction.add_item!(item)
     @auction.schedule!
     AuctionParticipant.register!(auction: @auction, user: buyer)
@@ -102,7 +101,7 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
 
   test "english lots are not taken here" do
     english = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = english.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 100)
+    lot = english.add_item!(approved_items.max_by(&:min_price_cents), bid_increment_cents: 100)
     assert_code("wrong_auction_type") { place(lot:) }
   end
 

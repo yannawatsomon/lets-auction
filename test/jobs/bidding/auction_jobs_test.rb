@@ -2,9 +2,8 @@ require "test_helper"
 
 class Bidding::AuctionJobsTest < ActiveJob::TestCase
   setup do
-    ProductOnboarding::Store.reset!
     @a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @a.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    @a.add_item!(approved_items.min_by(&:min_price_cents))
   end
 
   test "scheduling enqueues the open and close jobs at the auction's times" do

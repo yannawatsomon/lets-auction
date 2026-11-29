@@ -6,20 +6,16 @@ class Bidding::AuctionChannelTest < ActionCable::Channel::TestCase
   def admin = user(1)
   def buyer_a = user(21)
 
-  setup do
-    ProductOnboarding::Store.reset!
-  end
-
   def english
     a = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = a.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
+    lot = a.add_item!(approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     a.schedule!
     [ a, lot ]
   end
 
   def sealed
     a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = a.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    lot = a.add_item!(approved_items.min_by(&:min_price_cents))
     a.schedule!
     [ a, lot ]
   end

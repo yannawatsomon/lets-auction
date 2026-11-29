@@ -9,11 +9,10 @@ class BiddingSecurityTest < ActionDispatch::IntegrationTest
   SECRET_B = "87,654.32" # buyer 23's sealed bid
 
   setup do
-    ProductOnboarding::Store.reset!
     Bidding::BidsController::RATE_LIMIT_STORE.clear
     @auction = Auction.create!(title: "งานลับ", auction_type: "sealed_first_price",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @lot = @auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    @lot = @auction.add_item!(approved_items.min_by(&:min_price_cents))
     @auction.schedule!
     [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: @auction, user: user(id)) }
     @open = @auction.starts_at + 1.minute
