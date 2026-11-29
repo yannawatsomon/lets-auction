@@ -2,8 +2,11 @@ import { Controller } from "@hotwired/stimulus"
 
 // Countdown to a deadline using the server's clock, not the browser's (bidding.md).
 // The page passes server time; the browser only measures elapsed time from it.
+// Used by the lot page and the home page stage (catalog/_stage_slide). reload (default true)
+// refreshes the page at zero so the room shows the closed state; the stage turns it off because
+// the catalog refresh moves lots on.
 export default class extends Controller {
-  static values = { deadline: String, serverTime: String }
+  static values = { deadline: String, serverTime: String, reload: { type: Boolean, default: true } }
 
   connect() {
     this.offset = Date.parse(this.serverTimeValue) - Date.now()
@@ -22,7 +25,7 @@ export default class extends Controller {
     this.element.textContent = d > 0 ? `${d} วัน ${hms}` : hms
     if (left === 0) {
       clearInterval(this.timer)
-      setTimeout(() => window.location.reload(), 1500)
+      if (this.reloadValue) setTimeout(() => window.location.reload(), 1500)
     }
   }
 }

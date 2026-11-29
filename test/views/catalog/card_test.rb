@@ -76,6 +76,29 @@ class CatalogCardTest < ActionView::TestCase
     assert_select ".catalog-card__price", count: 0
   end
 
+  # Items have no photos yet: the card draws the category and says it is not the item.
+  test "draws the lot's category and says it is only an illustration" do
+    card
+    assert_select ".catalog-card__fallback svg.catalog-art[data-art='camera']"
+    assert_select ".catalog-card__fallback", text: /ภาพประกอบ ยังไม่มีรูปสินค้า/
+  end
+
+  test "every selling category has a drawing, and anything else shares the vase" do
+    drawings = {
+      "อัญมณี" => "ring", "นาฬิกา" => "watch", "ศิลปะ" => "painting", "ของสะสม" => "stamp",
+      "ยานยนต์" => "motorcycle", "เฟอร์นิเจอร์" => "chair", "อิเล็กทรอนิกส์" => "radio",
+      "กล้อง" => "camera", "อื่น ๆ" => "vase"
+    }
+    assert_equal Item::CATEGORIES.sort, drawings.keys.sort
+    # The feed spells an uncategorised lot without the space.
+    drawings.merge("อื่นๆ" => "vase", "หมวดใหม่" => "vase").each do |category, art|
+      render partial: "catalog/art", locals: { category: category }
+      svg = Nokogiri::HTML5.fragment(rendered).css("svg.catalog-art").last
+      assert_equal art, svg["data-art"], category
+      assert_operator svg.element_children.size, :>, 1, "#{art} draws nothing"
+    end
+  end
+
   private
     def card(**options)
       render partial: "catalog/card", locals: {

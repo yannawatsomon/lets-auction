@@ -12,10 +12,6 @@
 .accounts-nav a, .accounts-nav__button { min-height: 44px; display: inline-flex; align-items: center; color: inherit; }
 .accounts-nav__form { margin: 0; }
 .accounts-nav__button { border: 0; background: transparent; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
-/* The catalog page's strip above its header: the account links, then any notice. */
-.accounts-bar { display: flex; justify-content: flex-end; }
-.accounts-bar ~ .flash { margin-bottom: 16px; }
-
 /* The identity and rights pages: the class-demo warning and where each right stands. */
 .accounts-demo { margin: 0; border-radius: 10px; padding: 12px 16px; background: var(--warn-bg); color: var(--warn); }
 .accounts-chip--held { background: var(--ok-bg); color: var(--ok); }

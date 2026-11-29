@@ -1,0 +1,40 @@
+<%# One slide of the home page stage: the lot's facts beside its drawing on the pedestal.
+
+    Connects: catalog/_highlights; bidding_countdown_controller.js counts down to the close.
+    Rules: shows only what the catalog is given (no current price, no bid count). The countdown
+      starts from the server's time and does not reload the page; the catalog refresh does. %>
+<%# locals: (lot:, status:) %>
+<% destination = catalog_local_path(lot.try(:detail_path)) %>
+<% closes = lot.ends_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M") %>
+<article class="catalog-stage__slide" data-catalog-carousel-target="slide" data-lot="<%= lot.id %>">
+  <div class="catalog-stage__info">
+    <div class="catalog-card__labels">
+      <span class="catalog-card__badge catalog-card__badge--<%= status %>"><%= catalog_status_label(status) %></span>
+      <span class="catalog-card__badge catalog-card__badge--<%= lot.auction_type %>" aria-label="วิธีประมูล: <%= catalog_auction_label(lot.auction_type) %>"><%= catalog_auction_label(lot.auction_type) %></span>
+      <span class="catalog-card__badge"><%= lot.category %></span>
+    </div>
+    <h3><% if destination %><%= link_to lot.name, destination %><% else %><%= lot.name %><% end %></h3>
+    <dl class="catalog-stage__facts">
+      <div>
+        <dt>ราคาเริ่มต้น</dt>
+        <dd class="catalog-stage__price"><%= Baht.format(lot.min_price_cents) %> ฿</dd>
+      </div>
+      <div>
+        <dt>เหลือเวลา</dt>
+        <dd><span data-controller="bidding-countdown" data-bidding-countdown-deadline-value="<%= lot.ends_at.iso8601 %>"
+          data-bidding-countdown-server-time-value="<%= @now.iso8601(3) %>" data-bidding-countdown-reload-value="false">–</span></dd>
+      </div>
+    </dl>
+    <p class="catalog-stage__closes">ปิดประมูล <time datetime="<%= lot.ends_at.iso8601 %>"><%= closes %></time></p>
+    <% if destination %>
+      <div class="catalog-stage__actions"><%= link_to "ดูล็อตนี้", destination, class: "catalog-stage__cta" %></div>
+    <% end %>
+  </div>
+  <div class="catalog-stage__scene">
+    <div class="catalog-stage__plinth">
+      <div class="catalog-stage__art"><%= render "catalog/art", category: lot.category %></div>
+      <%= render "catalog/pedestal" %>
+    </div>
+    <p class="catalog-stage__caption">ภาพประกอบ ยังไม่มีรูปสินค้า</p>
+  </div>
+</article>

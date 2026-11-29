@@ -104,7 +104,8 @@ Database, web stack, login and code layout are recorded in [`stack.md`](stack.md
 - Proposed, not confirmed: nobody starts new work in an area being reworked without asking the
   lead; every new ticket names the step it serves and needs the lead's agreement.
 - Who the demo is for.
-- Design reference: colours, type, and the 2.5D or 3D landing page. Needed before new screens.
+- Design reference for screens other than the home page and `/catalog`. Those two were decided on
+  2026-11-29 (see [`product-catalog.md`](product-catalog.md)).
 - Later: which documents prove identity and assets, if they are checked for real.
 - Do bidding rights expire?
 - Can admins set "who can see" separately from "who can bid", and which bid rules can they change?

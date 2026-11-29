@@ -1,20 +1,50 @@
-<section class="catalog-highlights" aria-labelledby="catalog-highlights-title" data-controller="catalog-carousel">
-  <div class="catalog-preview__section-heading">
-    <h2 id="catalog-highlights-title">สินค้ามูลค่าสูง <span>HIGHLIGHTS</span></h2>
-    <p>ราคาเริ่มต้นสูงสุดที่อยู่ระหว่างประมูล · สูงสุด 5 รายการ</p>
-    <div class="catalog-highlights__controls" data-catalog-carousel-target="controls" hidden>
-      <button type="button" aria-label="เลื่อนสินค้ามูลค่าสูงไปก่อนหน้า" data-action="catalog-carousel#previous">←</button>
-      <button type="button" aria-label="เลื่อนสินค้ามูลค่าสูงไปถัดไป" data-action="catalog-carousel#next">→</button>
-    </div>
-  </div>
+<%# The home page stage: the highlighted lots as slides, one on the pedestal at a time, with
+    thumbnails to choose it (docs/plans/2026-11-29-home-stage.md).
+
+    Connects: catalog/_page gives Catalog::Highlights entries (at most five ongoing lots);
+      catalog/_stage_slide draws each; catalog_carousel_controller.js moves between them.
+    Rules: it stays the first <section> of the page. Without JavaScript the slides scroll
+      sideways and the controls stay hidden. %>
+<%# locals: (highlights:, filtered:) %>
+<section class="catalog-highlights catalog-stage" aria-labelledby="catalog-highlights-title" data-controller="catalog-carousel">
+  <h2 id="catalog-highlights-title" class="catalog-stage__title">สินค้ามูลค่าสูง <span>ราคาเริ่มต้นสูงสุดที่อยู่ระหว่างประมูล สูงสุด 5 รายการ</span></h2>
   <% if highlights.empty? %>
-    <p class="catalog-preview__empty">ไม่พบสินค้าที่อยู่ระหว่างประมูลที่ตรงกับตัวกรอง</p>
+    <div class="catalog-stage__slide catalog-stage__slide--empty">
+      <div class="catalog-stage__info">
+        <% if filtered %>
+          <p class="catalog-preview__empty">ไม่พบสินค้าที่อยู่ระหว่างประมูลที่ตรงกับตัวกรอง</p>
+        <% else %>
+          <p class="catalog-preview__empty">ยังไม่มีล็อตที่กำลังประมูล เมื่อถึงเวลาเปิดงาน สินค้าจะขึ้นเวทีนี้</p>
+          <div class="catalog-stage__actions">
+            <%= link_to "ดูงานประมูล", bidding_auctions_path, class: "catalog-stage__cta" %>
+            <%= link_to "ขอสิทธิ์ประมูล", accounts_rights_path, class: "catalog-stage__more" %>
+          </div>
+        <% end %>
+      </div>
+      <div class="catalog-stage__scene">
+        <div class="catalog-stage__plinth"><%= render "catalog/pedestal" %></div>
+      </div>
+    </div>
   <% else %>
-    <div class="catalog-highlights__track" tabindex="0" role="region" aria-label="สินค้ามูลค่าสูง เลื่อนซ้ายหรือขวาเพื่อดูเพิ่มเติม" data-catalog-carousel-target="track">
+    <div class="catalog-stage__track" tabindex="0" role="region" aria-label="สินค้ามูลค่าสูง เลื่อนซ้ายหรือขวาเพื่อดูเพิ่มเติม"
+      data-catalog-carousel-target="track" data-action="scroll->catalog-carousel#sync">
       <% highlights.each do |entry| %>
-        <%= render "catalog/card", lot: entry.lot, status: entry.status, auction_type: entry.lot.auction_type,
-          detail_path: entry.lot.try(:detail_path), min_price_cents: entry.lot.min_price_cents %>
+        <%= render "catalog/stage_slide", lot: entry.lot, status: entry.status %>
       <% end %>
+    </div>
+    <div class="catalog-stage__controls" data-catalog-carousel-target="controls" hidden>
+      <button type="button" class="catalog-stage__arrow" aria-label="เลื่อนสินค้ามูลค่าสูงไปก่อนหน้า" data-action="catalog-carousel#previous">←</button>
+      <div class="catalog-stage__rail" role="group" aria-label="เลือกสินค้าขึ้นเวที">
+        <% highlights.each_with_index do |entry, index| %>
+          <button type="button" class="catalog-stage__thumb" aria-pressed="<%= index.zero? %>" data-lot="<%= entry.lot.id %>"
+            data-catalog-carousel-target="thumb" data-action="catalog-carousel#select">
+            <%= render "catalog/art", category: entry.lot.category %>
+            <span class="catalog-stage__thumb-name"><%= entry.lot.name %></span>
+            <span class="catalog-stage__thumb-price"><%= Baht.format(entry.lot.min_price_cents) %> ฿</span>
+          </button>
+        <% end %>
+      </div>
+      <button type="button" class="catalog-stage__arrow" aria-label="เลื่อนสินค้ามูลค่าสูงไปถัดไป" data-action="catalog-carousel#next">→</button>
     </div>
   <% end %>
 </section>

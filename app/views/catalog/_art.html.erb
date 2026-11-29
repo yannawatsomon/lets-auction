@@ -1,0 +1,99 @@
+<%# The drawing that stands in for an item's photo, one per category (docs/plans/2026-11-29-home-stage.md).
+
+    Connects: catalog/_card and catalog/_stage_slide; CatalogHelper#catalog_art_key picks it.
+    Rules: it is never the item itself, so the caller captions it as an illustration. No ids
+      inside, as many drawings share a page. Every drawing stands on y=216, where the stage
+      pedestal meets it (.catalog-stage__pedestal in catalog_preview.css).
+    Mock: replaced by the item's photo once uploads exist. %>
+<%# locals: (category:) %>
+<% art = catalog_art_key(category) %>
+<svg class="catalog-art" data-art="<%= art %>" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
+  <ellipse cx="160" cy="218" rx="78" ry="7" fill="#0a1530" opacity="0.14"/>
+  <% case art %>
+  <% when "ring" %>
+    <circle cx="160" cy="161" r="49" fill="none" stroke="#c8902f" stroke-width="15"/>
+    <circle cx="160" cy="161" r="52" fill="none" stroke="#f6d58a" stroke-width="3"/>
+    <path d="M140 104 146 118h28l6-14Z" fill="#c8902f"/>
+    <polygon points="134,92 147,72 173,72 186,92 160,120" fill="#2f55c4"/>
+    <polygon points="147,72 160,92 134,92" fill="#6f92ee"/>
+    <polygon points="173,72 186,92 160,92" fill="#4a72dc"/>
+    <polygon points="147,72 173,72 160,92" fill="#a9c0f8"/>
+    <polygon points="134,92 160,92 160,120" fill="#23429c"/>
+  <% when "watch" %>
+    <rect x="136" y="34" width="48" height="70" rx="12" fill="#6b4423"/>
+    <rect x="136" y="176" width="48" height="42" rx="12" fill="#523410"/>
+    <rect x="214" y="130" width="14" height="20" rx="4" fill="#9a9fa9"/>
+    <circle cx="160" cy="140" r="60" fill="#c9ccd3"/>
+    <circle cx="160" cy="140" r="50" fill="#f8f5e8" stroke="#8b9099" stroke-width="2"/>
+    <path d="M160 96v10M160 174v10M116 140h10M194 140h10" stroke="#37352f" stroke-width="3" fill="none"/>
+    <path d="M160 140v-30M160 140l24 12" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M160 140l-23 26" stroke="#dd5b00" stroke-width="2" fill="none"/>
+    <circle cx="160" cy="140" r="4" fill="#1a1a1a"/>
+  <% when "painting" %>
+    <path d="M104 186 84 217M216 186l20 31" stroke="#6b4423" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <rect x="62" y="34" width="196" height="156" rx="4" fill="#b98a3c"/>
+    <rect x="72" y="44" width="176" height="136" fill="#f8f5e8"/>
+    <rect x="84" y="56" width="152" height="112" fill="#bcd9f2"/>
+    <circle cx="204" cy="82" r="13" fill="#f5d75e"/>
+    <polygon points="84,136 124,90 164,136" fill="#5b7fa6"/>
+    <polygon points="130,136 176,100 236,136" fill="#41628a"/>
+    <rect x="84" y="132" width="152" height="36" fill="#6fa86a"/>
+    <path d="M164 132c-14 14 20 18-24 36h46c10-18-20-22-12-36Z" fill="#4a94d0"/>
+  <% when "stamp" %>
+    <rect x="76" y="50" width="168" height="166" rx="6" fill="#37352f"/>
+    <rect x="86" y="60" width="148" height="146" fill="#fffdf6"/>
+    <rect x="96" y="70" width="60" height="58" fill="#2a9d99" stroke="#fffdf6" stroke-width="5" stroke-dasharray="3 5"/>
+    <rect x="164" y="70" width="60" height="58" fill="#dd5b00" stroke="#fffdf6" stroke-width="5" stroke-dasharray="3 5"/>
+    <rect x="96" y="138" width="60" height="58" fill="#7b3ff2" stroke="#fffdf6" stroke-width="5" stroke-dasharray="3 5"/>
+    <rect x="164" y="138" width="60" height="58" fill="#a02e6d" stroke="#fffdf6" stroke-width="5" stroke-dasharray="3 5"/>
+    <circle cx="126" cy="99" r="14" fill="#d9f3e1"/>
+    <polygon points="178,114 194,82 210,114" fill="#ffe8d4"/>
+    <polygon points="126,150 140,180 112,180" fill="#e6e0f5"/>
+    <circle cx="194" cy="167" r="13" fill="#fde0ec"/>
+  <% when "motorcycle" %>
+    <circle cx="90" cy="179" r="32" fill="none" stroke="#1f2430" stroke-width="11"/>
+    <circle cx="232" cy="179" r="32" fill="none" stroke="#1f2430" stroke-width="11"/>
+    <circle cx="90" cy="179" r="8" fill="#9a9fa9"/>
+    <circle cx="232" cy="179" r="8" fill="#9a9fa9"/>
+    <path d="m90 179 34-41 68-4 40 45m-108-41 26 38 42-42" stroke="#5d6470" stroke-width="8" fill="none"/>
+    <rect x="138" y="152" width="46" height="30" rx="7" fill="#8b9099"/>
+    <path d="m84 198 92-6" stroke="#c9ccd3" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <ellipse cx="170" cy="126" rx="40" ry="20" fill="#c8453b"/>
+    <rect x="96" y="124" width="58" height="15" rx="7" fill="#2b2f36"/>
+    <path d="m208 118 6-18-22-4" stroke="#2b2f36" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <circle cx="220" cy="126" r="12" fill="#f5d75e" stroke="#5d6470" stroke-width="4"/>
+  <% when "chair" %>
+    <path d="m130 156-6 48m66-48 6 48" stroke="#793400" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M116 66v82m88-82v82" stroke="#9a5f28" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <rect x="102" y="52" width="116" height="58" rx="22" fill="#c9894a"/>
+    <rect x="116" y="68" width="88" height="8" rx="4" fill="#e0a96b"/>
+    <rect x="96" y="128" width="128" height="18" rx="9" fill="#2a9d99"/>
+    <rect x="90" y="142" width="140" height="18" rx="8" fill="#b5763a"/>
+    <path d="m106 158-14 56m122-56 14 56" stroke="#9a5f28" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <% when "radio" %>
+    <path d="M200 98 246 46" stroke="#8b9099" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M112 98V82h96v16" stroke="#523410" stroke-width="8" stroke-linejoin="round" fill="none"/>
+    <rect x="68" y="96" width="184" height="120" rx="18" fill="#9a5f28"/>
+    <circle cx="124" cy="156" r="40" fill="#523410"/>
+    <path d="M96 142h56M90 156h68M96 170h56" stroke="#c9894a" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <rect x="180" y="116" width="54" height="32" rx="6" fill="#f8f5e8"/>
+    <path d="M214 120v24" stroke="#dd5b00" stroke-width="3" fill="none"/>
+    <circle cx="192" cy="182" r="12" fill="#f5d75e"/>
+    <circle cx="224" cy="182" r="12" fill="#f5d75e"/>
+  <% when "camera" %>
+    <rect x="198" y="80" width="26" height="14" rx="4" fill="#8b9099"/>
+    <rect x="74" y="90" width="172" height="40" rx="12" fill="#c9ccd3"/>
+    <rect x="74" y="114" width="172" height="102" rx="12" fill="#2b2f36"/>
+    <rect x="90" y="98" width="38" height="14" rx="3" fill="#1a1a1a"/>
+    <rect x="206" y="100" width="22" height="12" rx="3" fill="#5d6470"/>
+    <circle cx="168" cy="164" r="46" fill="#c9ccd3"/>
+    <circle cx="168" cy="164" r="36" fill="#14171d"/>
+    <circle cx="168" cy="164" r="22" fill="#2f4f77"/>
+    <circle cx="159" cy="154" r="7" fill="#dcecfa" opacity="0.8"/>
+  <% else %>
+    <path d="M138 48h44v20c0 12 34 34 34 84 0 40-20 64-26 64h-60c-6 0-26-24-26-64 0-50 34-72 34-84Z" fill="#7fb8a4"/>
+    <path d="M144 84c-10 22-30 40-28 74 1 18 8 34 16 44-4-34-4-78 12-118Z" fill="#a9d6c6"/>
+    <ellipse cx="160" cy="49" rx="22" ry="5" fill="#4f8f7b"/>
+    <path d="M130 138c20-14 40 14 62-4" stroke="#e8f5ef" stroke-width="3" fill="none"/>
+  <% end %>
+</svg>
