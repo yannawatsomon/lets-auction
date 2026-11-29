@@ -103,7 +103,8 @@ client → `stack.md`.
 - **A note is required for `reject` and `request_info`.** What: the review note cannot be
   blank for those two actions. Why: the seller must know why or what is missing. Trade-off:
   one more field for the admin. Source: flow doc proposal, 2026-11-11.
-- **Every status change notifies the seller.** What: a notification row is created in the same
+- **Every status change notifies the seller.** *(Waiting since 2026-11-29, see the review
+  decisions below.)* What: a notification row is created in the same
   transaction as the review; the seller reads it at `GET /me/notifications`. Source: flow doc
   proposal, issue #53.
 - **Any admin may verify any item.** What: no per-item reviewer assignment in Milestone 1.
@@ -139,6 +140,21 @@ All approved by yannawatsomon with the PR 4 plan in chat, 2026-11-29.
 - **Development databases that held demo auctions are reset.** What: `bin/rails db:reset`. Why:
   their lots point at mock item ids. Trade-off: development data is lost. Alternative rejected:
   a migration that deletes demo lots (bids are append-only).
+
+## Decisions — review in the admin pages (confirmed 2026-11-29)
+
+From the design approved by yannawatsomon in chat, 2026-11-29
+([`2026-11-29-rights-and-item-review-design.md`](../specs/2026-11-29-rights-and-item-review-design.md)).
+
+- **Items are reviewed at `/admin/selling/items`, and each decision is kept.** What: approve,
+  reject or request information, with a note for the last two, in `item_reviews`; a decision from
+  a page opened before the item changed is refused. This brings back the review history that
+  waited for these pages. Why: the rules above, without the console. Trade-off: no per-item
+  assignment. Alternative rejected: console review.
+- **Notifications on status changes wait.** What: the seller sees the status and the latest note
+  on `/selling`; no notification is created, which sets aside "Every status change notifies the
+  seller" above for now. Why: the simplest flow that works comes first. Trade-off: the seller has
+  to look. Alternative rejected: a notifications table and page now.
 
 ## Rules / examples
 
