@@ -32,7 +32,8 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
   end
 
   test "keeps account emails unique, admins free of rights and sessions tied to a user" do
-    assert_equal %w[users_admin_holds_no_rights users_email_lowercase], db.check_constraints("users").map(&:name).sort
+    assert_equal %w[users_admin_holds_no_rights users_email_lowercase users_identity_complete],
+      db.check_constraints("users").map(&:name).sort
     assert db.indexes("users").any? { |i| i.unique && i.columns == [ "email" ] }
     assert_equal [ %w[users user_id] ], db.foreign_keys("sessions").map { |k| [ k.to_table, k.column ] }
   end

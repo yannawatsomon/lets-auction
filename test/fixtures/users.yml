@@ -12,4 +12,8 @@
   admin: <%= row["admin"] %>
   bidding_right_at: <%= "2026-01-01 00:00:00" if row["bidding_right"] %>
   selling_right_at: <%= "2026-01-01 00:00:00" if row["selling_right"] %>
+<% identity = Accounts::SampleUsers.identity_for(row) %>
+  full_name: <%= identity[:full_name].to_s.inspect unless identity.empty? %>
+  phone: <%= identity[:phone].to_s.inspect unless identity.empty? %>
+  identity_verified_at: <%= "2026-01-01 00:00:00" unless identity.empty? %>
 <% end %>

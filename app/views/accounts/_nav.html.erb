@@ -1,8 +1,13 @@
-<%# Who is logged in, with logout (and the way to a seller's items), or the ways in. Rendered by the catalog header and the module
-    layouts; Thai whatever the page's locale. No <aside>: the catalog tests count them. %>
+<%# Who is logged in, with logout, the way to their rights or to the admin pages (and to a
+    seller's items), or the ways in. Rendered by the catalog header and the module layouts; Thai whatever the page's locale. No <aside>: the catalog tests count them. %>
 <% I18n.with_locale(:th) do %>
   <div class="accounts-nav">
     <% if current_user %>
+      <% if current_user.admin? %>
+        <%= link_to t("accounts.nav.admin"), admin_bidding_auctions_path %>
+      <% else %>
+        <%= link_to t("accounts.nav.rights"), accounts_rights_path %>
+      <% end %>
       <% if current_user.selling_right? %>
         <%= link_to t("accounts.nav.my_items"), selling_root_path %>
       <% end %>

@@ -1,0 +1,17 @@
+<%# The logged-in account's identity and rights (Accounts::RightsController). %>
+<% content_for :title, t(".title") %>
+<h1><%= t(".title") %></h1>
+<% if @user.admin? %>
+  <p class="card"><%= t(".admin") %></p>
+<% else %>
+  <section class="card">
+    <h2><%= t(".identity") %></h2>
+    <% if @user.identity_verified? %>
+      <p><%= t(".verified", name: @user.full_name) %></p>
+      <p><%= link_to t(".edit_identity"), accounts_identity_path, class: "btn" %></p>
+    <% else %>
+      <p><%= t(".unverified") %></p>
+      <p><%= link_to t(".verify"), accounts_identity_path, class: "btn primary" %></p>
+    <% end %>
+  </section>
+<% end %>

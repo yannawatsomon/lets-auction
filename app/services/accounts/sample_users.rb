@@ -34,11 +34,24 @@ module Accounts
     end
 
     def attributes_for(row, user)
-      {
+      rights = {
         display_name: row["display_name"], admin: row["admin"],
         bidding_right_at: (user.bidding_right_at || Time.current if row["bidding_right"]),
         selling_right_at: (user.selling_right_at || Time.current if row["selling_right"])
       }
+      identity = identity_for(row)
+      return rights if identity.empty?
+
+      rights.merge(full_name: user.full_name || identity[:full_name], phone: user.phone || identity[:phone],
+        identity_verified_at: user.identity_verified_at || Time.current)
+    end
+
+    # The made-up identity of a sample account that holds a right (the test fixtures read it
+    # too). Empty for the others, whose identity is left as it is.
+    def identity_for(row)
+      return {} unless row["bidding_right"] || row["selling_right"]
+
+      { full_name: "ผู้ใช้ตัวอย่าง #{row["display_name"]}", phone: format("+668000000%02d", row["id"]) }
     end
   end
 end

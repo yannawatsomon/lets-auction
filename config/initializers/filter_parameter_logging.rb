@@ -8,5 +8,6 @@ Rails.application.config.filter_parameters += [
   :address, :branch, :tax_id,
   :national_id, # Thai national ID, PDPA (docs/decision/user-onboarding.md)
   :amount, # sealed bid amounts must never reach the logs (docs/decision/bidding.md)
-  :contact_channel # a seller's phone or account name (docs/decision/product-onboarding.md)
+  :contact_channel, # a seller's phone or account name (docs/decision/product-onboarding.md)
+  :full_name, :phone # the identity step (docs/specs/2026-11-29-rights-and-item-review-design.md)
 ]

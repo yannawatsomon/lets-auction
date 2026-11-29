@@ -20,6 +20,9 @@ class Accounts::SampleUsersTest < ActiveSupport::TestCase
     assert_equal [ 11, 12 ], User.where.not(selling_right_at: nil).order(:id).pluck(:id)
     assert_equal [ 21, 22, 23, 24, 25, 26 ], User.where.not(bidding_right_at: nil).order(:id).pluck(:id)
     assert User.find(21).authenticate(TEST_PASSWORD)
+    holders = User.where.not(bidding_right_at: nil).or(User.where.not(selling_right_at: nil))
+    assert holders.all?(&:identity_verified?), "every sample account with a right is verified"
+    assert_not User.where(admin: true).any?(&:identity_verified?)
     assert_operator User.create!(email: "next@example.test", display_name: "ถัดไป", password: TEST_PASSWORD).id, :>, 26
   end
 

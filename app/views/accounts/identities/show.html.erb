@@ -1,0 +1,32 @@
+<%# The mock identity form (Accounts::IdentitiesController). Errors come from the User model. %>
+<% content_for :title, t(".title") %>
+<section class="card">
+  <h1><%= t(".title") %></h1>
+  <% if @user.admin? %>
+    <p><%= t(".admin") %></p>
+  <% else %>
+    <p class="accounts-demo" role="note"><%= t(".demo") %></p>
+    <% if @user.errors.any? %>
+      <div class="flash alert accounts-errors" role="alert">
+        <p><%= t(".errors") %></p>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+        </ul>
+      </div>
+    <% end %>
+    <%= form_with model: @user, scope: :identity, url: accounts_identity_path, method: :patch, class: "accounts-form" do |f| %>
+      <div class="field">
+        <%= f.label :full_name %>
+        <%= f.text_field :full_name, required: true, maxlength: User::FULL_NAME_MAX, autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= f.label :phone %>
+        <%# Stored as +66…; shown the way people type it. %>
+        <%= f.telephone_field :phone, value: @user.phone&.sub(/\A\+66/, "0"), required: true, autocomplete: "off" %>
+        <span class="hint"><%= t(".phone_hint") %></span>
+      </div>
+      <%= f.submit t(".submit"), class: "btn primary" %>
+    <% end %>
+  <% end %>
+  <p class="hint"><%= link_to t(".back"), accounts_rights_path %></p>
+</section>

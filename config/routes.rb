@@ -5,6 +5,9 @@ Rails.application.routes.draw do
   namespace :accounts do
     resource :session, only: %i[new create destroy]
     resource :registration, only: %i[new create]
+    # The logged-in account's mock identity step and rights.
+    resource :identity, only: %i[show update]
+    resource :rights, only: :show
   end
 
   # Bidding milestone (#27–#37): every bidding page lives under /bidding or /admin/bidding.
