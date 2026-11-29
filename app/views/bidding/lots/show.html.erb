@@ -8,13 +8,17 @@
   <div class="bidding-notice bidding-notice--ok">ประกาศผลแล้ว · <%= link_to "ดูผลของคุณ", result_bidding_lot_path(@lot) %></div>
 <% end %>
 <div class="bidding-row">
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <div class="bidding-column">
+    <div class="bidding-tags">
       <span class="bidding-chip bidding-chip--type"><%= bidding_type_label(@auction) %></span>
-      <span class="bidding-hint">ล็อต <%= @lot.lot_no %> · <%= @lot.item&.category %> · <%= @auction.title %></span>
+      <span class="bidding-hint">ล็อต <%= @lot.lot_no %> · <%= @lot.item&.category %></span>
+      <span class="bidding-hint"><%= @auction.title %></span>
     </div>
     <h1><%= @lot.item&.title || "สินค้า ##{@lot.item_id}" %></h1>
-    <div class="bidding-cover__img bidding-lot__media" aria-hidden="true"></div>
+    <div class="bidding-lot__media catalog-tint--<%= catalog_art_key(@lot.item&.category) %>">
+      <%= render "catalog/art", category: @lot.item&.category %>
+      <span>ภาพประกอบ ยังไม่มีรูปสินค้า</span>
+    </div>
     <div class="bidding-stats">
       <div class="bidding-stat"><div class="bidding-stat__k">ราคาเริ่มต้นขั้นต่ำ</div><div class="bidding-stat__v"><%= bidding_baht(@lot.min_price_cents) %></div></div>
       <div class="bidding-stat"><div class="bidding-stat__k">เปิดรับซอง</div><div class="bidding-stat__v"><%= bidding_time(@auction.starts_at) %></div></div>
@@ -39,7 +43,7 @@
     </section>
   </div>
 
-  <aside style="display:flex;flex-direction:column;gap:16px">
+  <aside class="bidding-column">
     <% if @auction.english? %>
       <%= render "english_panel" %>
     <% elsif @my_bid %>
@@ -85,7 +89,7 @@
         <div class="bidding-field">
           <label for="bid-amount">ราคาที่ยื่น (บาท)</label>
           <input id="bid-amount" name="amount" inputmode="decimal" autocomplete="off" required class="bidding-amount-input" aria-describedby="bid-amount-hint">
-          <span id="bid-amount-hint" class="bidding-hint">ไม่ต่ำกว่า <%= bidding_baht(@lot.min_price_cents) %> · พิมพ์ 500 = ฿ 500.00 · ทศนิยมไม่เกิน 2 ตำแหน่ง</span>
+          <span id="bid-amount-hint" class="bidding-hint">ไม่ต่ำกว่า <%= bidding_baht(@lot.min_price_cents) %> (พิมพ์ 500 = ฿ 500.00 ทศนิยมไม่เกิน 2 ตำแหน่ง)</span>
         </div>
         <button class="bidding-btn bidding-btn--primary bidding-btn--big">ตรวจสอบก่อนยื่น</button>
       <% end %>

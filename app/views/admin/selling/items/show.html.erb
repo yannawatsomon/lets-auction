@@ -46,8 +46,8 @@
     <% @item.reviews.each do |review| %>
       <p>
         <strong><%= selling_status_label(review.decision) %></strong>
-        · <%= review.admin.display_name %>
-        · <%= review.created_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M") %>
+        โดย <%= review.admin.display_name %>
+        เมื่อ <%= review.created_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M") %>
         <% if review.note %><br><span class="admin-note"><%= review.note %></span><% end %>
       </p>
     <% end %>

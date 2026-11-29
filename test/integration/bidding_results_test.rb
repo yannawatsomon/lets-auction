@@ -33,6 +33,7 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
     assert AuditLog.exists?(action: "auction.results_viewed", entity_id: @a.id, actor_id: 1)
     post approve_results_admin_bidding_auction_path(@a)
     assert @a.reload.published?
+    assert_no_match "แจ้งผู้ชนะ", flash[:notice]
     get results_admin_bidding_auction_path(@a)
     assert_select "td", /รอชำระถึง/
   end
@@ -55,6 +56,8 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
     assert_equal "not_revealed", response.parsed_body["error"]
     get result_bidding_lot_path(@lot)
     assert_response :forbidden
+    assert_no_match "แจ้งเตือน", response.body
+    assert_select "a[href=?]", bidding_bids_path, "ประมูลของฉัน"
 
     Bidding::Results.approve!(auction: @a, admin: user(1))
     get result_bidding_lot_path(@lot)

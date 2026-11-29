@@ -6,16 +6,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <%= render "shared/fonts" %>
     <link rel="icon" href="/icon.png" type="image/png">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
   <body class="selling">
-    <header class="topbar">
-      <%= link_to "Lets Auction", root_path, class: "brand" %>
-      <div class="who">
+    <header class="site-bar">
+      <%= link_to "Lets Auction", root_path, class: "site-bar__brand" %>
+      <div class="site-bar__who">
         <%= render "accounts/nav" %>
       </div>
     </header>

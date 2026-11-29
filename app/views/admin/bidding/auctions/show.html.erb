@@ -3,8 +3,8 @@
 <%= link_to "← กลับไปรายการ Auction", admin_bidding_auctions_path, class: "bidding-btn bidding-btn--link" %>
 
 <div class="bidding-head">
-  <div style="display:flex;flex-direction:column;gap:8px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <div class="bidding-column">
+    <div class="bidding-tags">
       <span class="bidding-chip bidding-chip--type"><%= bidding_type_label(@auction) %></span>
       <%= bidding_status_chip(@auction) %>
     </div>
@@ -43,11 +43,13 @@
     <% if @auction.lots.empty? %>
       <p class="bidding-hint">ยังไม่มีสินค้า เลือกจากรายการสินค้าที่ Approve แล้ว</p>
     <% end %>
+    <% if @auction.lots.any? %><p class="bidding-hint">ภาพเป็นภาพประกอบตามหมวด ยังไม่มีรูปสินค้า</p><% end %>
     <% @auction.lots.each do |lot| %>
-      <div class="bidding-pick in">
-        <span class="bidding-pick__thumb" aria-hidden="true"></span>
+      <% lot_item = lot.item %>
+      <div class="bidding-pick bidding-pick--in">
+        <span class="bidding-pick__thumb catalog-tint--<%= catalog_art_key(lot_item&.category) %>" aria-hidden="true"><%= render "catalog/art", category: lot_item&.category %></span>
         <span class="bidding-pick__body">
-          <span class="bidding-pick__title">ล็อต <%= lot.lot_no %> · <%= lot.item&.title || "สินค้า ##{lot.item_id}" %></span>
+          <span class="bidding-pick__title">ล็อต <%= lot.lot_no %> · <%= lot_item&.title || "สินค้า ##{lot.item_id}" %></span>
           <span class="bidding-pick__sub">ราคาขั้นต่ำ <%= bidding_baht(lot.min_price_cents) %><%= " · ขั้นบิด #{bidding_baht(lot.bid_increment_cents)}" if lot.bid_increment_cents %></span>
         </span>
         <% if @auction.draft? %>
@@ -65,10 +67,11 @@
       <% @available_items.each do |item| %>
         <% busy = @busy_item_ids.include?(item.id) %>
         <div class="bidding-pick">
-          <span class="bidding-pick__thumb" aria-hidden="true"></span>
+          <span class="bidding-pick__thumb catalog-tint--<%= catalog_art_key(item.category) %>" aria-hidden="true"><%= render "catalog/art", category: item.category %></span>
           <span class="bidding-pick__body">
             <span class="bidding-pick__title"><%= item.title %></span>
-            <span class="bidding-pick__sub"><%= AuctionItems.seller(item)&.display_name %> · <%= item.category %> · ขั้นต่ำ <%= bidding_baht(item.min_price_cents) %><%= " · อยู่ในงานอื่นที่ยังไม่จบ" if busy %></span>
+            <span class="bidding-pick__sub"><%= item.category %> · ขั้นต่ำ <%= bidding_baht(item.min_price_cents) %></span>
+            <span class="bidding-pick__sub">โดย <%= AuctionItems.seller(item)&.display_name %><%= " (อยู่ในงานอื่นที่ยังไม่จบ)" if busy %></span>
           </span>
           <%= form_with url: admin_bidding_auction_lots_path(@auction), method: :post do %>
             <%= hidden_field_tag :item_id, item.id, id: nil %>
@@ -91,7 +94,7 @@
   </div>
   <p class="bidding-hint">
     <% if @auction.english? %>
-      เชิญได้เฉพาะผู้ใช้ที่มีสิทธิ์ประมูล · ผู้ได้รับเชิญต้องตอบรับก่อนจึงจะเสนอราคาได้ · เชิญหรือยกเลิกได้ก่อนงานเริ่ม
+      เชิญได้เฉพาะผู้ใช้ที่มีสิทธิ์ประมูล ผู้ได้รับเชิญต้องตอบรับก่อนจึงจะเสนอราคาได้ และเชิญหรือยกเลิกได้ก่อนงานเริ่ม
     <% else %>
       ผู้ใช้ลงทะเบียนเองได้เมื่อเผยแพร่งานแล้ว (ต้องมีสิทธิ์ประมูล)
     <% end %>

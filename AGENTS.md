@@ -23,7 +23,7 @@ The whole sealed-bid flow works on the live site
 | Admins build and publish auctions; they open and close on time | English auctions, declining and overdue payment not yet tried live |
 | Sealed bids (encrypted) and English bids with live updates | No email or notifications |
 | Results, 48-hour offers, next rank | Payment: mock QR, no money; QRs and receipts live in memory |
-| Home page stage and catalog | Taking a right away is done in the console |
+| Home page stage and catalog; one look on every page (`tokens.css`) | Taking a right away is done in the console |
 
 ## How it fits together
 
@@ -58,7 +58,8 @@ Statuses: item `pending_review → approved → in_auction → sold` (also `info
 Rules live in `app/services/<module>` and the models. Money is whole satang. Server time decides
 what is open. Background jobs (`app/jobs/bidding/`) run in Puma with Solid Queue
 (`SOLID_QUEUE_IN_PUMA`). Shared by everyone, so change with care: `ApplicationController`,
-`application.css`, `shared/_flash`, `accounts/_nav`, `Baht`, `AuditLog`.
+`tokens.css` (colours, corners, type), `application.css` (top bar and generic classes),
+`shared/_flash`, `shared/_fonts`, `accounts/_nav`, `catalog/_art`, `Baht`, `AuditLog`.
 
 ## Where to start next
 

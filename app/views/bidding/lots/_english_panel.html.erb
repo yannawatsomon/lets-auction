@@ -14,7 +14,7 @@
   <section class="bidding-card" aria-labelledby="eng-h">
     <div class="bidding-head">
       <h2 id="eng-h">
-        <% if open %><span class="bidding-chip bidding-chip--live" data-bidding-live-lot-target="liveChip">● LIVE</span><% else %>ประมูลขึ้นราคา<% end %>
+        <% if open %><span class="bidding-chip bidding-chip--live" data-bidding-live-lot-target="liveChip">LIVE</span><% else %>ประมูลขึ้นราคา<% end %>
       </h2>
       <span class="bidding-hint"><%= @now < @auction.starts_at ? "เปิดใน" : "ปิดใน" %>
         <strong data-controller="bidding-countdown" data-bidding-countdown-deadline-value="<%= deadline.iso8601 %>" data-bidding-countdown-server-time-value="<%= @now.iso8601(3) %>"><%= bidding_time(deadline) %></strong>
@@ -57,7 +57,7 @@
         <button class="bidding-btn bidding-btn--primary bidding-btn--big">ยืนยันเสนอราคา</button>
       <% end %>
     <% end %>
-    <p class="bidding-hint">ปิดตรงเวลา ไม่ต่อเวลา · ผู้นำอยู่เสนอซ้ำไม่ได้ · ผู้ชนะต้องชำระภายใน 48 ชั่วโมง</p>
+    <p class="bidding-hint">ปิดตรงเวลา ไม่ต่อเวลา ผู้นำอยู่เสนอซ้ำไม่ได้ และผู้ชนะต้องชำระภายใน 48 ชั่วโมง</p>
     <p class="bidding-hint" data-bidding-live-lot-target="status" aria-live="polite"></p>
   </section>
 

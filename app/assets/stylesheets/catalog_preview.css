@@ -1,13 +1,9 @@
 /* The home page and /catalog: header, stage, filters and sections
-   (docs/decision/product-catalog.md). Everything is scoped to the catalog; other modules keep
-   the look in application.css. */
+   (docs/decision/product-catalog.md). Everything is scoped to the catalog; the colours are the
+   site's tokens (tokens.css). */
 .catalog-preview {
-  --ink: #1a1a1a; --charcoal: #37352f; --slate: #5d5b54;
-  --hairline: #e5e3df; --hairline-soft: #ede9e4; --hairline-strong: #c8c4be; --surface: #f6f5f4;
-  --primary: #5645d4; --primary-pressed: #4534b3; --link: #005bab;
-  --night: #070f24; --navy-mid: #1a2a52; --night-muted: #c9c6be; --glow: #8f82ee; --gold-price: #f5d75e;
-  min-height: 100vh; background: #fff; color: var(--ink);
-  font-family: Inter, "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; line-height: 1.55;
+  min-height: 100vh; background: var(--white); color: var(--ink);
+  font-family: var(--font); font-size: 15px; line-height: 1.55;
 }
 .catalog-preview button, .catalog-preview input, .catalog-preview select { font: inherit; }
 .catalog-preview a { color: var(--link); }
