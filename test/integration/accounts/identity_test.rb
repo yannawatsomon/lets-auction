@@ -120,6 +120,14 @@ class Accounts::IdentityTest < ActionDispatch::IntegrationTest
     assert_select ".accounts-nav", count: 0
   end
 
+  test "the old onboarding address is gone" do
+    sign_in_as newcomer
+    get "/user-onboarding"
+    assert_response :not_found
+    get "/user-onboarding/identity/edit"
+    assert_response :not_found
+  end
+
   test "name and phone are filtered from logs" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     shown = filter.filter("identity" => { "full_name" => "สมชาย", "phone" => "0812345678" })

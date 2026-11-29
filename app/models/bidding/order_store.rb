@@ -1,5 +1,5 @@
 module Bidding
-  # MOCK orders and offers for results (#36): in memory, like OnboardingStore, because the team
+  # MOCK orders and offers for results (#36): in memory, because the team
   # adds no tables for them yet (bidding.md). A server restart forgets them; the ranking itself is
   # never lost (AuctionLot#results comes from bids).
   #

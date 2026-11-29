@@ -85,17 +85,6 @@ Rails.application.routes.draw do
     end
   end
 
-  # Old onboarding pages (docs/decision/user-onboarding.md). They gate nothing: signed-in
-  # non-admins in development and test, 404 on the live site.
-  # The URL says "user-onboarding"; helpers stay onboarding_*.
-  resource :onboarding, only: :show, path: "user-onboarding"
-  namespace :onboarding, path: "user-onboarding" do
-    resource :identity, only: %i[edit update]
-    resource :employment, only: %i[edit update]
-    resource :score, only: %i[show create]
-    resource :confirmation, only: %i[show create]
-  end
-
   root "home#index"
   get "catalog", to: "catalog#index", as: :catalog
 

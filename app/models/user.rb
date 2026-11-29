@@ -1,9 +1,8 @@
 # One account (docs/specs/2026-11-28-foundation-design.md, PR 2; docs/decision/auth.md).
 #
 # Connects: has many Session rows (one per logged-in browser), the Item rows it sells and its
-#   RightRequest rows. Bidding,
-#   selling and onboarding code asks admin?, bidding_right? and selling_right?. The mock identity
-#   page calls verify_identity. Sample accounts: Accounts::SampleUsers.
+#   RightRequest rows. Bidding and selling code asks admin?, bidding_right? and selling_right?.
+#   The mock identity page calls verify_identity. Sample accounts: Accounts::SampleUsers.
 # Rules: email is unique, stored trimmed and lowercased. One account may hold the bidding right,
 #   the selling right or both; an admin account holds neither. A right is the time it was granted
 #   (nil: not held). A new password ends every session. A verified identity is a name and a Thai
