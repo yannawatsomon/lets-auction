@@ -32,6 +32,7 @@ th:
       label: "เมนูแอดมิน"
       auctions: "จัดการ Auction"
       right_requests: "คำขอสิทธิ์ (%{count})"
+      items: "ตรวจสินค้า (%{count})"
     accounts:
       right_requests:
         index:

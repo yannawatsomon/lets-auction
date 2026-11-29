@@ -1,0 +1,35 @@
+<%# Items waiting for review, longest waiting first (Admin::Selling::ItemsController). %>
+<% content_for :title, t(".title") %>
+<h1><%= t(".title") %></h1>
+<p class="hint"><%= t(".waiting", count: @waiting) %></p>
+
+<div class="card scroll">
+  <% if @items.empty? %>
+    <p class="hint"><%= t(".empty") %></p>
+  <% else %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th><%= t(".item") %></th>
+          <th><%= t(".category") %></th>
+          <th><%= t(".price") %></th>
+          <th><%= t(".seller") %></th>
+          <th><%= t(".since") %></th>
+          <th><span class="sr-only"><%= t(".actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @items.each do |item| %>
+          <tr id="item-<%= item.id %>">
+            <td><strong><%= item.title %></strong><br><span class="hint">#<%= item.id %></span></td>
+            <td><%= item.category %></td>
+            <td><%= baht(item.min_price_cents) %></td>
+            <td><%= item.seller.display_name %></td>
+            <td><%= item.updated_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M") %></td>
+            <td><%= link_to t(".review"), admin_selling_item_path(item), class: "btn" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

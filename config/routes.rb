@@ -23,6 +23,17 @@ Rails.application.routes.draw do
       end
     end
 
+    # Items waiting for an admin's review.
+    namespace :selling do
+      resources :items, only: %i[index show] do
+        member do
+          post :approve
+          post :reject
+          post :request_info
+        end
+      end
+    end
+
     namespace :bidding do
       resources :auctions, except: :destroy do
         member do
