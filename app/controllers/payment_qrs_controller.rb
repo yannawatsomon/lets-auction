@@ -73,8 +73,16 @@ class PaymentQrsController < ApplicationController
     @payment = MockQrPaymentStore.find(reference) if reference.match?(MockQrPaymentStore::REFERENCE_FORMAT)
     return if @payment
 
+    # QRs live in memory, so a restart forgets them. A logged-in person may have been paying an
+    # order, which the sample page at /payment would replace with an invented one.
     respond_to do |f|
-      f.html { redirect_to payment_path, alert: "ไม่พบ QR นี้ หรือ QR หมดอายุจากระบบแล้ว กรุณาเริ่มใหม่" }
+      f.html do
+        if current_user
+          redirect_to bidding_bids_path, alert: "ไม่พบ QR นี้ กรุณาเปิดหน้าชำระเงินอีกครั้งจากผลการประมูล"
+        else
+          redirect_to payment_path, alert: "ไม่พบ QR นี้ หรือ QR หมดอายุจากระบบแล้ว กรุณาเริ่มใหม่"
+        end
+      end
       f.json { render json: { error: "qr_not_found", message: "ไม่พบ QR นี้" }, status: :not_found }
     end
   end

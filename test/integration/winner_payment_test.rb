@@ -191,6 +191,20 @@ class WinnerPaymentTest < ActionDispatch::IntegrationTest
     assert_equal 1, AuditLog.where(action: "order.paid").count
   end
 
+  # A restart forgets every QR; a buyer must not land on the sample order and read it as theirs.
+  test "a logged-in buyer whose QR is gone is sent to their bids, not the sample order" do
+    login WINNER
+    payment = start_qr
+    MockQrPaymentStore.reset!
+    [ payment_qr_path(payment.reference), payment_qr_receipt_path(payment.reference) ].each do |page|
+      get page
+      assert_redirected_to bidding_bids_path
+      follow_redirect!
+      assert_select ".bidding-flash--alert", /ไม่พบ QR/
+    end
+    assert_unpaid
+  end
+
   test "the sample page stays public and touches no order" do
     get payment_path
     assert_response :success
