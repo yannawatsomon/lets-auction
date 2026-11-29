@@ -72,6 +72,23 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
     assert_select ".bidding-result--win", /อันดับ 2/
   end
 
+  # The note under the ranking and the page name follow how the site works now (#129, #130).
+  test "the admin results note says winners pay with the mock QR themselves" do
+    close!
+    login(1)
+    get results_admin_bidding_auction_path(@a)
+    assert_select "p.bidding-hint", /ผู้ชนะจ่ายเองด้วย QR จำลอง/
+    assert_not_includes response.body, "ยังไม่ต่อระบบชำระเงินจริง"
+  end
+
+  test "a bidder's own page has the same name as the link on the home page" do
+    login(21)
+    get bidding_bids_path
+    assert_select "h1", "ประมูลของฉัน"
+    assert_select "nav[aria-label='เมนูหลัก'] a[href=?]", bidding_bids_path, "ประมูลของฉัน"
+    assert_not_includes response.body, "ซองของฉัน"
+  end
+
   test "a buyer can't decline someone else's offer" do
     close!
     offer = Bidding::Results.approve!(auction: @a, admin: user(1)).first
