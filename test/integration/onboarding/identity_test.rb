@@ -23,18 +23,35 @@ class Onboarding::IdentityTest < ActionDispatch::IntegrationTest
     assert_equal "/user-onboarding/identity", onboarding_identity_path
   end
 
-  test "guests, sellers and admins get 404" do
+  test "guests are sent to login, admins get 404, any other signed-in user is let in" do
+    get edit_onboarding_identity_path
+    assert_redirected_to new_accounts_session_path
+
+    login(ADMIN)
     get edit_onboarding_identity_path
     assert_response :not_found
+    submit
+    assert_response :not_found
+    assert_equal "not_started", OnboardingStore.find(ADMIN).status
 
-    [ SELLER, ADMIN ].each do |id|
-      login(id)
-      get edit_onboarding_identity_path
-      assert_response :not_found
-      submit
-      assert_response :not_found
-    end
-    assert_equal "not_started", OnboardingStore.find(SELLER).status
+    login(SELLER) # holds no bidding right
+    get edit_onboarding_identity_path
+    assert_response :success
+  end
+
+  # These pages keep a national ID in unencrypted process memory, so the live site has none.
+  test "the live site answers 404, even to a user with the bidding right" do
+    Rails.application.reload_routes_unless_loaded # routes load lazily; draw them in the test env first
+    original = Rails.env
+    login(FRESH_BUYER)
+    Rails.env = "production"
+    get edit_onboarding_identity_path
+    assert_response :not_found
+    submit
+    assert_response :not_found
+    assert_equal "not_started", OnboardingStore.find(FRESH_BUYER).status
+  ensure
+    Rails.env = original
   end
 
   test "a new buyer fills step 1 and lands on the onboarding page" do

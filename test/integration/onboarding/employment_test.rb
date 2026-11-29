@@ -25,12 +25,12 @@ class Onboarding::EmploymentTest < ActionDispatch::IntegrationTest
     assert_equal "/user-onboarding/employment/edit", edit_onboarding_employment_path
   end
 
-  test "sellers and guests get 404" do
+  test "guests are sent to login; a user without the bidding right is let in" do
     get edit_onboarding_employment_path
-    assert_response :not_found
+    assert_redirected_to new_accounts_session_path
     login(SELLER)
-    submit
-    assert_response :not_found
+    get edit_onboarding_employment_path
+    assert_redirected_to edit_onboarding_identity_path # step 1 first, as for anyone
   end
 
   test "a buyer who skipped step 1 is sent back to it" do

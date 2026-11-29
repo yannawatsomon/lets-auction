@@ -4,6 +4,7 @@ require "test_helper"
 class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
   SELLER = 11
   COMPLETED_A = 21
+  COMPLETED_D = 24
   COMPLETED_E = 25
   FRESH_BUYER = 26
 
@@ -23,12 +24,12 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     assert_equal "/user-onboarding/confirmation", onboarding_confirmation_path
   end
 
-  test "sellers and guests get 404" do
+  test "guests are sent to login; a user without the bidding right is let in" do
     get onboarding_confirmation_path
-    assert_response :not_found
+    assert_redirected_to new_accounts_session_path
     login(SELLER)
     post onboarding_confirmation_path, params: { confirmation: { declaration: "1" } }
-    assert_response :not_found
+    assert_redirected_to onboarding_score_path # the earlier steps first, as for anyone
   end
 
   test "a buyer who hasn't been scored is sent to step 3" do
@@ -37,7 +38,7 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_score_path
   end
 
-  test "a scored buyer sees the result, what the grade unlocks, and a declaration box" do
+  test "a scored buyer sees the result, that it decides nothing, and a declaration box" do
     login(FRESH_BUYER)
     score_with_income(45_000) # 42 → D
 
@@ -45,7 +46,7 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "ol.ob-steps > li[aria-current=step]", text: /ยืนยันผล/
     assert_select ".ob-score", text: /42/
-    assert_select ".ob-access", text: /sealed/
+    assert_select ".ob-access", text: /ยังไม่มีผลต่อสิทธิ์ประมูล/
     assert_select "input[type=checkbox][name='confirmation[declaration]']"
   end
 
@@ -72,19 +73,15 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     assert_select "a.btn.primary[href='#{root_path}']", text: /ไปดูสินค้า/
   end
 
-  test "a completed grade E buyer is told they can't bid yet and offered a way to re-score" do
-    login(COMPLETED_E)
-    get onboarding_confirmation_path
+  test "no grade says anything about who may bid" do
+    [ COMPLETED_A, COMPLETED_D, COMPLETED_E ].each do |id|
+      login(id)
+      get onboarding_confirmation_path
 
-    assert_select ".ob-access", text: /ยังเข้าประมูลไม่ได้/
-    assert_select "a[href='#{edit_onboarding_employment_path}']"
-  end
-
-  test "a completed grade A buyer is told about proof of income for English lots" do
-    login(COMPLETED_A)
-    get onboarding_confirmation_path
-
-    assert_select ".ob-access", text: /หลักฐานรายได้/
+      assert_select ".ob-access", text: /ยังไม่มีผลต่อสิทธิ์ประมูล/
+      assert_select ".ob-access", text: /sealed|หลักฐานรายได้|ยังเข้าประมูลไม่ได้/, count: 0
+      assert_select "a.btn[href=?]", onboarding_path, text: "ดูขั้นตอนทั้งหมด"
+    end
   end
 
   test "the overview links step 4 once scored" do
