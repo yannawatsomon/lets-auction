@@ -206,6 +206,42 @@ class Selling::ItemsTest < ActionDispatch::IntegrationTest
     assert flash[:alert].present?
   end
 
+  def review(decision, note: nil, id: PENDING)
+    ::Selling::ItemReviews.decide!(id, admin: user(ADMIN), decision:, note:, lock_version: item(id).lock_version)
+  end
+
+  test "the seller reads the latest note on the list and the edit page" do
+    review("info_requested", note: "ขอที่มาของนาฬิกา")
+    login(SELLER)
+    get selling_root_path
+    assert_select "table.list td .selling-note", /ขอที่มาของนาฬิกา/
+    assert_select ".selling-note", count: 1
+    get edit_selling_item_path(PENDING)
+    assert_select ".selling-note", /ขอที่มาของนาฬิกา/
+
+    # Still shown while the item waits again, until a later decision replaces it.
+    post resubmit_selling_item_path(PENDING)
+    get selling_root_path
+    assert_select ".selling-note", /ขอที่มาของนาฬิกา/
+    review("rejected", note: "ไม่รับสินค้านี้")
+    get selling_root_path
+    assert_select ".selling-note", /ไม่รับสินค้านี้/
+    assert_select ".selling-note", text: /ขอที่มาของนาฬิกา/, count: 0
+
+    login(OTHER_SELLER)
+    get selling_root_path
+    assert_select ".selling-note", count: 0
+  end
+
+  test "an approved item shows no old note" do
+    review("info_requested", note: "ขอที่มา")
+    item(PENDING).transition!(:pending_review)
+    review("approved")
+    login(SELLER)
+    get selling_root_path
+    assert_select ".selling-note", count: 0
+  end
+
   test "the header links sellers to their items, and nobody else" do
     get root_path
     assert_select ".accounts-nav a[href=?]", selling_root_path, count: 0

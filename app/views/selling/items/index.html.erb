@@ -42,7 +42,10 @@
       <tbody>
         <% @items.each do |item| %>
           <tr>
-            <td><strong><%= item.title %></strong><br><span class="hint">#<%= item.id %></span></td>
+            <td>
+              <strong><%= item.title %></strong><br><span class="hint">#<%= item.id %></span>
+              <% if (note = item.latest_review&.note) %><p class="selling-note"><%= t(".note", note:) %></p><% end %>
+            </td>
             <td><%= item.category %></td>
             <td><%= baht(item.min_price_cents) %></td>
             <td><%= selling_status_chip(item) %></td>

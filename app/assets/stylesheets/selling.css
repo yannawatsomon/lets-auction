@@ -8,3 +8,6 @@
 .selling-chip--rejected { background: var(--bad-bg); color: var(--bad); }
 .selling-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .selling-form textarea { min-height: 120px; }
+/* The admin's latest note on an item. */
+.selling-note { margin: 6px 0 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+td .selling-note { color: var(--warn); max-width: 48ch; }
