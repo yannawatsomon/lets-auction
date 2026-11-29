@@ -110,8 +110,8 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
   `awaiting_approval`; `lot.closed` broadcast after commit. Both are idempotent and audit-logged.
 - Ranking is **not stored**: `AuctionLot#results` computes it from `bids` with `Bid.ranking`
   (English: each bidder's best), rank 1 = would-be winner. No `lot_results` table (created by
-  #96, dropped by `20261111130000_drop_lot_results`) — the team
-  adds no new tables for now (`bidding.md`); offers/payment state for #36 go in mock data.
+  #96, dropped by `20261111130000_drop_lot_results`). Offers and disqualifications are tables
+  (`orders`, `lot_disqualifications`) since 2026-11-29.
 - Safety net: `bidding_auction_sweep` in `config/recurring.yml` (production, every minute)
   runs `Bidding::AuctionSweepJob` for anything due.
 - `Result#amount_cents` reads the amount through the bid; it stays encrypted in `bids`.
@@ -152,9 +152,11 @@ Checked against `.claude/skills/security-review` over all bidding code.
 - Decline (`POST /bidding/orders/:id/decline`, own offer only) or expiry (job or the sweep) →
   next rank is offered; nobody left → lot `unsold`, product back to `approved`. Admin "mark
   paid" (mock until payment records real payments) → lot and product `sold`.
-- **Offers/orders are mock data:** `Bidding::OrderStore` in memory (no table, `bidding.md`),
-  reset by restarts; tests call `Bidding::OrderStore.reset!`. Fields: lot, buyer, seller,
-  `amount_cents`, rank, `payment_due_at`, status. Payment (#45) reads it to build totals.
+- **Offers are orders:** `Order` (`orders`) and `LotDisqualification`, read and written only
+  through `Bidding::OrderStore`; `reset!` clears both for tests. Fields: lot, buyer, seller,
+  `amount_cents` (plain: made after publishing), rank, `payment_due_at`, status, `closed_at`.
+  One open or paid order per lot; `close!` wins once; closing and offering the next rank share a
+  transaction. Payment (#45) reads an order to build totals.
 
 ## Audit log (shared)
 
