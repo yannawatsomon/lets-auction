@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,6 +105,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_170000) do
     t.check_constraint "length(idempotency_key::text) >= 1 AND length(idempotency_key::text) <= 200", name: "bids_idempotency_key_length"
   end
 
+  create_table "item_reviews", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.bigint "admin_id", null: false
+    t.string "decision", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.index ["admin_id"], name: "index_item_reviews_on_admin_id"
+    t.index ["item_id", "created_at"], name: "index_item_reviews_on_item_id_and_created_at"
+    t.check_constraint "decision::text = 'approved'::text OR note IS NOT NULL", name: "item_reviews_note_unless_approved"
+    t.check_constraint "decision::text = ANY (ARRAY['approved'::character varying, 'rejected'::character varying, 'info_requested'::character varying]::text[])", name: "item_reviews_decision_valid"
+  end
+
   create_table "items", force: :cascade do |t|
     t.bigint "seller_id", null: false
     t.string "title", null: false
@@ -115,6 +127,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_170000) do
     t.string "status", default: "pending_review", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
     t.index ["seller_id"], name: "index_items_on_seller_id"
     t.index ["status"], name: "index_items_on_status"
     t.check_constraint "min_price_cents > 0", name: "items_min_price_positive"
@@ -179,6 +192,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_170000) do
   add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "bids", "auction_lots", column: "lot_id"
   add_foreign_key "bids", "users"
+  add_foreign_key "item_reviews", "items"
+  add_foreign_key "item_reviews", "users", column: "admin_id"
   add_foreign_key "items", "users", column: "seller_id"
   add_foreign_key "right_requests", "users"
   add_foreign_key "right_requests", "users", column: "decided_by_id"

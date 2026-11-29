@@ -15,7 +15,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :delete_all
   # No dependent option: the database refuses to delete a user who has items.
   has_many :items, foreign_key: :seller_id, inverse_of: :seller
-  has_many :right_requests # nor one who has asked for a right
+  has_many :right_requests # nor one who has asked for a right, or who reviewed an item
 
   normalizes :email, with: ->(email) { email.strip.downcase }
   normalizes :display_name, with: ->(name) { name.strip }
