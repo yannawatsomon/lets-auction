@@ -1,5 +1,7 @@
-<% content_for :title, "ซองของฉัน" %>
-<h1>ซองของฉัน</h1>
+<%# The logged-in person's own bids, sealed and English. Called "ประมูลของฉัน" here, in
+    layouts/bidding and in catalog/_header. %>
+<% content_for :title, "ประมูลของฉัน" %>
+<h1>ประมูลของฉัน</h1>
 <p class="bidding-hint">เห็นเฉพาะราคาของคุณเอง · ผลจะแสดงเมื่อแอดมินประกาศ</p>
 <div class="bidding-card bidding-card--scroll">
   <% if @bids.empty? %>

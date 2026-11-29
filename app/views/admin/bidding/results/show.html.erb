@@ -1,3 +1,8 @@
+<%# Ranking, disqualification and approval of a closed auction (#36), then each offer's state.
+
+    Connects: Admin::Bidding::ResultsController; Bidding::OrderStore for the offers.
+    Rules: amounts are shown only after the close, and each view is audit-logged.
+    Mock: payment is a mock QR (Bidding::Checkout) or the admin's "mark paid" button. %>
 <% content_for :title, "ประกาศผล · #{@auction.title}" %>
 <%= link_to "← กลับไปหน้างาน", admin_bidding_auction_path(@auction), class: "bidding-btn bidding-btn--link" %>
 <div class="bidding-head">
@@ -59,4 +64,4 @@
     <% end %>
   </section>
 <% end %>
-<p class="bidding-hint">ผู้ชนะต้องชำระภายใน 48 ชั่วโมง ถ้าไม่ชำระหรือสละสิทธิ์ ระบบเสนอให้อันดับถัดไปในราคาที่เขาเสนอ · ยังไม่ต่อระบบชำระเงินจริง แอดมินบันทึกการชำระเอง (mock)</p>
+<p class="bidding-hint">ผู้ชนะต้องชำระภายใน 48 ชั่วโมง ถ้าไม่ชำระหรือสละสิทธิ์ ระบบเสนอให้อันดับถัดไปในราคาที่เขาเสนอ · ผู้ชนะจ่ายเองด้วย QR จำลอง (ไม่มีการเก็บเงินจริง) หรือแอดมินกด “บันทึกว่าชำระแล้ว (mock)” ให้ได้</p>
