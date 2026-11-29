@@ -69,6 +69,8 @@ module BiddingDemoSeed
     big = items.select { |i| i.min_price_cents >= 100_000_000 }
     demo_auctions.find_each do |a|
       a.lots.each { |l| l.update_columns(leader_bid_id: nil) }
+      Order.where(lot_id: a.lots.select(:id)).delete_all
+      LotDisqualification.where(lot_id: a.lots.select(:id)).delete_all
       Bid.where(lot_id: a.lots.select(:id)).delete_all
       AuctionParticipant.where(auction_id: a.id).delete_all
       AuctionLot.where(auction_id: a.id).delete_all

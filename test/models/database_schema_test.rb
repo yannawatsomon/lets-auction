@@ -56,6 +56,18 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
       db.foreign_keys("right_requests").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
   end
 
+  test "keeps what an order and a disqualification must hold" do
+    assert_equal %w[orders_amount_positive orders_closed_when_not_waiting orders_rank_positive orders_status_valid],
+      db.check_constraints("orders").map(&:name).sort
+    unique = db.indexes("orders").select(&:unique).map(&:name).sort
+    assert_equal %w[one_open_or_paid_order_per_lot one_order_per_bidder_and_lot], unique
+    assert_equal [ %w[users buyer_id], %w[auction_lots lot_id], %w[users seller_id] ],
+      db.foreign_keys("orders").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
+    assert db.indexes("lot_disqualifications").any? { |i| i.unique && i.columns == %w[lot_id user_id] }
+    assert_equal [ %w[auction_lots lot_id], %w[users user_id] ],
+      db.foreign_keys("lot_disqualifications").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
+  end
+
   test "keeps what an item review must hold" do
     assert_equal %w[item_reviews_decision_valid item_reviews_note_unless_approved],
       db.check_constraints("item_reviews").map(&:name).sort

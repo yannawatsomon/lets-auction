@@ -3,7 +3,8 @@ module Bidding
   # (with a reason), and approve; approval offers each lot to rank 1 for 48 hours. If they
   # decline or don't pay, the next rank is offered the lot at their own bid, and so on; when
   # nobody is left the lot is unsold and the product goes back to approved (bidding.md).
-  # Offers/orders are mock data (OrderStore); every step is audit-logged.
+  # Offers are orders in the database (OrderStore); closing one and offering the next happen in one
+  # transaction, and every step is audit-logged.
   module Results
     module_function
 
@@ -44,32 +45,38 @@ module Bidding
     def decline!(order_id:, buyer:, now: Time.current)
       order = OrderStore.find(order_id)
       raise Error.new("not_found", "ไม่พบรายการนี้", :not_found) unless order && order.buyer_id == buyer&.id
-      raise Error.new("not_awaiting_payment", "รายการนี้ไม่ได้รอชำระแล้ว", :conflict) unless OrderStore.close!(order.id, "declined", now:)
+      Order.transaction(requires_new: true) do
+        raise Error.new("not_awaiting_payment", "รายการนี้ไม่ได้รอชำระแล้ว", :conflict) unless OrderStore.close!(order.id, "declined", now:)
 
-      AuditLog.record!(action: "order.declined", entity: order.lot, actor: buyer, data: { order_id: order.id, rank: order.rank })
-      offer_next(order.lot, now)
+        AuditLog.record!(action: "order.declined", entity: order.lot, actor: buyer, data: { order_id: order.id, rank: order.rank })
+        offer_next(order.lot, now)
+      end
     end
 
     # Deadline passed (OrderExpireJob or the sweep). Does nothing before the deadline.
     def expire!(order_id:, now: Time.current)
       order = OrderStore.find(order_id)
       return unless order&.due?(now)
-      return unless OrderStore.close!(order.id, "expired", now:)
+      Order.transaction(requires_new: true) do
+        next unless OrderStore.close!(order.id, "expired", now:)
 
-      AuditLog.record!(action: "order.expired", entity: order.lot, data: { order_id: order.id, rank: order.rank })
-      offer_next(order.lot, now)
+        AuditLog.record!(action: "order.expired", entity: order.lot, data: { order_id: order.id, rank: order.rank })
+        offer_next(order.lot, now)
+      end
     end
 
     # MOCK until the payment milestone records real payments: an admin marks the order paid.
     def mark_paid!(order_id:, admin:, now: Time.current)
       order = OrderStore.find(order_id)
       raise Error.new("not_found", "ไม่พบรายการนี้", :not_found) unless order
-      raise Error.new("not_awaiting_payment", "รายการนี้ไม่ได้รอชำระแล้ว", :conflict) unless OrderStore.close!(order.id, "paid", now:)
+      Order.transaction(requires_new: true) do
+        raise Error.new("not_awaiting_payment", "รายการนี้ไม่ได้รอชำระแล้ว", :conflict) unless OrderStore.close!(order.id, "paid", now:)
 
-      lot = order.lot
-      lot.update_columns(status: "sold", updated_at: now)
-      AuctionItems.mark_sold!(lot.item)
-      AuditLog.record!(action: "order.paid", entity: lot, actor: admin, data: { order_id: order.id, rank: order.rank })
+        lot = order.lot
+        lot.update_columns(status: "sold", updated_at: now)
+        AuctionItems.mark_sold!(lot.item)
+        AuditLog.record!(action: "order.paid", entity: lot, actor: admin, data: { order_id: order.id, rank: order.rank })
+      end
     end
 
     def offer_next(lot, now)

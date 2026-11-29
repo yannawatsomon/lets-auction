@@ -1,4 +1,4 @@
-# MOCK PromptPay QR payments for the #55 mockup: in memory, like Bidding::OrderStore, because the
+# MOCK PromptPay QR payments for the #55 mockup: in memory, because the
 # team adds no new tables for now (docs/decision/bidding.md) and Milestone 1 has no payment
 # gateway (docs/decision/scope.md). A restart forgets every QR and receipt.
 #
