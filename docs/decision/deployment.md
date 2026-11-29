@@ -50,9 +50,9 @@ The app needs a public URL. The owner already connected the repo to Railway.
 - ~~Optional Railway variable `MOCK_PRODUCT_ONBOARDING=true` shows the mock product-onboarding
   pages in production.~~ **Superseded (2026-11-29):** real accounts replaced the mock login, see
   `auth.md`.
-- Catalog demo listings are temporarily enabled by default at the user's request
-  (2026-11-11). Set `CATALOG_DEMO=false` to hide them. This controls read-only synthetic
-  catalog inventory only, not login, admin access, or bidding. See `product-catalog.md`.
+- ~~Catalog demo listings are temporarily enabled by default (`CATALOG_DEMO`).~~ **Superseded
+  (2026-11-29):** the catalog lists real auctions and the variable does nothing. See
+  `product-catalog.md`.
 - ~~Optional bidding demo (`MOCK_BIDDING=true` and `MOCK_BIDDING_PASSWORD`).~~ **Superseded
   (2026-11-29):** real accounts replaced the mock login, see `auth.md`. Bidding in production
   still needs `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`,

@@ -14,7 +14,7 @@ few named seams. This file records what exists today; the rules we propose for n
 
 | Module | URLs | Controllers | Layout / CSS | Domain code | Data today |
 |---|---|---|---|---|---|
-| Catalog (home) | `/`, `/catalog-preview` (dev) | `HomeController`, `CatalogPreviewsController`, concern `CatalogPage` | `application` / `catalog.css`, `catalog_preview.css` | `app/services/catalog/` (`DemoLots`, `Filters`, `Pagination`, `Sections`) | Synthetic `Catalog::DemoLots` |
+| Catalog (home) | `/`, `/catalog`, `/catalog-preview` (dev) | `HomeController`, `CatalogController`, `CatalogPreviewsController`, concern `CatalogPage` | `application` / `catalog.css`, `catalog_preview.css` | `app/services/catalog/` (`Inventory`, `Filters`, `Pagination`, `Sections`) | Real lots, through bidding's feed |
 | Payment | `/payment` (+ `quote`, `preview`), `/payment/qr/:reference` (+ `status`, `simulate`, `renew`, `receipt`) | `PaymentsController`, `PaymentQrsController` | `application` / `application.css` | `MockPaymentOrder`, `PaymentQuote`, `PaymentSubmission`, `MockQrPaymentStore` | One mock order; QR payments and receipts in memory (#55 mockup) |
 | Selling | `/selling`, `/admin/selling/items` | `Selling::*`, `Admin::Selling::*` | `selling`, `admin` / `selling.css` | `Item`, `ItemReview`, `app/services/selling/` (`ItemReviews`, `SampleItems`, `UploadPolicy`) | Real tables `items`, `item_reviews` |
 | Bidding | `/bidding/...`, `/admin/bidding/...` | `Bidding::*`, `Admin::Bidding::*` | `bidding`, `admin` / `bidding.css` | `app/services/bidding/` (incl. `Results`), `Auction*`, `Bid`, `AuditLog`, `Bidding::OrderStore`, jobs in `app/jobs/bidding/`, `Bidding::AuctionChannel` | Real tables in `db/schema.rb`; offers and orders are in-memory (`OrderStore`), rankings are computed from bids (no `lot_results` table) |
@@ -32,9 +32,9 @@ Naming for bidding is written down in [`bidding-conventions.md`](bidding-convent
            Selling --[ AuctionItems ]--> Bidding
      (items table)     approved items      |
                                            |
-                       [ Bidding::CatalogFeed ] (built, not wired yet)
+                       [ Bidding::CatalogFeed ]
                                            v
-                                        Catalog   (home uses Catalog::DemoLots today)
+                                        Catalog   (through Catalog::Inventory)
 
 Payment: standalone mock order. Not connected to bidding's orders (`Bidding::OrderStore`) yet;
 admins mark them paid by hand (mock) until payment records real payments.
@@ -44,7 +44,7 @@ admins mark them paid by hand (mock) until payment records real payments.
 |---|---|---|---|
 | `AuctionItems` | Selling → Bidding | Approved items of sellers who may sell | Scheduling locks them and moves them to `in_auction`; cancel or unsold moves them back; payment marks them sold |
 | `BuyerStanding` | Accounts → Bidding | Whether an account may bid, and who may be invited | `may_bid?`, `eligible_users` |
-| `Bidding::CatalogFeed` | Bidding → Catalog | Public lot facts only (never bid amounts, counts, participants) | Catalog swaps `Catalog::DemoLots.call` for it in `CatalogPage#prepare_catalog` |
+| `Bidding::CatalogFeed` | Bidding → Catalog | Public lot facts only (never bid amounts, counts, participants) | `Catalog::Inventory` calls it; the newest 500 lots |
 | `Current.user` | Accounts → all | The logged-in `User` (`admin?`, `bidding_right?`, `selling_right?`) | A right is a timestamp on `users` |
 
 Inside bidding: `Bidding::OpenAuction` / `CloseAuction` run from `Auction*Job` (and a
