@@ -28,6 +28,12 @@ class BiddingOrdersConcurrencyTest < ActiveSupport::TestCase
 
   # A published auction whose lot is offered to buyer 21, with 22 next in rank.
   def offered
+    auction, = closed
+    Bidding::Results.approve!(auction:, admin: user(1), now: auction.ends_at).sole
+  end
+
+  # A closed auction waiting for approval, and its lot: buyer 21 ranks first, 22 second.
+  def closed
     item = Item.create!(seller: user(11), title: "ของประมูล", description: "ก", category: "นาฬิกา", min_price_cents: 100_000)
     item.update_columns(status: "approved")
     @made << item.id
@@ -41,7 +47,49 @@ class BiddingOrdersConcurrencyTest < ActiveSupport::TestCase
       Bidding::PlaceSealedBid.call(lot:, user: user(id), amount_text: amount, idempotency_key: "c#{item.id}-#{id}", now: at)
     end
     Bidding::CloseAuction.call(auction:, now: auction.ends_at)
-    Bidding::Results.approve!(auction:, admin: user(1), now: auction.ends_at).sole
+    [ auction, lot ]
+  end
+
+  test "a disqualification waits for an approval in progress, then is refused" do
+    auction, lot = closed
+    held = Queue.new
+    release = Queue.new
+    approver = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        Auction.transaction do
+          Bidding::Results.approve!(auction: Auction.find(auction.id), admin: user(1), now: auction.ends_at)
+          held << true
+          release.pop
+        end
+      end
+    end
+    held.pop
+    admin = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        answer { Bidding::Results.disqualify!(lot: AuctionLot.find(lot.id), user_id: 21, reason: "ก", admin: user(2)) }
+      end
+    end
+    wait_until_blocked_or_done(admin)
+    release.push(true)
+
+    assert_equal :refused, admin.value, "the lot was offered first, so nobody can be taken out of it"
+    assert_equal 0, LotDisqualification.count
+    assert_equal [ 21 ], Order.pluck(:buyer_id)
+    assert_not AuditLog.exists?(action: "result.disqualified")
+  ensure
+    release&.push(true)
+    approver&.join
+    admin&.join
+  end
+
+  def wait_until_blocked_or_done(thread)
+    sql = "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+    deadline = Time.current + 20.seconds
+    # uncached: the query cache would keep answering with the first count.
+    while thread.alive? && !ActiveRecord::Base.uncached { ActiveRecord::Base.connection.select_value(sql) }.positive?
+      flunk "the change neither waited nor finished" if Time.current > deadline
+      sleep 0.05
+    end
   end
 
   def answer

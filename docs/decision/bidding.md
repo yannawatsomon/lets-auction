@@ -66,7 +66,9 @@ building anything new.
   price) is offered the lot and pays the amount they bid; repeat until someone pays or nobody
   is left (lot `unsold`). Why: the seller still sells without a new auction. Source: @guy127 in
   chat, 2026-11-11 (answers the open question in `scope.md`).
-- **No new database tables or migrations for now; mockup first.** What: the team wants to work
+- *(Partly superseded 2026-11-29: offers and disqualifications are tables, see "Offers and
+  disqualifications are tables" below; accounts, items and requests got tables earlier.)*
+  **No new database tables or migrations for now; mockup first.** What: the team wants to work
   on the mockup and mock data before touching the database. The bidding tables already on
   `main` stay as they are (`auctions`, `auction_lots`, `auction_participants`, `bids`,
   `audit_logs`), but nothing new is added: rankings are computed from `bids` when needed

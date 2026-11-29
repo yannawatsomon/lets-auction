@@ -1,6 +1,6 @@
-# MOCK PromptPay QR payments for the #55 mockup: in memory, because the
-# team adds no new tables for now (docs/decision/bidding.md) and Milestone 1 has no payment
-# gateway (docs/decision/scope.md). A restart forgets every QR and receipt.
+# MOCK PromptPay QR payments for the #55 mockup: in memory until the payment
+# step stores payments in tables, with no payment gateway in Milestone 1
+# (docs/decision/scope.md). A restart forgets every QR and receipt.
 #
 # One payment = one single-use QR for an exact amount. It expires QR_LIFETIME after it is made.
 # A gateway would confirm it by webhook; here the demo buttons call #apply_event! instead, with the

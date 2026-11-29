@@ -9,18 +9,23 @@ module Bidding
     module_function
 
     def disqualify!(lot:, user_id:, reason:, admin:, now: Time.current)
-      auction = lot.auction
-      raise Error.new("not_awaiting_approval", "ตัดสิทธิ์ได้เฉพาะก่อนอนุมัติผล", :conflict) unless auction.awaiting_approval?
       reason = reason.to_s.strip
       raise Error.new("reason_required", "ต้องระบุเหตุผลการตัดสิทธิ์", :unprocessable_content) if reason.empty?
       raise Error.new("reason_too_long", "เหตุผลยาวเกิน 500 ตัวอักษร", :unprocessable_content) if reason.length > 500
-      unless lot.results.any? { |r| r.user_id == user_id.to_i }
-        raise Error.new("not_a_bidder", "ผู้ใช้นี้ไม่ได้เสนอราคาในล็อตนี้", :unprocessable_content)
-      end
+      # The auction's row is held, as approval holds it: the lot can't be offered while this is
+      # written, and an approval that came first is seen.
+      lot.auction.with_lock do
+        unless lot.auction.awaiting_approval?
+          raise Error.new("not_awaiting_approval", "ตัดสิทธิ์ได้เฉพาะก่อนอนุมัติผล", :conflict)
+        end
+        unless lot.results.any? { |r| r.user_id == user_id.to_i }
+          raise Error.new("not_a_bidder", "ผู้ใช้นี้ไม่ได้เสนอราคาในล็อตนี้", :unprocessable_content)
+        end
 
-      OrderStore.disqualify!(lot.id, user_id.to_i, reason)
-      AuditLog.record!(action: "result.disqualified", entity: lot, actor: admin,
-        data: { user_id: user_id.to_i, reason:, at: now.iso8601(3) })
+        OrderStore.disqualify!(lot.id, user_id.to_i, reason)
+        AuditLog.record!(action: "result.disqualified", entity: lot, actor: admin,
+          data: { user_id: user_id.to_i, reason:, at: now.iso8601(3) })
+      end
     end
 
     def approve!(auction:, admin:, now: Time.current)
