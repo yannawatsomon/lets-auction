@@ -56,6 +56,15 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
       db.foreign_keys("right_requests").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
   end
 
+  test "keeps what an item review must hold" do
+    assert_equal %w[item_reviews_decision_valid item_reviews_note_unless_approved],
+      db.check_constraints("item_reviews").map(&:name).sort
+    assert_equal [ %w[users admin_id], %w[items item_id] ],
+      db.foreign_keys("item_reviews").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
+    version = db.columns("items").find { |c| c.name == "lock_version" }
+    assert_equal [ "0", false ], [ version&.default, version&.null ]
+  end
+
   test "keeps what an item must hold" do
     assert_equal %w[items_min_price_positive items_status_valid], db.check_constraints("items").map(&:name).sort
     assert_equal [ %w[users seller_id] ], db.foreign_keys("items").map { |k| [ k.to_table, k.column ] }

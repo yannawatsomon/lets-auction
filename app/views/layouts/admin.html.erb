@@ -26,6 +26,8 @@
         <%= link_to t("admin.menu.right_requests", count: Accounts::RightRequests.waiting_count, locale: :th),
               admin_accounts_right_requests_path,
               "aria-current": ("page" if controller_path == "admin/accounts/right_requests") %>
+        <%= link_to t("admin.menu.items", count: Selling::ItemReviews.waiting_count, locale: :th), admin_selling_items_path,
+              "aria-current": ("page" if controller_path == "admin/selling/items") %>
       </nav>
       <div class="<%= auctions ? "bidding-who" : "who" %>">
         <%= render "accounts/nav" %>

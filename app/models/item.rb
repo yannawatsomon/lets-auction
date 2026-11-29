@@ -1,12 +1,14 @@
 # An item a seller lists, which an admin must approve before it can go into an auction
 # (docs/decision/product-onboarding.md).
 #
-# Connects: belongs to its seller (User). Bidding reads items only through AuctionItems; sellers
-#   work on them under /selling. Sample items: Selling::SampleItems.
+# Connects: belongs to its seller (User) and has the admin's ItemReview rows. Bidding reads items
+#   only through AuctionItems; sellers work on them under /selling and admins decide through
+#   Selling::ItemReviews. Sample items: Selling::SampleItems.
 # Rules: the status moves only along TRANSITIONS, through transition!. The details change only
 #   while pending_review or info_requested, through revise!. Both lock the row first, so each is
 #   judged on the item as it is now. The minimum price is the seller's, in satang. A new item
 #   needs a seller who holds the selling right; losing the right later doesn't freeze its status.
+#   lock_version goes up with every change, which is how a review notices one.
 class Item < ApplicationRecord
   class InvalidTransition < StandardError; end
   class NotEditable < StandardError; end
@@ -30,6 +32,8 @@ class Item < ApplicationRecord
   MAX_PRICE_CENTS = (2**63) - 1
 
   belongs_to :seller, class_name: "User", inverse_of: :items
+  # Oldest first. No dependent option: the database refuses to delete a reviewed item.
+  has_many :reviews, -> { order(:created_at, :id) }, class_name: "ItemReview", inverse_of: :item
 
   normalizes :title, :description, with: ->(text) { text.strip }
   normalizes :contact_channel, with: ->(text) { text.strip.presence }
@@ -49,6 +53,8 @@ class Item < ApplicationRecord
   scope :approved, -> { where(status: "approved") }
 
   def editable? = pending_review? || info_requested?
+
+  def latest_review = reviews.last
 
   def can_transition_to?(to) = TRANSITIONS.fetch(status, []).include?(to.to_s)
 

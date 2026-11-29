@@ -1,6 +1,45 @@
 # Thai text of the seller pages (docs/decision/product-direction.md: Thai UI, text in
 # config/locales). The pages run in the :th locale.
 th:
+  # The item review pages under /admin/selling.
+  admin:
+    selling:
+      items:
+        index:
+          title: "ตรวจสินค้า"
+          waiting: "รอตรวจ %{count} ชิ้น"
+          empty: "ไม่มีสินค้ารอตรวจ"
+          item: "สินค้า"
+          category: "หมวด"
+          price: "ราคาขั้นต่ำ"
+          seller: "ผู้ขาย"
+          since: "รอตั้งแต่"
+          actions: "จัดการ"
+          review: "ตรวจ"
+        show:
+          back: "← กลับไปรายการ"
+          no_right: "ผู้ขายคนนี้ไม่มีสิทธิ์ขายแล้ว อนุมัติได้ แต่สินค้าจะไม่เข้างานประมูล"
+          category: "หมวด"
+          price: "ราคาขั้นต่ำ"
+          description: "รายละเอียด"
+          seller: "ผู้ขาย"
+          full_name: "ชื่อ-นามสกุล"
+          unverified: "ยังไม่ได้ยืนยันตัวตน"
+          email: "อีเมล"
+          decide: "ผลการตรวจ"
+          approve: "อนุมัติ"
+          reject: "ไม่อนุมัติ"
+          request_info: "ขอข้อมูลเพิ่ม"
+          note:
+            reject: "เหตุผลที่ไม่อนุมัติ"
+            request_info: "สิ่งที่ต้องการให้ผู้ขายเพิ่ม"
+          history: "ประวัติการตรวจ"
+        approve:
+          done: "อนุมัติสินค้าแล้ว"
+        reject:
+          done: "บันทึกว่าไม่อนุมัติแล้ว"
+        request_info:
+          done: "ขอข้อมูลเพิ่มจากผู้ขายแล้ว"
   selling:
     statuses:
       pending_review: "รอตรวจสอบ"
@@ -10,6 +49,15 @@ th:
       in_auction: "อยู่ในงานประมูล"
       sold: "ขายแล้ว"
       withdrawn: "ถอนแล้ว"
+    reviews:
+      errors:
+        admin_only: "ตรวจสินค้าได้เฉพาะแอดมิน"
+        unknown_decision: "ไม่รู้จักผลการตรวจนี้"
+        missing: "ไม่พบสินค้านี้"
+        not_waiting: "สินค้านี้ไม่ได้รอตรวจแล้ว"
+        changed: "สินค้านี้ถูกแก้ไขหลังจากเปิดหน้านี้ กรุณาอ่านใหม่แล้วตัดสินอีกครั้ง"
+        note_required: "ต้องระบุเหตุผลหรือสิ่งที่ต้องการเพิ่ม"
+        note_too_long: "ข้อความยาวเกินไป (ไม่เกิน %{count} ตัวอักษร)"
     field_errors:
       seller: "บัญชีนี้ยังไม่มีสิทธิ์ขาย"
       title: "กรอกชื่อสินค้า ไม่เกิน 200 ตัวอักษร"
@@ -58,6 +106,7 @@ th:
         pages: "หน้าของรายการ"
         previous: "หน้าก่อน"
         next: "หน้าถัดไป"
+        note: "จากแอดมิน: %{note}"
       new:
         title: "ลงสินค้าใหม่"
         hint: "เมื่อส่งแล้ว สินค้าจะอยู่ในสถานะ “รอตรวจสอบ” และผู้ซื้อยังมองไม่เห็นจนกว่าแอดมินอนุมัติ"
@@ -67,3 +116,4 @@ th:
         hint: "บันทึกแล้วสถานะสินค้าไม่เปลี่ยน"
         hint_info_requested: "บันทึกแล้วสถานะสินค้าไม่เปลี่ยน เมื่อแก้ครบตามที่แอดมินขอ กด “ส่งตรวจสอบอีกครั้ง” ที่หน้ารายการ"
         submit: "บันทึกการแก้ไข"
+        note: "จากแอดมิน: %{note}"

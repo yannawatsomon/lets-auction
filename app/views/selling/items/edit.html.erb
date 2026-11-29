@@ -5,4 +5,5 @@
   <%= link_to t("selling.items.back"), selling_root_path, class: "btn" %>
 </div>
 <p class="hint"><%= @item.info_requested? ? t(".hint_info_requested") : t(".hint") %></p>
+<% if (note = @item.latest_review&.note) %><p class="selling-notice selling-note"><%= t(".note", note:) %></p><% end %>
 <%= render "form", url: selling_item_path(@item), method: :patch, submit: t(".submit") %>

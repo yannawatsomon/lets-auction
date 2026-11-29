@@ -1,0 +1,2 @@
+# No sample reviews. The file makes every test start with the table empty, so a review left
+# behind can't stop the item and user fixtures from loading.

@@ -2,7 +2,8 @@ module Selling
   # A seller's own items under /selling: list, create, edit, resubmit and withdraw
   # (docs/decision/product-onboarding.md).
   #
-  # Connects: Item through current_user.items; User#selling_right?.
+  # Connects: Item through current_user.items; User#selling_right?. The list and the edit page show
+  #   the note of the admin's latest review (Selling::ItemReviews).
   # Rules: anyone logged in sees their own list; every change needs the selling right and answers
   #   404 without it. Another seller's item looks like one that doesn't exist. Only the fields in
   #   item_attributes can be set: the seller and the status never come from a form.
@@ -19,7 +20,7 @@ module Selling
       @status = params[:status].presence_in(Item::STATUSES)
       @page = params[:page].to_i.clamp(1, 10_000)
       # id breaks ties: PostgreSQL returns equal sort keys in any order, so pages could repeat rows.
-      rows = current_user.items.order(created_at: :desc, id: :desc)
+      rows = current_user.items.includes(:reviews).order(created_at: :desc, id: :desc)
       rows = rows.where(status: @status) if @status
       rows = rows.limit(PER_PAGE + 1).offset((@page - 1) * PER_PAGE).to_a
       @next_page = rows.size > PER_PAGE

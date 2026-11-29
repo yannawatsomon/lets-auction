@@ -1,0 +1,55 @@
+<%# One item for review: what the seller sent, the decisions made so far and, while it waits, the
+    three decisions. Each form carries the item's lock_version, so a decision on a page that is no
+    longer current is refused. The contact channel is not shown. %>
+<% content_for :title, @item.title %>
+<div class="head">
+  <h1><%= @item.title %> <%= selling_status_chip(@item) %></h1>
+  <%= link_to t(".back"), admin_selling_items_path, class: "btn" %>
+</div>
+
+<% unless @item.seller.selling_right? %>
+  <p class="admin-warning" role="status"><%= t(".no_right") %></p>
+<% end %>
+
+<section class="card">
+  <dl class="admin-facts">
+    <dt><%= t(".category") %></dt><dd><%= @item.category %></dd>
+    <dt><%= t(".price") %></dt><dd><%= baht(@item.min_price_cents) %></dd>
+    <dt><%= t(".description") %></dt><dd><%= @item.description %></dd>
+    <dt><%= t(".seller") %></dt><dd><%= @item.seller.display_name %></dd>
+    <dt><%= t(".full_name") %></dt><dd><%= @item.seller.full_name || t(".unverified") %></dd>
+    <dt><%= t(".email") %></dt><dd><%= @item.seller.email %></dd>
+  </dl>
+</section>
+
+<% if @item.pending_review? %>
+  <section class="card">
+    <h2><%= t(".decide") %></h2>
+    <%= button_to t(".approve"), approve_admin_selling_item_path(@item), class: "btn primary",
+          params: { lock_version: @item.lock_version } %>
+    <% { reject: reject_admin_selling_item_path(@item), request_info: request_info_admin_selling_item_path(@item) }.each do |kind, url| %>
+      <%= form_with url: url, class: "admin-reject" do %>
+        <%= hidden_field_tag :lock_version, @item.lock_version, id: "lock_version_#{kind}" %>
+        <div class="field">
+          <label for="note_<%= kind %>"><%= t(".note.#{kind}") %></label>
+          <%= text_area_tag :note, nil, id: "note_#{kind}", rows: 2, maxlength: ItemReview::NOTE_MAX, required: true %>
+        </div>
+        <%= submit_tag t(".#{kind}"), class: (kind == :reject ? "btn danger" : "btn") %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @item.reviews.any? %>
+  <section class="card admin-history">
+    <h2><%= t(".history") %></h2>
+    <% @item.reviews.each do |review| %>
+      <p>
+        <strong><%= selling_status_label(review.decision) %></strong>
+        · <%= review.admin.display_name %>
+        · <%= review.created_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M") %>
+        <% if review.note %><br><span class="admin-note"><%= review.note %></span><% end %>
+      </p>
+    <% end %>
+  </section>
+<% end %>
