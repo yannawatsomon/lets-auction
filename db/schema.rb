@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -134,6 +134,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_180000) do
     t.check_constraint "status::text = ANY (ARRAY['pending_review'::character varying, 'info_requested'::character varying, 'approved'::character varying, 'rejected'::character varying, 'in_auction'::character varying, 'sold'::character varying, 'withdrawn'::character varying]::text[])", name: "items_status_valid"
   end
 
+  create_table "lot_disqualifications", force: :cascade do |t|
+    t.bigint "lot_id", null: false
+    t.bigint "user_id", null: false
+    t.string "reason", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lot_id", "user_id"], name: "index_lot_disqualifications_on_lot_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_lot_disqualifications_on_user_id"
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.bigint "lot_id", null: false
+    t.bigint "buyer_id", null: false
+    t.bigint "seller_id", null: false
+    t.bigint "amount_cents", null: false
+    t.integer "rank", null: false
+    t.datetime "offered_at", null: false
+    t.datetime "payment_due_at", null: false
+    t.string "status", default: "awaiting_payment", null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["buyer_id"], name: "index_orders_on_buyer_id"
+    t.index ["lot_id", "buyer_id"], name: "one_order_per_bidder_and_lot", unique: true
+    t.index ["lot_id"], name: "one_open_or_paid_order_per_lot", unique: true, where: "((status)::text = ANY ((ARRAY['awaiting_payment'::character varying, 'paid'::character varying])::text[]))"
+    t.index ["seller_id"], name: "index_orders_on_seller_id"
+    t.index ["status", "payment_due_at"], name: "index_orders_on_status_and_payment_due_at"
+    t.check_constraint "(status::text = 'awaiting_payment'::text) = (closed_at IS NULL)", name: "orders_closed_when_not_waiting"
+    t.check_constraint "amount_cents > 0", name: "orders_amount_positive"
+    t.check_constraint "rank > 0", name: "orders_rank_positive"
+    t.check_constraint "status::text = ANY (ARRAY['awaiting_payment'::character varying, 'paid'::character varying, 'expired'::character varying, 'declined'::character varying]::text[])", name: "orders_status_valid"
+  end
+
   create_table "right_requests", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "kind", null: false
@@ -195,6 +228,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_180000) do
   add_foreign_key "item_reviews", "items"
   add_foreign_key "item_reviews", "users", column: "admin_id"
   add_foreign_key "items", "users", column: "seller_id"
+  add_foreign_key "lot_disqualifications", "auction_lots", column: "lot_id"
+  add_foreign_key "lot_disqualifications", "users"
+  add_foreign_key "orders", "auction_lots", column: "lot_id"
+  add_foreign_key "orders", "users", column: "buyer_id"
+  add_foreign_key "orders", "users", column: "seller_id"
   add_foreign_key "right_requests", "users"
   add_foreign_key "right_requests", "users", column: "decided_by_id"
   add_foreign_key "sessions", "users"

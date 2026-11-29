@@ -17,7 +17,7 @@ few named seams. This file records what exists today; the rules we propose for n
 | Catalog (home) | `/`, `/catalog`, `/catalog-preview` (dev) | `HomeController`, `CatalogController`, `CatalogPreviewsController`, concern `CatalogPage` | `application` / `catalog.css`, `catalog_preview.css` | `app/services/catalog/` (`Inventory`, `Filters`, `Pagination`, `Sections`) | Real lots, through bidding's feed |
 | Payment | `/payment` (+ `quote`, `preview`), `/payment/qr/:reference` (+ `status`, `simulate`, `renew`, `receipt`) | `PaymentsController`, `PaymentQrsController` | `application` / `application.css` | `MockPaymentOrder`, `PaymentQuote`, `PaymentSubmission`, `MockQrPaymentStore` | One mock order; QR payments and receipts in memory (#55 mockup) |
 | Selling | `/selling`, `/admin/selling/items` | `Selling::*`, `Admin::Selling::*` | `selling`, `admin` / `selling.css` | `Item`, `ItemReview`, `app/services/selling/` (`ItemReviews`, `SampleItems`, `UploadPolicy`) | Real tables `items`, `item_reviews` |
-| Bidding | `/bidding/...`, `/admin/bidding/...` | `Bidding::*`, `Admin::Bidding::*` | `bidding`, `admin` / `bidding.css` | `app/services/bidding/` (incl. `Results`), `Auction*`, `Bid`, `AuditLog`, `Bidding::OrderStore`, jobs in `app/jobs/bidding/`, `Bidding::AuctionChannel` | Real tables in `db/schema.rb`; offers and orders are in-memory (`OrderStore`), rankings are computed from bids (no `lot_results` table) |
+| Bidding | `/bidding/...`, `/admin/bidding/...` | `Bidding::*`, `Admin::Bidding::*` | `bidding`, `admin` / `bidding.css` | `app/services/bidding/` (incl. `Results`), `Auction*`, `Bid`, `Order`, `LotDisqualification`, `AuditLog`, `Bidding::OrderStore`, jobs in `app/jobs/bidding/`, `Bidding::AuctionChannel` | Real tables in `db/schema.rb`; rankings are computed from bids (no `lot_results` table) |
 | Accounts | `/accounts/registration`, `/accounts/session`, `/accounts/identity`, `/accounts/rights`, `/admin/accounts/right_requests` | `Accounts::*`, `Admin::Accounts::*`, concern `Accounts::Authentication` | `accounts`, `admin` / `accounts.css` | `User`, `Session`, `Current`, `RightRequest`, `app/services/accounts/` (`RightRequests`, `SampleUsers`), `ThaiPhoneNumber` | Real tables `users`, `sessions`, `right_requests` |
 
 Naming for bidding is written down in [`bidding-conventions.md`](bidding-conventions.md).
@@ -71,7 +71,7 @@ These are facts about today's code, not defects to fix in one go:
   top level); bidding is the fullest example of them.
 - **Domain code lives in different places.** Accounts, bidding, catalog and selling use
   `app/services/`; payment keeps rules in top-level `app/models/`.
-- **Mock stores that hold state:** `Bidding::OrderStore` and the QR payments, in memory and reset
+- **Mock stores that hold state:** the QR payments, in memory and reset
   on server restart. Replacement steps: [`mock-data.md`](mock-data.md).
 - **Home page owner.** `/` is the catalog; there is no separate landing page.
 

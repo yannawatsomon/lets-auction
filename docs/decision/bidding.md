@@ -66,7 +66,9 @@ building anything new.
   price) is offered the lot and pays the amount they bid; repeat until someone pays or nobody
   is left (lot `unsold`). Why: the seller still sells without a new auction. Source: @guy127 in
   chat, 2026-11-11 (answers the open question in `scope.md`).
-- **No new database tables or migrations for now; mockup first.** What: the team wants to work
+- *(Partly superseded 2026-11-29: offers and disqualifications are tables, see "Offers and
+  disqualifications are tables" below; accounts, items and requests got tables earlier.)*
+  **No new database tables or migrations for now; mockup first.** What: the team wants to work
   on the mockup and mock data before touching the database. The bidding tables already on
   `main` stay as they are (`auctions`, `auction_lots`, `auction_participants`, `bids`,
   `audit_logs`), but nothing new is added: rankings are computed from `bids` when needed
@@ -90,7 +92,14 @@ building anything new.
   data only while it's on; turn it off when real auth lands. Alternative rejected: a tunnel to a
   developer machine (only while that machine runs); opening admin without a password. Source:
   @guy127 in chat, 2026-11-11 (option B).
-- **Orders are mock data for now.** What: bidding creates orders through an in-memory mock
+- **Offers and disqualifications are tables.** What: `orders` and `lot_disqualifications`, behind
+  `Bidding::OrderStore`; the rules for who is offered a lot, at what amount and until when are
+  unchanged. Why: a deploy during a payment window lost them and left the item in the auction.
+  Trade-off: an order's amount is stored plain, which it may be once results are published.
+  Alternative rejected: waiting for the payment step to design the table. Source: yannawatsomon
+  told the work to continue without waiting for approval, in chat, 2026-11-29.
+- ~~**Orders are mock data for now.**~~ **Superseded (2026-11-29):** see the bullet above.
+  Original: What: bidding creates orders through an in-memory mock
   (like the other mock stores), not an `orders` table, until the payment milestone agrees
   the table. An order carries `lot_id`, `buyer_id`, `seller_id`, `amount_cents` (the bid),
   `rank`, `payment_due_at` and `status`; totals (premium, shipping, VAT) are the payment

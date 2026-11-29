@@ -31,7 +31,7 @@ and has no gateway (`docs/decision/scope.md`), and the team adds no tables for n
 - A server-made PDF with Thai fonts
 - Sending email
 - Storing payments and receipts in tables
-- Linking to bidding's orders (`Bidding::OrderStore`)
+- Linking to bidding's orders (`orders`, through `Bidding::OrderStore`)
 
 ## References
 

@@ -18,6 +18,17 @@ class BiddingDemoSeedTest < ActiveSupport::TestCase
     assert BiddingDemoSeed.sample_accounts?, "the items it holds still count as ready"
   end
 
+  test "the demo can be seeded again after results were approved and a bidder taken out" do
+    capture_io { BiddingDemoSeed.run }
+    closed = demo_auctions.find_by!(status: "awaiting_approval")
+    Bidding::Results.disqualify!(lot: closed.lots.first, user_id: 23, reason: "ลอง", admin: user(1))
+    Bidding::Results.approve!(auction: closed, admin: user(1))
+    assert Order.exists?
+
+    capture_io { BiddingDemoSeed.run }
+    assert_equal [ 0, 0, 4 ], [ Order.count, LotDisqualification.count, demo_auctions.count ]
+  end
+
   test "sample_accounts? is false when a sample bidder lost the right, so nothing is deleted" do
     assert BiddingDemoSeed.sample_accounts?
     user(22).update!(bidding_right_at: nil)

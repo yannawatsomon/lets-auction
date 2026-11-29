@@ -1,0 +1,2 @@
+# No sample orders. The file makes every test start with the table empty, so a row left
+# behind can't stop the lots and users from loading.

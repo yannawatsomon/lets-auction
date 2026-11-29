@@ -31,7 +31,7 @@ module Admin
 
       def mark_paid
         order = ::Bidding::OrderStore.find(params[:id])
-        return redirect_to(admin_bidding_auctions_path, alert: "ไม่พบรายการนี้ (ข้อมูล mock หายเมื่อ restart)", status: :see_other) unless order
+        return redirect_to(admin_bidding_auctions_path, alert: "ไม่พบรายการนี้", status: :see_other) unless order
 
         ::Bidding::Results.mark_paid!(order_id: params[:id], admin: current_user)
         redirect_to results_admin_bidding_auction_path(order.auction_id), notice: "บันทึกว่าชำระแล้ว (mock)", status: :see_other
