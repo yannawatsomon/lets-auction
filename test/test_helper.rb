@@ -19,5 +19,10 @@ module ActiveSupport
 
     # The sample account with this id (db/sample_users.yml, loaded by the fixtures).
     def user(id) = User.find(id)
+
+    # The sample item with this id, and the ones that can go into an auction (db/sample_items.yml,
+    # loaded by the fixtures).
+    def item(id) = Item.find(id)
+    def approved_items = Item.approved.order(:id).to_a
   end
 end

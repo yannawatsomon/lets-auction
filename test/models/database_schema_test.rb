@@ -46,6 +46,11 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
     assert_equal "jsonb", db.columns("audit_logs").find { |c| c.name == "data" }.sql_type
   end
 
+  test "keeps what an item must hold" do
+    assert_equal %w[items_min_price_positive items_status_valid], db.check_constraints("items").map(&:name).sort
+    assert_equal [ %w[users seller_id] ], db.foreign_keys("items").map { |k| [ k.to_table, k.column ] }
+  end
+
   test "bidding tables point at users" do
     to_users = %w[auctions auction_participants bids audit_logs].flat_map { |t| db.foreign_keys(t) }
       .select { |k| k.to_table == "users" }.map { |k| [ k.from_table, k.column ] }.sort

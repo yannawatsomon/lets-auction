@@ -1,0 +1,12 @@
+# Every test starts with the sample items in db/sample_items.yml, the same ones the local seed
+# creates.
+<% YAML.load_file(Rails.root.join("db/sample_items.yml")).each do |row| %>
+item_<%= row["id"] %>:
+  id: <%= row["id"] %>
+  seller_id: <%= row["seller_id"] %>
+  title: <%= row["title"].to_json %>
+  description: <%= row["description"].to_json %>
+  category: <%= row["category"].to_json %>
+  min_price_cents: <%= row["min_price_cents"] %>
+  status: <%= row["status"] %>
+<% end %>

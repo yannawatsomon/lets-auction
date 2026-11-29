@@ -1,0 +1,15 @@
+# Sample items for development and test (Selling::SampleItems, test/fixtures/items.yml). Fake
+# products only (public repo). min_price_cents is satang (docs/decision/bidding.md). Sellers 11
+# and 12 are sample accounts (db/sample_users.yml). 101-107 and 203 are approved; the bidding demo
+# needs at least three below 1,000,000 THB and one above.
+- { id: 101, seller_id: 11, category: "อัญมณี", title: "แหวนเงินฝังพลอย (ตัวอย่าง)", description: "แหวนเงินฝังพลอย ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 1500000, status: approved }
+- { id: 102, seller_id: 11, category: "นาฬิกา", title: "นาฬิกาพกวินเทจ (ตัวอย่าง)", description: "นาฬิกาพกเก่า ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 1200000, status: approved }
+- { id: 103, seller_id: 12, category: "ของสะสม", title: "เหรียญที่ระลึกชุดพิเศษ (ตัวอย่าง)", description: "เหรียญที่ระลึกครบชุด ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 800000, status: approved }
+- { id: 104, seller_id: 12, category: "ศิลปะ", title: "ภาพพิมพ์ลายเซ็นศิลปิน (ตัวอย่าง)", description: "ภาพพิมพ์พร้อมลายเซ็น ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 1950000, status: approved }
+- { id: 105, seller_id: 11, category: "อัญมณี", title: "แหวนเพชรเม็ดใหญ่ (ตัวอย่าง)", description: "แหวนเพชร ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 2000000000, status: approved }
+- { id: 106, seller_id: 12, category: "นาฬิกา", title: "นาฬิการุ่นหายาก (ตัวอย่าง)", description: "นาฬิการุ่นผลิตจำกัด ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 2500000000, status: approved }
+- { id: 107, seller_id: 12, category: "ยานยนต์", title: "รถคลาสสิกสะสม (ตัวอย่าง)", description: "รถคลาสสิก ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 3000000000, status: approved }
+- { id: 108, seller_id: 11, category: "อัญมณี", title: "สร้อยไข่มุก (รอตรวจ, ตัวอย่าง)", description: "สร้อยไข่มุก ข้อมูลสมมติสำหรับทดสอบ", min_price_cents: 900000, status: pending_review }
+- { id: 201, seller_id: 11, category: "นาฬิกา", title: "Vintage dress watch, 1972 (sample)", description: "Steel case, original strap, running. Light scratches on the crystal.", min_price_cents: 8500000, status: pending_review }
+- { id: 202, seller_id: 11, category: "อัญมณี", title: "Gold signet ring (sample)", description: "18k gold, size 54. Inherited, no box.", min_price_cents: 2400000, status: info_requested }
+- { id: 203, seller_id: 12, category: "ศิลปะ", title: "Oil painting, harbour at dusk (sample)", description: "Oil on canvas, 60 x 80 cm, signed lower right.", min_price_cents: 15000000, status: approved }

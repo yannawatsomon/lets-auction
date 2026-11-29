@@ -5,7 +5,11 @@ require "test_helper"
 class Accounts::SampleUsersTest < ActiveSupport::TestCase
   IDS = [ 1, 2, 11, 12, 21, 22, 23, 24, 25, 26 ].freeze
 
-  setup { User.delete_all } # the fixtures load the same people
+  # The fixtures load the same people; their sample items must go first.
+  setup do
+    Item.delete_all
+    User.delete_all
+  end
 
   def seed! = Accounts::SampleUsers.seed!(password: TEST_PASSWORD)
 
