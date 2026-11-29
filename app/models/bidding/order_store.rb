@@ -1,7 +1,6 @@
 module Bidding
-  # MOCK orders and offers for results (#36): in memory, like OnboardingStore and
-  # ProductOnboarding::Store, because the team adds no new tables for now (bidding.md). A server
-  # restart forgets them; the ranking itself is never lost (AuctionLot#results comes from bids).
+  # MOCK orders and offers for results (#36): in memory, like OnboardingStore, because the team
+  # adds no tables for them yet (bidding.md). A server restart forgets them; the ranking itself is never lost (AuctionLot#results comes from bids).
   #
   # One order = the lot offered to one bidder at the amount they bid, due 48 hours later.
   # Fields follow bidding.md: lot, buyer, seller, amount_cents, rank, payment_due_at, status.

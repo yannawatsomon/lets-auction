@@ -1,0 +1,72 @@
+<%# The seller's own items, newest first, with what each status still allows. Changes are offered
+    only to an account that holds the selling right. %>
+<% content_for :title, t(".title") %>
+<div class="head">
+  <h1><%= t(".title") %></h1>
+  <% if current_user.selling_right? %>
+    <%= link_to t(".new"), new_selling_item_path, class: "btn primary" %>
+  <% end %>
+</div>
+
+<% unless current_user.selling_right? %>
+  <div class="selling-notice" role="status"><%= t("selling.items.no_right") %></div>
+<% end %>
+
+<%= form_with url: selling_root_path, method: :get, class: "head" do %>
+  <div class="field">
+    <label for="status"><%= t(".filter") %></label>
+    <%= select_tag :status,
+          options_for_select([ [ t(".all"), "" ] ] + Item::STATUSES.map { |s| [ selling_status_label(s), s ] }, @status),
+          onchange: "this.form.requestSubmit()" %>
+  </div>
+  <noscript><button class="btn"><%= t(".apply") %></button></noscript>
+<% end %>
+
+<div class="card scroll">
+  <% if @items.empty? %>
+    <p class="hint"><%= t(".empty") %></p>
+  <% else %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th><%= t(".item") %></th>
+          <th><%= t(".category") %></th>
+          <th><%= t(".price") %></th>
+          <th><%= t(".status") %></th>
+          <th><span class="sr-only"><%= t(".actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @items.each do |item| %>
+          <tr>
+            <td><strong><%= item.title %></strong><br><span class="hint">#<%= item.id %></span></td>
+            <td><%= item.category %></td>
+            <td><%= baht(item.min_price_cents) %></td>
+            <td><%= selling_status_chip(item) %></td>
+            <td>
+              <% if current_user.selling_right? %>
+                <div class="selling-actions">
+                  <% if item.editable? %><%= link_to t(".edit"), edit_selling_item_path(item), class: "btn" %><% end %>
+                  <% if item.info_requested? %>
+                    <%= button_to t(".resubmit"), resubmit_selling_item_path(item), class: "btn primary" %>
+                  <% end %>
+                  <% if item.can_transition_to?(:withdrawn) %>
+                    <%= button_to t(".withdraw"), selling_item_path(item), method: :delete, class: "btn danger",
+                          form: { data: { turbo_confirm: t(".confirm_withdraw") } } %>
+                  <% end %>
+                </div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>
+
+<% if @page > 1 || @next_page %>
+  <nav class="actions" aria-label="<%= t(".pages") %>">
+    <% if @page > 1 %><%= link_to t(".previous"), selling_root_path(page: @page - 1, status: @status), class: "btn" %><% end %>
+    <% if @next_page %><%= link_to t(".next"), selling_root_path(page: @page + 1, status: @status), class: "btn" %><% end %>
+  </nav>
+<% end %>

@@ -1,16 +1,20 @@
+# What a seller may upload (docs/decision/product-onboarding.md). Nothing calls the policy until
+# files come back with foundation step 3; the test keeps the decided limits.
 require "test_helper"
 
-class ProductOnboardingUploadPolicyTest < ActiveSupport::TestCase
-  Policy = ProductOnboarding::UploadPolicy
+class Selling::UploadPolicyTest < ActiveSupport::TestCase
+  Policy = Selling::UploadPolicy
 
   def check(kind: "image", content_type: "image/jpeg", size: 1_000)
     Policy.check!(kind: kind, content_type: content_type, size: size)
   end
 
   test "accepts each kind at exactly its size limit" do
-    check(kind: "image", content_type: "image/webp", size: 10.megabytes)
-    check(kind: "video", content_type: "video/mp4", size: 200.megabytes)
-    check(kind: "document", content_type: "application/pdf", size: 20.megabytes)
+    assert_nothing_raised do
+      check(kind: "image", content_type: "image/webp", size: 10.megabytes)
+      check(kind: "video", content_type: "video/mp4", size: 200.megabytes)
+      check(kind: "document", content_type: "application/pdf", size: 20.megabytes)
+    end
   end
 
   test "rejects one byte over the limit and names the limit" do

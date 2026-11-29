@@ -1,7 +1,10 @@
-module ProductOnboarding
-  # What a seller may upload (docs/decision/product-onboarding.md, proposed). Pure Ruby, so it
-  # needs no storage: the same check runs before an upload target is issued and again on what
-  # actually arrives, because the declared type and size are only a claim.
+# What a seller may upload (docs/decision/product-onboarding.md). Pure Ruby, so it needs no
+# storage: the same check is meant to run before an upload target is issued and again on what
+# actually arrives, because the declared type and size are only a claim.
+#
+# Connects: nothing calls it yet. Items have no files until foundation step 3 brings storage
+#   back, with the limit of 1 to 5 images per item.
+module Selling
   module UploadPolicy
     class Rejected < StandardError; end
 

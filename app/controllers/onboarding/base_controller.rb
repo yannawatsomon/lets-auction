@@ -15,7 +15,7 @@ module Onboarding
     private
 
     def require_mock_environment
-      head :not_found unless MockData.available?
+      head :not_found unless OnboardingStore.available?
     end
 
     # An admin account has nothing to verify.

@@ -1,7 +1,8 @@
+<%# Frame of the seller pages under /selling: top bar, flash and the page. -%>
 <!DOCTYPE html>
 <html lang="th">
   <head>
-    <title><%= [content_for(:title), "Product onboarding · Lets Auction"].compact.join(" · ") %></title>
+    <title><%= [content_for(:title), "Lets Auction"].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -11,11 +12,9 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body>
+  <body class="selling">
     <header class="topbar">
-      <%= link_to product_onboarding_root_path, class: "brand" do %>
-        <span>Lets Auction</span><span class="pill-admin">PRODUCT ONBOARDING</span>
-      <% end %>
+      <%= link_to "Lets Auction", root_path, class: "brand" %>
       <div class="who">
         <%= render "accounts/nav" %>
       </div>

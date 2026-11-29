@@ -1,0 +1,8 @@
+<%# The listing form for a new item. %>
+<% content_for :title, t(".title") %>
+<div class="head">
+  <h1><%= t(".title") %></h1>
+  <%= link_to t("selling.items.back"), selling_root_path, class: "btn" %>
+</div>
+<p class="hint"><%= t(".hint") %></p>
+<%= render "form", url: selling_items_path, method: :post, submit: t(".submit") %>
