@@ -1,13 +1,12 @@
 module Bidding
   # Real auction lots for the product catalog, in the shape `Catalog::Filters#sections` and
-  # `catalog/_card` already take (same readers as `Catalog::DemoLots::Lot`), plus a link to the
-  # bidding page. The catalog team swaps `Catalog::DemoLots.call(now:)` for
-  # `Bidding::CatalogFeed.call(viewer: current_user)` when they're ready; bidding doesn't edit
-  # catalog code. See ai/knowledge/bidding-conventions.md.
+  # `catalog/_card` take, plus a link to the lot's page.
   #
-  # Only public facts leave bidding: titles, category, type, times, the seller's minimum price
-  # and the page link. Never bid amounts, bid counts or participants (bidding.md: sealed bids
-  # stay secret until results are published).
+  # Connects: Catalog::Inventory calls it; items come through AuctionItems.
+  #   See ai/knowledge/bidding-conventions.md.
+  # Rules: only public facts leave bidding: titles, category, type, times, the seller's minimum
+  #   price and the page link. Never bid amounts, bid counts or participants (bidding.md: sealed
+  #   bids stay secret until results are published). The newest LIMIT lots are listed.
   class CatalogFeed
     Lot = Data.define(:id, :name, :category, :auction_type, :starts_at, :ends_at, :min_price_cents, :detail_path)
 
@@ -17,18 +16,21 @@ module Bidding
 
     # viewer: the logged-in user or nil. Sealed auctions are public once published by the admin;
     # English (invite-only) lots show only to invited buyers and admins, like their pages.
-    def self.call(viewer: nil) = new(viewer).lots
+    def self.call(viewer: nil, limit: LIMIT) = new(viewer, limit).lots
 
-    def initialize(viewer)
+    def initialize(viewer, limit)
       @viewer = viewer
+      @limit = limit
     end
 
     def lots
       rows = AuctionLot.joins(:auction).includes(:auction)
         .where(auctions: { status: VISIBLE_STATUSES })
         .where.not(status: "cancelled")
-        .order(:id).limit(LIMIT)
-      rows.select { |lot| visible?(lot.auction) }.map { |lot| to_catalog(lot) }
+        .order(id: :desc).limit(@limit)
+      shown = rows.select { |lot| visible?(lot.auction) }
+      items = AuctionItems.find_all(shown.map(&:item_id)) # one query, not one per lot
+      shown.map { |lot| to_catalog(lot, items[lot.item_id]) }
     end
 
     private
@@ -48,8 +50,7 @@ module Bidding
       end
     end
 
-    def to_catalog(lot)
-      item = lot.item
+    def to_catalog(lot, item)
       Lot.new(
         id: lot.id,
         name: item&.title || "สินค้า ##{lot.item_id}",
@@ -58,7 +59,7 @@ module Bidding
         starts_at: lot.auction.starts_at,
         ends_at: lot.auction.ends_at,
         min_price_cents: lot.min_price_cents,
-        detail_path: Rails.application.routes.url_helpers.bidding_auction_path(lot.auction_id)
+        detail_path: Rails.application.routes.url_helpers.bidding_lot_path(lot)
       )
     end
   end

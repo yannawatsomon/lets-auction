@@ -1,3 +1,7 @@
+# Loads what the catalog page shows: the lots the viewer may see, filtered, sectioned and paged.
+#
+# Connects: included by HomeController, CatalogController and CatalogPreviewsController; lots come
+#   from Catalog::Inventory.
 module CatalogPage
   extend ActiveSupport::Concern
 
@@ -7,13 +11,12 @@ module CatalogPage
     @now = Time.current
     @catalog_url = url
     @catalog_overview = overview
-    @demo_catalog = Catalog::DemoLots.enabled?
     page_attributes = Catalog::Pagination::FIELDS.to_h { |field| [ field, params[field] ] }
     @pagination = Catalog::Pagination.new(page_attributes)
     @pagination.valid?
     attributes = Catalog::Filters::FIELDS.to_h { |field| [ field, params[field] ] }
     @filters = Catalog::Filters.new(attributes, categories: [])
-    lots = Catalog::DemoLots.call(now: @now)
+    lots = Catalog::Inventory.call(viewer: current_user, now: @now)
     @categories = lots.map(&:category).uniq.sort
     @filters = Catalog::Filters.new(attributes, categories: @categories)
     @sections = @filters.sections(lots: lots, now: @now)

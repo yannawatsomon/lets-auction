@@ -1,6 +1,8 @@
 require "test_helper"
 
 class CatalogRefreshTest < ActionDispatch::IntegrationTest
+  include UsesCatalogDemoLots
+
   test "filtered results transition using server time and retain form values" do
     base = Time.utc(2026, 11, 11, 16)
     travel_to base + 14.minutes

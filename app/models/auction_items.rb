@@ -16,6 +16,9 @@ module AuctionItems
 
   def find(id) = Item.find_by(id:)
 
+  # The items with these ids, by id, for pages that list many lots.
+  def find_all(ids) = Item.where(id: ids).index_by(&:id)
+
   def offerable?(item) = item.present? && item.approved? && item.seller.selling_right?
 
   def seller(item) = item&.seller
