@@ -1,4 +1,6 @@
-<%# The bid room for one lot: facts and rules, then the sealed form or the English panel. %>
+<%# The bid room for one lot, and the item's public page (the catalog links here): facts, the
+    seller's description and the rules, then the sealed form or the English panel. Nothing that
+    names the seller. %>
 <% content_for :title, @lot.item&.title || "ล็อต #{@lot.lot_no}" %>
 <%= link_to "← กลับไปหน้างาน", bidding_auction_path(@auction), class: "bidding-btn bidding-btn--link" %>
 
@@ -18,6 +20,13 @@
       <div class="bidding-stat"><div class="bidding-stat__k">เปิดรับซอง</div><div class="bidding-stat__v"><%= bidding_time(@auction.starts_at) %></div></div>
       <div class="bidding-stat"><div class="bidding-stat__k">ปิดรับซอง</div><div class="bidding-stat__v"><%= bidding_time(@auction.ends_at) %></div></div>
     </div>
+    <% if @lot.item %>
+      <section class="bidding-card" aria-labelledby="description-h">
+        <h2 id="description-h">รายละเอียดสินค้า</h2>
+        <%# Kept on one line: the style keeps the seller's line breaks, so any added here would show. %>
+        <p class="bidding-description"><%= @lot.item.description %></p>
+      </section>
+    <% end %>
     <section class="bidding-card" aria-labelledby="rules-h">
       <h2 id="rules-h">กติกาการยื่นซอง</h2>
       <ul class="bidding-rules">
