@@ -3,7 +3,7 @@
 <main class="payment-page">
   <header class="payment-header">
     <%= link_to "Lets Auction", root_path, class: "payment-brand" %>
-    <span class="payment-demo-tag">ข้อมูลตัวอย่าง</span>
+    <span class="payment-demo-tag"><%= @order.real? ? "ชำระเงินจำลอง" : "ข้อมูลตัวอย่าง" %></span>
   </header>
 
   <div class="payment-modal-backdrop">
@@ -18,7 +18,7 @@
           <p class="payment-eyebrow">ขั้นตอนที่ 2 · ชำระเงิน</p>
           <h1 id="payment-qr-heading" tabindex="-1" data-payment-qr-target="heading">สแกน QR พร้อมเพย์</h1>
         </div>
-        <%= link_to "ยกเลิก", payment_path(delivery_method: @payment.delivery_method), class: "payment-modal-close" %>
+        <%= link_to "ยกเลิก", payment_path({ delivery_method: @payment.delivery_method, order: @payment.order_id }.compact), class: "payment-modal-close" %>
       </header>
 
       <div class="payment-qr-frame <%= "is-inactive" unless @payment.pending? %>" data-payment-qr-target="frame">

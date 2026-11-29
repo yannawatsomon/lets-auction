@@ -2,10 +2,10 @@
 
 <main class="payment-page"
       data-controller="payment"
-      data-payment-quote-url-value="/payment/quote">
+      data-payment-quote-url-value="<%= @order.real? ? payment_quote_path(order: @order.order_id) : payment_quote_path %>">
   <header class="payment-header">
     <%= link_to "Lets Auction", root_path, class: "payment-brand" %>
-    <span class="payment-demo-tag">ข้อมูลตัวอย่าง</span>
+    <span class="payment-demo-tag"><%= @order.real? ? "ชำระเงินจำลอง" : "ข้อมูลตัวอย่าง" %></span>
   </header>
 
   <div class="payment-content">
@@ -35,12 +35,16 @@
       <section class="payment-card payment-item-card" aria-labelledby="payment-item-heading">
         <div class="payment-item-image" role="img" aria-label="<%= @order.item_image_alt %>">
           <span class="payment-gem" aria-hidden="true"></span>
-          <span>ภาพสินค้าตัวอย่าง</span>
+          <span><%= @order.real? ? "ยังไม่มีรูปสินค้า" : "ภาพสินค้าตัวอย่าง" %></span>
         </div>
         <div class="payment-item-details">
           <p class="payment-eyebrow">รายการที่ชนะการประมูล</p>
           <h2 id="payment-item-heading"><%= @order.item_title %></h2>
-          <p class="payment-deadline-copy">กำหนดชำระภายใน 48 ชั่วโมงหลังประกาศผล</p>
+          <% if @order.due_at %>
+            <p class="payment-deadline-copy">ชำระภายใน <%= @order.due_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M น.") %></p>
+          <% else %>
+            <p class="payment-deadline-copy">กำหนดชำระภายใน 48 ชั่วโมงหลังประกาศผล</p>
+          <% end %>
 
           <dl class="payment-breakdown">
             <div>
@@ -72,6 +76,7 @@
 
       <section class="payment-card payment-form-card" aria-labelledby="payment-options-heading">
         <%= form_with url: "/payment/preview", method: :post, data: { payment_target: "form", action: "input->payment#validate change->payment#change submit->payment#submit" } do %>
+          <%= hidden_field_tag :order, @order.order_id if @order.real? %>
           <fieldset class="payment-fieldset">
             <legend id="payment-options-heading">วิธีรับสินค้า</legend>
             <div class="payment-choice-grid">
@@ -154,7 +159,7 @@
           <button type="submit" class="payment-submit" data-payment-target="submit" disabled>
             ดำเนินการชำระ
           </button>
-          <p class="payment-demo-caption">หน้าทดลองนี้ใช้ข้อมูลจำลองและไม่มีการเรียกเก็บเงินจริง</p>
+          <p class="payment-demo-caption"><%= @order.real? ? "ระบบในชั้นเรียน ยังไม่มีการเรียกเก็บเงินจริง" : "หน้าทดลองนี้ใช้ข้อมูลจำลองและไม่มีการเรียกเก็บเงินจริง" %></p>
         <% end %>
       </section>
     </div>

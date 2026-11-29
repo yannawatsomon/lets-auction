@@ -1,5 +1,13 @@
+# The payment page, its live quote and the choice of method (#45). With ?order= it is a winner's
+# own order (docs/plans/2026-11-29-winner-payment.md); without, the public sample.
+#
+# Connects: OrderCheckout loads the order; a QR choice makes a MockQrPaymentStore payment.
+# Rules: amounts come from the order, never the request.
 class PaymentsController < ApplicationController
+  include OrderCheckout
+
   before_action :set_order
+  before_action :refuse_unpayable
 
   def show
     @delivery_method = params[:delivery_method].presence || "self_pickup"
@@ -31,7 +39,7 @@ class PaymentsController < ApplicationController
     prepare_page
     if @payment_submission.valid? && @payment_submission.payment_method == "qr"
       payment = MockQrPaymentStore.create!(amount_satang: @quote.total_satang,
-        delivery_method: @delivery_method, email: @payment_submission.email)
+        delivery_method: @delivery_method, email: @payment_submission.email, order_id: @order.order_id)
       redirect_to payment_qr_path(payment.reference)
     elsif @payment_submission.valid?
       @demo_notice = "นี่เป็นหน้าทดลอง ยังไม่มีการเรียกเก็บเงินจริง"
@@ -44,7 +52,7 @@ class PaymentsController < ApplicationController
   private
 
   def set_order
-    @order = MockPaymentOrder.demo
+    load_order(params[:order].presence)
   end
 
   def prepare_page

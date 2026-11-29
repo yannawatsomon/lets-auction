@@ -14,7 +14,7 @@
     <div class="bidding-actions">
       <%= button_to "สละสิทธิ์", decline_bidding_order_path(@my_offer.id), class: "bidding-btn bidding-btn--danger",
             form: { data: { turbo_confirm: "สละสิทธิ์ซื้อล็อตนี้? ทำย้อนกลับไม่ได้" } } %>
-      <%= link_to "ไปชำระเงิน", "/payment", class: "bidding-btn bidding-btn--primary" %>
+      <%= link_to "ไปชำระเงิน", payment_path(order: @my_offer.id), class: "bidding-btn bidding-btn--primary" %>
     </div>
   </section>
 <% elsif @my_offer&.paid? %>
