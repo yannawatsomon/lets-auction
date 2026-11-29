@@ -36,7 +36,8 @@ Rails.application.configure do
   # cookies.
   config.force_ssl = true
 
-  # Railway's health check asks /up without HTTPS.
+  # Railway's health check asks /up over plain HTTP. assume_ssl already treats every request as
+  # HTTPS, so this exclusion only matters if that setting is turned off.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Log to STDOUT with the current request id as a default log tag.

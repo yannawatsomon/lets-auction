@@ -42,6 +42,14 @@ work doesn't collide and nothing sensitive leaks. The project moved here from `w
   rejected: keeping 1 required approval, with `CODEOWNERS` or rotating reviewers to avoid the
   bottleneck. Source: user, 2026-11-11 (applied in GitHub by the owner; state read back with
   `gh api` the same day).
+- **The project lead's own pull requests may auto-merge.** What: the repository allows
+  auto-merge; an agent turns on squash auto-merge only for a pull request it opened for the lead,
+  after GitGuardian and `branch_name` have passed, and holds it when the pull request lists a
+  step to do before merging. Never for a teammate's or Dependabot's pull request. Why: the lead
+  does not want to wait for CI and press merge. Trade-off: GitGuardian and `branch_name` are not
+  required checks, so auto-merge alone would not wait for them, and merging deploys to
+  production. Alternative rejected: auto-merge for every pull request.
+  Source: yannawatsomon in chat, 2026-11-29.
 - **Branch naming: `<github-handle>-<type>-[<issue>-]<detail>`.** What: lowercase,
   hyphen-separated. `<github-handle>` is the GitHub username of the person who owns the branch
   (an AI agent uses the handle of the human it works for); `<type>` is one of `feat`, `fix`,

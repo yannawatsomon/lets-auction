@@ -1,6 +1,6 @@
 # User onboarding
 
-**Status:** Decided (2026-11-11), partly superseded (2026-11-28) · **Effort:** M · **Deadline risk:** Medium — buyers can't join any auction until onboarding exists
+**Status:** Decided (2026-11-11), partly superseded (2026-11-28) · **Effort:** M · **Deadline risk:** Low — the pages decide nothing since 2026-11-29
 
 ## Context
 
@@ -13,9 +13,17 @@ It replaces the "no KYC" part of [`scope.md`](scope.md) and of
 Tracked by the User Onboarding milestone (#15–#21, #66).
 
 **2026-11-28:** [`product-direction.md`](product-direction.md) changes who verifies identity and
-what unlocks bidding. The score no longer decides who may bid. The code still works the old way.
+what unlocks bidding. The score no longer decides who may bid, and since 2026-11-29 the code
+follows: bidding asks for the account's right.
 
 ## Decisions
+
+- **The old pages gate nothing and stay off the live site.** What: `/user-onboarding` opens to any
+  signed-in non-admin in development and test and answers 404 in production, until identity and
+  asset verification is built on tables. Why: sign-up is public, and the pages keep a national ID
+  unencrypted in process memory. Trade-off: nobody can try them on the live URL; this narrows the
+  foundation design's "reachable for signed-in users". Alternative rejected: opening them live.
+  Source: yannawatsomon approved the PR 3 plan in chat, 2026-11-29.
 
 - ~~**Every buyer completes onboarding; sellers and admins skip it.**~~ **Superseded
   (2026-11-28):** sellers verify identity too; admins have a separate account, see
@@ -139,7 +147,7 @@ Score v1 (`score_version = 1`):
 | Total work experience | 15 | ≥ 10 years → 15 · 5–9 → 11 · 2–4 → 7 · < 2 → 3 |
 | Phone verified by OTP | 10 | 0 in Milestone 1 (no OTP) |
 
-The "Can join" column is superseded (2026-11-28) and describes the current code only.
+The "Can join" column is superseded (2026-11-28) and describes the earlier code only.
 
 | Grade | Score | Can join |
 |---|---|---|

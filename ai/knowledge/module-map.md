@@ -1,5 +1,5 @@
 # Module map: where each part of the app lives
-Last verified: 2026-11-11 (against `main` at `5fc6720`); accounts row and seams 2026-11-29
+Last verified: 2026-11-11 (against `main` at `5fc6720`); accounts row, rights and seams 2026-11-29
 
 ## Summary
 
@@ -16,7 +16,7 @@ few named seams. This file records what exists today; the rules we propose for n
 |---|---|---|---|---|---|
 | Catalog (home) | `/`, `/catalog-preview` (dev) | `HomeController`, `CatalogPreviewsController`, concern `CatalogPage` | `application` / `catalog.css`, `catalog_preview.css` | `app/services/catalog/` (`DemoLots`, `Filters`, `Pagination`, `Sections`) | Synthetic `Catalog::DemoLots` |
 | Payment | `/payment` (+ `quote`, `preview`), `/payment/qr/:reference` (+ `status`, `simulate`, `renew`, `receipt`) | `PaymentsController`, `PaymentQrsController` | `application` / `application.css` | `MockPaymentOrder`, `PaymentQuote`, `PaymentSubmission`, `MockQrPaymentStore` | One mock order; QR payments and receipts in memory (#55 mockup) |
-| User onboarding (buyer) | `/user-onboarding` | `OnboardingsController`, `Onboarding::*` | `onboarding` / `onboarding.css` | `UserOnboarding`, `CreditAssessment`, `CreditScore`, `OnboardingScoring`, `ThaiNationalId`, `ThaiPhoneNumber`, `OnboardingStore` | In-memory, seeded from `db/mock/user_onboardings.yml` |
+| User onboarding (old pages, gate nothing) | `/user-onboarding` | `OnboardingsController`, `Onboarding::*` | `onboarding` / `onboarding.css` | `UserOnboarding`, `CreditAssessment`, `CreditScore`, `OnboardingScoring`, `ThaiNationalId`, `ThaiPhoneNumber`, `OnboardingStore` | In-memory, seeded from `db/mock/user_onboardings.yml` |
 | Product onboarding (seller) | `/product-onboarding` | `ProductOnboarding::*` | `product_onboarding` / `application.css` | `app/models/product_onboarding/` (`Item`, `Review`, `MediaFile`, `UploadPolicy`, `Store`, `UploadStore`) | In-memory, seeded from `db/mock/product_items.yml` |
 | Bidding | `/bidding/...`, `/admin/bidding/...` | `Bidding::*`, `Admin::Bidding::*` | `bidding`, `bidding_admin` / `bidding.css` | `app/services/bidding/` (incl. `Results`), `Auction*`, `Bid`, `AuditLog`, `Bidding::OrderStore`, jobs in `app/jobs/bidding/`, `Bidding::AuctionChannel` | Real tables in `db/schema.rb`; offers and orders are in-memory (`OrderStore`), rankings are computed from bids (no `lot_results` table) |
 | Accounts | `/accounts/registration`, `/accounts/session` | `Accounts::*`, concern `Accounts::Authentication` | `accounts` / `accounts.css` | `User`, `Session`, `Current`, `app/services/accounts/` | Real tables `users`, `sessions` |
@@ -27,15 +27,17 @@ Naming for bidding is written down in [`bidding-conventions.md`](bidding-convent
 
 ```
                     Accounts  --->  Current.user  (every module reads it)
-
-Product onboarding --[ AuctionItems ]--> Bidding <--[ BuyerStanding ]-- User onboarding
-  (seller items,       approved items      |         grade + finished      (buyer grade A-E)
-   ProductOnboarding::Store)               |         (OnboardingStore)
-                                           |
+                       |
+                       |  BuyerStanding: does the account hold the bidding right?
+                       v
+Product onboarding --[ AuctionItems ]--> Bidding
+  (seller items,       approved items      |
+   ProductOnboarding::Store)               |
                        [ Bidding::CatalogFeed ] (built, not wired yet)
                                            v
                                         Catalog   (home uses Catalog::DemoLots today)
 
+User onboarding: connected to nothing (its answers decide nothing).
 Payment: standalone mock order. Not connected to bidding's orders (`Bidding::OrderStore`) yet;
 admins mark them paid by hand (mock) until payment records real payments.
 ```
@@ -43,9 +45,9 @@ admins mark them paid by hand (mock) until payment records real payments.
 | Seam | Direction | What crosses | Notes |
 |---|---|---|---|
 | `AuctionItems` | Product onboarding → Bidding | Approved items (ids 201+), then bidding's YAML demo items | Moves a store item to `in_auction` on schedule and back on cancel or unsold |
-| `BuyerStanding` | User onboarding → Bidding | Onboarding finished, grade, proof-of-income flag | Sealed needs A–D, English needs A with approved proof. Proof of income is bidding's own mock until #66 |
+| `BuyerStanding` | Accounts → Bidding | Whether an account may bid, and who may be invited | `may_bid?`, `eligible_users`; foundation step 2 changes only this module |
 | `Bidding::CatalogFeed` | Bidding → Catalog | Public lot facts only (never bid amounts, counts, participants) | Catalog swaps `Catalog::DemoLots.call` for it in `CatalogPage#prepare_catalog` |
-| `Current.user` | Accounts → all | The logged-in `User` (`admin?`, `buyer?`, `seller?`) | `buyer?` / `seller?` answer from the two rights until foundation PR 3 |
+| `Current.user` | Accounts → all | The logged-in `User` (`admin?`, `bidding_right?`, `selling_right?`) | A right is a timestamp on `users` |
 
 Inside bidding: `Bidding::OpenAuction` / `CloseAuction` run from `Auction*Job` (and a
 once-a-minute `AuctionSweepJob` in production), then `Bidding::Broadcaster` pushes events to
@@ -74,9 +76,9 @@ These are facts about today's code, not defects to fix in one go:
   `ProductOnboarding::` model namespace.
 - **Admin pages exist only for bidding.** `ProductOnboarding::Review` models admin verification
   but has no admin pages yet.
-- **Five mock stores, five patterns.** `MockData` (items, read-only YAML), `OnboardingStore`
-  (writable, in memory), `ProductOnboarding::Store` (in memory), `Bidding::OrderStore` (in
-  memory) and `BuyerStanding` (its own YAML). All reset on server restart. Replacement steps: [`mock-data.md`](mock-data.md).
+- **Four mock stores, four patterns.** `MockData` (items, read-only YAML), `OnboardingStore`
+  (writable, in memory), `ProductOnboarding::Store` (in memory) and `Bidding::OrderStore` (in
+  memory). All reset on server restart. Replacement steps: [`mock-data.md`](mock-data.md).
 - **Home page owner.** `/` is the catalog; there is no separate landing page.
 
 ## References

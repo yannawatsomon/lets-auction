@@ -112,8 +112,8 @@ building anything new.
   @guy127, 2026-11-11 ("not yet"; revisit before real high-value use).
 - ~~**Only onboarded buyers can join; the grade decides the participant list; no deposit.**~~
   **Superseded in part (2026-11-28):** the grade no longer decides; a user needs the bidding
-  right, see [`product-direction.md`](product-direction.md). No deposit and "checked at
-  registration or invite, not on every bid" still hold. The code still checks the grade.
+  right, see [`product-direction.md`](product-direction.md). No deposit still holds. When the
+  right is checked: see *The bidding right is asked on joining and again on each bid* below.
   Original: What: a buyer can register for a sealed event only after completing onboarding with grade
   A–D. The admin can invite to English lots only grade A buyers whose proof of income is
   approved. Registration (sealed) and invite + accept (English) still apply on top. No deposit.
@@ -133,6 +133,21 @@ building anything new.
   value if bidders verify it. Trade-off: one person can see sealed amounts before results
   are published; no user-verifiable proof a bid wasn't changed. Alternative rejected: SPEC
   phase 2 two-admin reveal and `sha256(...)` receipt. Source: confirmed by @guy127, 2026-11-11.
+
+## Decisions — the bidding right (confirmed 2026-11-29)
+
+- **The bidding right is asked on joining and again on each bid.** What: registration, invite,
+  accept and every bid require it (`BuyerStanding.may_bid?`, error `bidding_right_required`);
+  removing it stops the next bid, while bids already made stay and still rank. Why: an admin who
+  removes a right means it to take effect at once, and the bid endpoint already asked for the
+  role. Trade-off: a leader can lose the right and still win, so the admin checks before
+  approving results. Alternative rejected: asking only on joining.
+  Source: yannawatsomon approved the PR 3 plan in chat, 2026-11-29.
+- **No grade is stored on a participant.** What: `auction_participants.grade_at_entry` is
+  dropped and new audit rows carry no grade. Why: the grade decides nothing
+  ([`product-direction.md`](product-direction.md)) and the live table was empty. Trade-off:
+  rolling the change back needs the column again. Alternative rejected: keeping it nullable.
+  Source: yannawatsomon approved the PR 3 plan in chat, 2026-11-29.
 
 ## Decisions — both auction types (confirmed 2026-11-21)
 
@@ -166,6 +181,7 @@ building anything new.
   onboarding grade is checked once, at registration or invite (see above), so the bid endpoint
   only checks the participant status. **Changed (2026-11-28):** what is checked there becomes
   the bidding right instead of the grade, see [`product-direction.md`](product-direction.md).
+  **Changed (2026-11-29):** each bid asks for the right too, see *Decisions — the bidding right*.
   Why: no SMS provider or collateral system exists yet;
   `scope.md` proposes no deposit for Milestone 1. Trade-off: no protection against a winner who
   doesn't pay (mitigated by "next rank pays" above). Alternative rejected: SPEC's OTP +
@@ -231,13 +247,13 @@ Bid validation order (one transaction):
 
 | Step | Sealed | English |
 |---|---|---|
-| 1 | buyer, active, `registered` participant | buyer, active, `accepted` participant |
+| 1 | `registered` participant who holds the bidding right | `accepted` participant who holds the bidding right |
 | 2 | lot `live` and `now() < auction.ends_at` | same, after `FOR UPDATE` on the lot |
 | 3 | not the item's seller | not the item's seller |
 | 4 | `amount >= min_price`; no previous bid (DB index backs this) | `amount >= current_price + increment` (or `>= min_price` for the first bid); not the current leader |
 | 5 | insert bid + audit log, commit | insert bid, update lot + audit log, commit, broadcast |
 
-Error codes (`{ "error": "...", "message": "<Thai>" }`): `not_registered`, `not_invited`,
+Error codes (`{ "error": "...", "message": "<Thai>" }`): `bidding_right_required`, `not_registered`, `not_invited`,
 `bidding_closed`, `own_item`, `amount_below_start`, `already_bid`, `bid_too_low`,
 `already_leading`, `idempotency_conflict`.
 
