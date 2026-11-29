@@ -13,7 +13,7 @@
     <div class="catalog-highlights__track" tabindex="0" role="region" aria-label="สินค้ามูลค่าสูง เลื่อนซ้ายหรือขวาเพื่อดูเพิ่มเติม" data-catalog-carousel-target="track">
       <% highlights.each do |entry| %>
         <%= render "catalog/card", lot: entry.lot, status: entry.status, auction_type: entry.lot.auction_type,
-          image_path: entry.lot.id == 3 ? asset_path("catalog-preview-camera.svg") : nil, min_price_cents: entry.lot.min_price_cents %>
+          detail_path: entry.lot.try(:detail_path), min_price_cents: entry.lot.min_price_cents %>
       <% end %>
     </div>
   <% end %>

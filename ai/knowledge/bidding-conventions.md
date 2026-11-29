@@ -26,17 +26,14 @@ Shared domain models keep plain names because other milestones read them: `Aucti
 ## Feeding the catalog
 
 `Bidding::CatalogFeed.call(viewer: current_user)` (`app/services/bidding/catalog_feed.rb`)
-returns real auction lots with the same readers as `Catalog::DemoLots::Lot` (`id`, `name`,
-`category`, `auction_type`, `starts_at`, `ends_at`) plus `min_price_cents` (public, for
-Highlights) and `detail_path` (`/bidding/auctions/:id`, pass it to `catalog/_card` as
-`detail_path:`). To switch the catalog to real data, the catalog team replaces
-`Catalog::DemoLots.call(now: @now)` in `CatalogPage#prepare_catalog` with it; bidding doesn't
-edit catalog code.
+returns the newest 500 auction lots with `id`, `name`, `category`, `auction_type`, `starts_at`,
+`ends_at`, `min_price_cents` (public, for Highlights) and `detail_path` (the lot page,
+`/bidding/lots/:id`). The catalog reaches it through `Catalog::Inventory`.
 
 - Shown: lots of sealed auctions that are `scheduled`, `live`, `awaiting_approval` or
   `published`; English lots only to admins and invited buyers (their pages are 404 otherwise).
 - Never shown: drafts, cancelled auctions or lots, bid amounts, bid counts, participants.
-- Lot ids are bidding's own; don't mix the feed with `DemoLots` in one list (ids can collide).
+- Lot ids are bidding's own.
 - Times are the auction's: lots never extend (`bidding.md`).
 
 ## Gotchas

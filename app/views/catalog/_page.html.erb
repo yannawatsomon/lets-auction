@@ -19,16 +19,6 @@
     </div>
     <div class="catalog-hero__side">AUCTION MARKETPLACE<strong>ค้นพบสินทรัพย์ที่ใช่</strong></div>
   </header>
-  <% if @demo_catalog %>
-    <aside class="catalog-notice" role="status">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/></svg>
-      <div><strong>ตัวอย่างชั่วคราว — ไม่ใช่รายการประมูลจริง</strong>
-        <small>ตารางเวลาข้อมูลตัวอย่างคงที่ · เวลาเปิดหน้า:
-          <time datetime="<%= @now.iso8601 %>"><%= @now.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M:%S") %></time> (เวลาไทย)
-        </small>
-      </div>
-    </aside>
-  <% end %>
   <div class="catalog-filter-heading"><h2>ค้นหาและกรองสินค้า</h2><span>ปรับตัวกรองเพื่อค้นหารายการที่สนใจ</span></div>
   <%= render "catalog/filters", filters: @filters, categories: @categories, url: @catalog_url %>
   <div class="catalog-refresh-status" aria-live="polite">
@@ -77,7 +67,7 @@
       <div class="catalog-grid">
         <% visible_lots.each do |lot| %>
           <%= render "catalog/card", lot: lot, status: status, auction_type: lot.auction_type,
-            image_path: lot.id == 3 ? asset_path("catalog-preview-camera.svg") : nil, min_price_cents: lot.min_price_cents %>
+            detail_path: lot.try(:detail_path), min_price_cents: lot.min_price_cents %>
         <% end %>
       </div>
       <% if lots.any? && !@catalog_overview %>
@@ -94,5 +84,4 @@
     </section>
   <% end %>
   </div>
-  <% if @demo_catalog %><p class="catalog-footnote">DEMO INTERFACE · รายการและราคาในหน้านี้เป็นข้อมูลตัวอย่างสำหรับแสดงการออกแบบ</p><% end %>
 </main>

@@ -31,7 +31,8 @@
 .bidding *, .bidding *::before, .bidding *::after { box-sizing: border-box; }
 .bidding a { color: var(--bidding-gold-ink); }
 .bidding a:hover { color: #5A4317; }
-.bidding h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.25; }
+/* Titles are typed by people: a long unbroken one wraps instead of widening the page. */
+.bidding h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .bidding h2 { margin: 0; font-size: 19px; font-weight: 600; }
 
 .bidding-topbar {
@@ -58,7 +59,7 @@
 .bidding-stat { background: var(--bidding-white); border: 1px solid var(--bidding-line); border-radius: 10px; padding: 14px 16px; }
 .bidding-stat__k { font-size: 13px; color: var(--bidding-muted); }
 .bidding-stat__v { font-size: 18px; font-weight: 700; }
-.bidding-hint { font-size: 14px; color: var(--bidding-body); }
+.bidding-hint { font-size: 14px; color: var(--bidding-body); overflow-wrap: anywhere; }
 
 .bidding-btn {
   font: inherit; font-size: 15px; min-height: 48px; padding: 0 20px; border-radius: 8px;
@@ -109,7 +110,7 @@ form.bidding-inline { display: inline; }
 .bidding-pick--in a { color: var(--bidding-gold); }
 .bidding-pick__thumb { width: 48px; height: 48px; background: var(--bidding-tile); border-radius: 6px; flex: 0 0 auto; }
 .bidding-pick__body { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; }
-.bidding-pick__title { font-size: 15px; font-weight: 600; }
+.bidding-pick__title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .bidding-pick__sub { font-size: 13px; color: var(--bidding-body); }
 .bidding-pick--in .bidding-pick__sub { color: #C9CBD1; }
 .bidding-pick form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -162,3 +163,4 @@ a.bidding-cover { text-decoration: none; color: inherit; display: flex; flex-dir
 .bidding-result:not(.bidding-result--win) .bidding-result__eyebrow { color: var(--bidding-muted); }
 .bidding-inline-form { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .bidding-inline-form input { font: inherit; font-size: 14px; min-height: 44px; padding: 0 10px; border: 1px solid var(--bidding-field); border-radius: 8px; width: 160px; }
+.bidding-description { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--bidding-body); }

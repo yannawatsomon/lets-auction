@@ -1,7 +1,7 @@
 require "test_helper"
 
 class CatalogFlowTest < ActionDispatch::IntegrationTest
-  setup { travel_to Catalog::DemoLots::SCHEDULE_ANCHOR }
+  include UsesCatalogDemoLots
 
   test "combined filtering navigates from overview to listing and resets to all inventory" do
     filters = { q: "ตัวอย่าง", category: "กล้อง", auction_type: "english", date_field: "ends_at",
@@ -28,15 +28,15 @@ class CatalogFlowTest < ActionDispatch::IntegrationTest
 
   test "exact start and close move a product between sections and highlight eligibility" do
     filters = { q: "เลนส์กล้อง", auction_type: "sealed_first_price" }
-    travel_to Catalog::DemoLots::SCHEDULE_ANCHOR + 30.minutes - 1.second
+    travel_to CatalogDemoLots::SCHEDULE_ANCHOR + 30.minutes - 1.second
     get root_path, params: filters
     assert_select "section[aria-labelledby='section-upcoming'] article", count: 3
     assert_select ".catalog-highlights article", count: 0
-    travel_to Catalog::DemoLots::SCHEDULE_ANCHOR + 30.minutes
+    travel_to CatalogDemoLots::SCHEDULE_ANCHOR + 30.minutes
     get root_path, params: filters.merge(now: "2000-01-01")
     assert_select "section[aria-labelledby='section-ongoing'] article", count: 3
     assert_select ".catalog-highlights article", count: 5
-    travel_to Catalog::DemoLots::SCHEDULE_ANCHOR + 3.hours
+    travel_to CatalogDemoLots::SCHEDULE_ANCHOR + 3.hours
     get root_path, params: filters
     assert_select "section[aria-labelledby='section-ended'] article", count: 3
     assert_select ".catalog-highlights article", count: 0

@@ -13,7 +13,7 @@ class Bidding::CatalogFeedTest < ActiveSupport::TestCase
     [ a, lot, item ]
   end
 
-  test "a scheduled sealed lot appears with public facts and a link to its bidding page" do
+  test "a scheduled sealed lot appears with public facts and a link to its lot page" do
     a, lot, item = auction
     feed = Bidding::CatalogFeed.call
     assert_equal 1, feed.size
@@ -25,7 +25,7 @@ class Bidding::CatalogFeedTest < ActiveSupport::TestCase
     assert_equal a.starts_at, entry.starts_at
     assert_equal a.ends_at, entry.ends_at
     assert_equal item.min_price_cents, entry.min_price_cents
-    assert_equal bidding_auction_path(a), entry.detail_path
+    assert_equal bidding_lot_path(lot), entry.detail_path
   end
 
   test "drafts and cancelled auctions are left out" do
@@ -51,6 +51,21 @@ class Bidding::CatalogFeedTest < ActiveSupport::TestCase
     entry = Bidding::CatalogFeed.call.first
     assert_equal %i[id name category auction_type starts_at ends_at min_price_cents detail_path], entry.to_h.keys
     assert_not_includes entry.to_h.values, 9_999_999
+  end
+
+  test "loads the items of many lots in one query" do
+    3.times { auction }
+    queries = []
+    count = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('FROM "items"') }
+    feed = ActiveSupport::Notifications.subscribed(count, "sql.active_record") { Bidding::CatalogFeed.call }
+    assert_equal 3, feed.size
+    assert_equal 1, queries.size, queries.join("\n")
+  end
+
+  test "takes the newest lots when there are more than it lists" do
+    auction
+    _, newest, = auction
+    assert_equal [ newest.id ], Bidding::CatalogFeed.call(limit: 1).map(&:id)
   end
 
   test "works with the catalog's own filters and sections" do

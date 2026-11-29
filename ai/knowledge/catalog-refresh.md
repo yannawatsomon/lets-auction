@@ -17,7 +17,7 @@ Only after a successful swap does history switch to that first-page URL. Failed 
 keep prior results visible with Retry. Initial invalid inputs or an initial inventory
 outage disable polling and retain the existing full-page recovery controls.
 
-Demo timestamps use a fixed dated fixture, documented in [catalog-sections.md](catalog-sections.md).
+The tests' sample lots use a fixed dated fixture, documented in [catalog-sections.md](catalog-sections.md).
 Request tests freeze time at that anchor; transition tests advance server time through
 exact start/closing boundaries. English auctions have no extensions under the current
 bidding decision, despite the old #43 issue wording.

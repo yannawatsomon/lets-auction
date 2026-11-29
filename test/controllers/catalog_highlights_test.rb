@@ -1,7 +1,7 @@
 require "test_helper"
 
 class CatalogHighlightsControllerTest < ActionDispatch::IntegrationTest
-  setup { travel_to Catalog::DemoLots::SCHEDULE_ANCHOR }
+  include UsesCatalogDemoLots
 
   test "homepage highlights precede regular sections and share refresh results" do
     get root_path
@@ -38,10 +38,10 @@ class CatalogHighlightsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "highlights disappear at closing time and exclude upcoming and ended filters" do
-    travel_to Catalog::DemoLots::SCHEDULE_ANCHOR + 44.minutes
+    travel_to CatalogDemoLots::SCHEDULE_ANCHOR + 44.minutes
     get root_path, params: { q: "นาฬิกาสปอร์ต" }
     assert_select ".catalog-highlights article", count: 5
-    travel_to Catalog::DemoLots::SCHEDULE_ANCHOR + 45.minutes
+    travel_to CatalogDemoLots::SCHEDULE_ANCHOR + 45.minutes
     get root_path, params: { q: "นาฬิกาสปอร์ต" }
     assert_select ".catalog-highlights article", count: 0
     %w[upcoming ended].each do |status|

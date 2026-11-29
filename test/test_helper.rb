@@ -4,6 +4,7 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
+require_relative "support/catalog_demo_lots"
 
 # The password of every sample account in tests, made up per run so none is written in this public
 # repo. Defined before the fixtures load (test/fixtures/users.yml hashes it).

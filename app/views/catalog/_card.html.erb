@@ -49,7 +49,7 @@
         <h2 id="<%= detail_heading %>"><%= lot.name %></h2>
         <p><%= lot.category %> · <%= status_label %> · <%= auction_label %></p>
         <% if min_price_cents %><p>ราคาเริ่มต้น <strong><%= Baht.format(min_price_cents) %> ฿</strong></p><% end %>
-        <p>ข้อมูลในหน้านี้เป็นข้อมูลตัวอย่าง ไม่ใช่รายการประมูลจริง</p>
+        <p>ยังไม่มีหน้ารายละเอียดของรายการนี้</p>
         <button type="button" class="catalog-detail-dialog__done" data-action="catalog-detail#close">ปิดหน้าต่าง</button>
       </div>
     </dialog>

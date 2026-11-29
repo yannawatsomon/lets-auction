@@ -27,18 +27,17 @@ supplies one server timestamp and the latest effective lot closing time.
 - [Approved service design](../../docs/specs/2026-11-11-catalog-sections-design.md)
 - [Implementation](../../app/services/catalog/sections.rb)
 
-## Temporary development preview
+## Pages and inventory
 
-The homepage `/` now renders the same catalog page through `catalog/page` and the
-`CatalogPage` controller concern. Home filter submissions and clear links use `/`;
-the development preview keeps its own URL. `Catalog::DemoLots.call(now:)` returns
-synthetic inventory in local environments and, temporarily, in production by default
-at the user's request. `CATALOG_DEMO=false` disables the production demo and restores
-empty sections with no demo banner. This does not enable login or bidding.
+The homepage `/` and `/catalog` render the same catalog page through `catalog/page` and the
+`CatalogPage` controller concern; `/catalog-preview` (development) renders it too. The lots come
+from `Catalog::Inventory.call(viewer:, now:)`, which asks `Bidding::CatalogFeed`: only real
+auctions, and only those the viewer may see. A card links to the lot page, where the item is
+described.
 
-Demo inventory contains 45 synthetic lots, initially 15 per status at its fixed fixture
-anchor. Overview shows one responsive row per section; listings start with up to 12 per
-section. Counts change as server time advances through the schedule.
+The catalog's tests replace the seam with 45 sample lots, 15 per status at a fixed anchor
+(`include UsesCatalogDemoLots`, `test/support/catalog_demo_lots.rb`). Overview shows one
+responsive row per section; listings start with up to 12 per section.
 
 ## Independent Load more
 
@@ -51,9 +50,9 @@ pagination described below; homepage requests no longer expand section rows.
 
 The reference is the user-supplied `auction-redesign.html`: cream/white/ink/gold styling,
 Google-hosted IBM Plex Sans Thai and Inter with system fallbacks, metadata dividers and
-starting-price footers. Demo prices are integer satang and use `Baht.format`. Cards with
+starting-price footers. Prices are integer satang and use `Baht.format`. Cards with
 no detail URL use a native read-only `<dialog>` via `catalog-detail` Stimulus; callers with
-real data must supply an authorized detail URL. All demo labels remain explicit.
+real data supply an authorized detail URL.
 
 If a long-running dev server predates a new autoload directory such as `app/lib`, restart
 it after updating the checkout; otherwise new constants can fail despite fresh test runs passing.
@@ -78,10 +77,6 @@ production routes in a test worker for the tests that run after it.
 
 `/catalog-preview` renders the same responsive overview through the real sections service.
 The route and controller are restricted to development and do not persist data.
-Sample times are fixed relative to `Catalog::DemoLots::SCHEDULE_ANCHOR`
-(`2026-11-11T16:00:00Z`) and identical across requests/workers. The fixture naturally
-transitions and eventually ends; update the dated fixture deliberately for a new demo
-schedule rather than resetting it with each request.
 
 The preview now renders the reusable `catalog/card` partial from #40. Pass the
 domain auction type (`english` or `sealed_first_price`), status, and optional
@@ -107,8 +102,7 @@ either endpoint optional. Minute-only timestamps need `:00` appended before Ruby
 `Time.iso8601` parser. No browser timezone conversion is applied.
 
 On a checkout newly updated from main, prepare the local development database with
-`bin/rails db:migrate`; otherwise Rails blocks the preview with PendingMigrationError
-even though the preview itself does not query auction tables.
+`bin/rails db:migrate`; otherwise Rails blocks the pages with PendingMigrationError.
 
 ## Homepage highlights (#63, 2026-11-11)
 

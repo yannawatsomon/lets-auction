@@ -1,7 +1,8 @@
 require "test_helper"
 
 class CatalogLoadMoreTest < ActionDispatch::IntegrationTest
-  setup { travel_to Catalog::DemoLots::SCHEDULE_ANCHOR }
+  include UsesCatalogDemoLots
+
   test "shows matching totals and expands sections independently in stable order" do
     get catalog_path, params: { upcoming_page: "2" }
     assert_response :success
@@ -59,8 +60,8 @@ class CatalogLoadMoreTest < ActionDispatch::IntegrationTest
   end
 
   test "inventory failure offers a retry preserving filters and pages then recovers" do
-    original = Catalog::DemoLots.method(:call)
-    Catalog::DemoLots.define_singleton_method(:call) { |now:| raise Catalog::InventoryUnavailable }
+    original = Catalog::Inventory.method(:call)
+    Catalog::Inventory.define_singleton_method(:call) { |viewer:, now:| raise Catalog::InventoryUnavailable }
     get catalog_path, params: { status: "upcoming", upcoming_page: "2" }
     assert_response :service_unavailable
     assert_select "main[data-catalog-refresh-enabled-value='false']"
@@ -70,12 +71,12 @@ class CatalogLoadMoreTest < ActionDispatch::IntegrationTest
     query = Rack::Utils.parse_query(URI.parse(retry_url).query)
     assert_equal "upcoming", query["status"]
     assert_equal "2", query["upcoming_page"]
-    Catalog::DemoLots.define_singleton_method(:call, original)
+    Catalog::Inventory.define_singleton_method(:call, original)
     get retry_url
     assert_response :success
     assert_select "article", count: 15
   ensure
-    Catalog::DemoLots.define_singleton_method(:call, original) if original
+    Catalog::Inventory.define_singleton_method(:call, original) if original
   end
 
   private
