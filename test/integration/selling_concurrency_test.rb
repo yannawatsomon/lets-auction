@@ -96,6 +96,75 @@ class SellingConcurrencyTest < ActiveSupport::TestCase
     admin&.join
   end
 
+  # Holds a schedule! of this auction uncommitted while the block's change runs on another
+  # connection, then commits. Returns what the change answered.
+  def while_scheduling(id)
+    held = Queue.new
+    release = Queue.new
+    first = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        Auction.transaction do
+          Auction.find(id).schedule!
+          held << true
+          release.pop
+        end
+      end
+    end
+    held.pop
+    second = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        yield Auction.find(id) # still reads as a draft: the schedule isn't committed
+      rescue Auction::Error
+        :refused
+      end
+    end
+    wait_until_blocked_or_done(second)
+    release.push(true)
+    second.value
+  ensure
+    release&.push(true)
+    first&.join
+    second&.join
+  end
+
+  def wait_until_blocked_or_done(thread)
+    sql = "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+    deadline = Time.current + 20.seconds
+    while thread.alive? && !ActiveRecord::Base.uncached { ActiveRecord::Base.connection.select_value(sql) }.positive?
+      flunk "the change neither waited nor finished" if Time.current > deadline
+      sleep 0.05
+    end
+  end
+
+  test "a lot can't be removed while the auction is being scheduled" do
+    kept = approved_item
+    a = draft_with(kept)
+
+    answer = while_scheduling(a.id) do |auction|
+      auction.remove_lot!(auction.lots.first)
+      :removed
+    end
+
+    assert_equal :refused, answer
+    assert_equal [ kept.id ], a.reload.item_ids, "an item left in_auction with no lot could never be released"
+    assert_equal "in_auction", kept.reload.status
+  end
+
+  test "a lot can't be added while the auction is being scheduled" do
+    first_item = approved_item
+    late_item = approved_item
+    a = draft_with(first_item)
+
+    answer = while_scheduling(a.id) do |auction|
+      auction.add_item!(Item.find(late_item.id))
+      :added
+    end
+
+    assert_equal :refused, answer
+    assert_equal [ first_item.id ], a.reload.item_ids
+    assert_equal "approved", late_item.reload.status
+  end
+
   test "withdraw against schedule: one wins, and a scheduled auction's items are all in_auction" do
     10.times do |round|
       contested = approved_item
