@@ -1,0 +1,32 @@
+<%# Right requests waiting for a decision, oldest first (Admin::Accounts::RightRequestsController).
+    Everything shown about a person is what they typed. %>
+<% content_for :title, t(".title") %>
+<h1><%= t(".title") %></h1>
+<p class="hint"><%= t(".waiting", count: @waiting) %></p>
+
+<% if @requests.empty? %>
+  <p class="card"><%= t(".empty") %></p>
+<% end %>
+
+<% @requests.each do |asked| %>
+  <section class="card" id="right-request-<%= asked.id %>">
+    <h2><%= t("accounts.rights.show.kinds.#{asked.kind}") %> · <%= asked.user.full_name %></h2>
+    <dl class="admin-facts">
+      <dt><%= t(".display_name") %></dt><dd><%= asked.user.display_name %></dd>
+      <dt><%= t(".email") %></dt><dd><%= asked.user.email %></dd>
+      <dt><%= t(".phone") %></dt><dd><%= asked.user.phone&.sub(/\A\+66/, "0") %></dd>
+      <dt><%= t(".asked_at") %></dt><dd><%= asked.created_at.in_time_zone("Asia/Bangkok").strftime("%d/%m/%Y %H:%M") %></dd>
+      <dt><%= t(".note") %></dt><dd><%= asked.note || t(".no_note") %></dd>
+    </dl>
+    <div class="admin-decide">
+      <%= form_with url: reject_admin_accounts_right_request_path(asked), class: "admin-reject" do %>
+        <div class="field">
+          <label for="reason_<%= asked.id %>"><%= t(".reason") %></label>
+          <%= text_field_tag :reason, nil, id: "reason_#{asked.id}", maxlength: RightRequest::REASON_MAX, required: true %>
+        </div>
+        <%= submit_tag t(".reject"), class: "btn danger" %>
+      <% end %>
+      <%= button_to t(".approve"), approve_admin_accounts_right_request_path(asked), class: "btn primary" %>
+    </div>
+  </section>
+<% end %>

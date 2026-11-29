@@ -3,8 +3,8 @@ module Bidding
   # all lots close at auction.ends_at (bidding.md).
   #
   # Per lot: a lot with bids becomes `closed` (its ranking is `AuctionLot#results`, computed from
-  # the bids, no table); no bids → `unsold` and the item goes back to `approved` (product
-  # onboarding's rule). When done the auction is `awaiting_approval` for the
+  # the bids, no table); no bids → `unsold` and the item goes back to `approved` (an item rule,
+  # app/models/item.rb). When done the auction is `awaiting_approval` for the
   # admin (#36). Idempotent: running it again changes nothing; it never runs before ends_at.
   class CloseAuction
     def self.call(...) = new(...).call

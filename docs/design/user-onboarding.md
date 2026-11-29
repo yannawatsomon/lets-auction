@@ -1,5 +1,8 @@
 # Requirement: User Onboarding (4 step)
 
+> **ยกเลิกแล้ว (2026-11-29):** หน้าและโค้ดของเอกสารนี้ถูกลบ ดู
+> [`docs/decision/user-onboarding.md`](../decision/user-onboarding.md)
+
 > **สถานะ: Draft** · ร่างเมื่อ 2026-11-11 · การตัดสินใจอยู่ใน
 > [`docs/decision/user-onboarding.md`](../decision/user-onboarding.md) (#15) ถ้าขัดกันให้ยึด decision doc
 > เอกสารนี้เขียนเป็นภาษาไทยตามที่ผู้เขียนขอ (ดูคำถามเรื่องภาษาใน `docs/decision/README.md`)

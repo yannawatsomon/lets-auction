@@ -1,0 +1,39 @@
+<%# Frame of every admin page: one top bar and menu (Admin::BaseController). The auction pages keep
+    their own look (the bidding classes); the others use the shared classes of application.css.
+    A new admin module adds its menu entry here. -%>
+<% auctions = controller_path.start_with?("admin/bidding/") %>
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <title><%= [content_for(:title), "แอดมิน · Lets Auction"].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="<%= auctions ? "bidding" : "admin" %>">
+    <header class="<%= auctions ? "bidding-topbar" : "topbar" %>">
+      <%= link_to admin_bidding_auctions_path, class: (auctions ? "bidding-brand" : "brand") do %>
+        <span>Lets Auction</span><span class="admin-pill">ADMIN</span>
+      <% end %>
+      <nav aria-label="<%= t("admin.menu.label", locale: :th) %>">
+        <%= link_to t("admin.menu.auctions", locale: :th), admin_bidding_auctions_path,
+              "aria-current": ("page" if auctions) %>
+        <%= link_to t("admin.menu.right_requests", count: Accounts::RightRequests.waiting_count, locale: :th),
+              admin_accounts_right_requests_path,
+              "aria-current": ("page" if controller_path == "admin/accounts/right_requests") %>
+      </nav>
+      <div class="<%= auctions ? "bidding-who" : "who" %>">
+        <%= render "accounts/nav" %>
+      </div>
+    </header>
+    <main class="<%= auctions ? "bidding-page" : "page" %>">
+      <%= render(auctions ? "bidding/flash" : "shared/flash") %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

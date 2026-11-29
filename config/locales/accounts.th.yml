@@ -18,14 +18,97 @@ th:
         display_name: "ชื่อที่แสดง"
         password: "รหัสผ่าน"
         password_confirmation: "ยืนยันรหัสผ่าน"
+        full_name: "ชื่อ-นามสกุล"
+        phone: "เบอร์มือถือ"
+    errors:
+      models:
+        user:
+          attributes:
+            phone:
+              not_thai_mobile: "ไม่ถูกต้อง (10 หลัก ขึ้นต้น 06, 08 หรือ 09)"
+  # The menu every admin page shows, and the accounts pages under /admin/accounts.
+  admin:
+    menu:
+      label: "เมนูแอดมิน"
+      auctions: "จัดการ Auction"
+      right_requests: "คำขอสิทธิ์ (%{count})"
+    accounts:
+      right_requests:
+        index:
+          title: "คำขอสิทธิ์"
+          waiting: "รออยู่ %{count} คำขอ"
+          empty: "ไม่มีคำขอรอตรวจ"
+          display_name: "ชื่อที่แสดง"
+          email: "อีเมล"
+          phone: "เบอร์มือถือ"
+          asked_at: "ส่งเมื่อ"
+          note: "ข้อมูลประกอบ"
+          no_note: "ไม่ได้กรอก"
+          reason: "เหตุผลที่ไม่อนุมัติ"
+          approve: "อนุมัติ"
+          reject: "ไม่อนุมัติ"
+        approve:
+          done: "อนุมัติแล้ว"
+        reject:
+          done: "บันทึกว่าไม่อนุมัติแล้ว"
   accounts:
     login_required: "กรุณาเข้าสู่ระบบก่อน"
     too_many: "ลองบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่"
     nav:
       my_items: "สินค้าของฉัน"
+      rights: "สิทธิ์ของฉัน"
+      admin: "หน้าแอดมิน"
       log_in: "เข้าสู่ระบบ"
       log_out: "ออกจากระบบ"
       sign_up: "สมัครสมาชิก"
+    identities:
+      show:
+        title: "ยืนยันตัวตน"
+        demo: "ระบบนี้เป็นงานในชั้นเรียน กรุณาใช้ชื่อและเบอร์สมมติ ไม่ต้องใช้ข้อมูลจริง"
+        admin: "บัญชีแอดมินไม่ต้องยืนยันตัวตน"
+        errors: "บันทึกไม่สำเร็จ กรุณาตรวจข้อมูลต่อไปนี้"
+        phone_hint: "10 หลัก เช่น 08xxxxxxxx"
+        submit: "ยืนยันตัวตน"
+        back: "กลับไปสิทธิ์ของฉัน"
+      update:
+        done: "ยืนยันตัวตนแล้ว"
+    rights:
+      show:
+        title: "สิทธิ์ของฉัน"
+        admin: "บัญชีแอดมินไม่มีสิทธิ์ประมูลหรือสิทธิ์ขาย"
+        identity: "ตัวตน"
+        verified: "ยืนยันตัวตนแล้วในชื่อ %{name}"
+        unverified: "ยังไม่ได้ยืนยันตัวตน ยืนยันก่อนจึงจะขอสิทธิ์ได้"
+        verify: "ยืนยันตัวตน"
+        edit_identity: "แก้ไขข้อมูล"
+        kinds:
+          bidding: "สิทธิ์ประมูล"
+          selling: "สิทธิ์ขาย"
+        held: "มีสิทธิ์นี้แล้ว"
+        waiting: "รอแอดมินตรวจ"
+        rejected: "ไม่อนุมัติ: %{reason}"
+        verify_first: "ยืนยันตัวตนก่อนจึงจะขอสิทธิ์นี้ได้"
+        note:
+          bidding: "ข้อมูลประกอบ เช่น ทรัพย์สินที่มี (ไม่บังคับ)"
+          selling: "ข้อมูลประกอบ เช่น ของที่จะขาย (ไม่บังคับ)"
+        ask:
+          bidding: "ขอสิทธิ์ประมูล"
+          selling: "ขอสิทธิ์ขาย"
+    right_requests:
+      create:
+        done: "ส่งคำขอแล้ว รอแอดมินตรวจ"
+      errors:
+        unknown_kind: "ไม่รู้จักสิทธิ์ที่ขอ"
+        admin_account: "บัญชีแอดมินถือสิทธิ์ประมูลหรือสิทธิ์ขายไม่ได้"
+        admin_only: "ตัดสินคำขอได้เฉพาะแอดมิน"
+        unverified: "กรุณายืนยันตัวตนก่อนขอสิทธิ์"
+        held: "บัญชีนี้มีสิทธิ์นี้อยู่แล้ว"
+        waiting: "มีคำขอสิทธิ์นี้รอตรวจอยู่แล้ว"
+        note_too_long: "ข้อความยาวเกินไป (ไม่เกิน %{count} ตัวอักษร)"
+        reason_required: "ต้องระบุเหตุผลที่ไม่อนุมัติ"
+        reason_too_long: "เหตุผลยาวเกินไป (ไม่เกิน %{count} ตัวอักษร)"
+        missing: "ไม่พบคำขอนี้"
+        decided: "คำขอนี้ถูกตัดสินไปแล้ว"
     sessions:
       new:
         title: "เข้าสู่ระบบ"

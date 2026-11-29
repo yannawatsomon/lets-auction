@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -121,6 +121,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.check_constraint "status::text = ANY (ARRAY['pending_review'::character varying, 'info_requested'::character varying, 'approved'::character varying, 'rejected'::character varying, 'in_auction'::character varying, 'sold'::character varying, 'withdrawn'::character varying]::text[])", name: "items_status_valid"
   end
 
+  create_table "right_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.text "note"
+    t.string "status", default: "pending", null: false
+    t.text "reason"
+    t.bigint "decided_by_id"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_right_requests_on_decided_by_id"
+    t.index ["status"], name: "index_right_requests_on_status"
+    t.index ["user_id", "kind"], name: "one_pending_right_request", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["user_id"], name: "index_right_requests_on_user_id"
+    t.check_constraint "(status::text = 'pending'::text) = (decided_at IS NULL) AND (decided_at IS NULL) = (decided_by_id IS NULL)", name: "right_requests_decision_complete"
+    t.check_constraint "kind::text = ANY (ARRAY['bidding'::character varying, 'selling'::character varying]::text[])", name: "right_requests_kind_valid"
+    t.check_constraint "status::text <> 'rejected'::text OR reason IS NOT NULL", name: "right_requests_rejection_has_reason"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[])", name: "right_requests_status_valid"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -139,9 +159,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.datetime "selling_right_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "full_name"
+    t.string "phone"
+    t.datetime "identity_verified_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.check_constraint "NOT admin OR bidding_right_at IS NULL AND selling_right_at IS NULL", name: "users_admin_holds_no_rights"
     t.check_constraint "email::text = lower(email::text)", name: "users_email_lowercase"
+    t.check_constraint "identity_verified_at IS NULL OR full_name IS NOT NULL AND phone IS NOT NULL", name: "users_identity_complete"
   end
 
   add_foreign_key "auction_lots", "auctions"
@@ -156,5 +180,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   add_foreign_key "bids", "auction_lots", column: "lot_id"
   add_foreign_key "bids", "users"
   add_foreign_key "items", "users", column: "seller_id"
+  add_foreign_key "right_requests", "users"
+  add_foreign_key "right_requests", "users", column: "decided_by_id"
   add_foreign_key "sessions", "users"
 end

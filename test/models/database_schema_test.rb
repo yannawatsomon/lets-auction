@@ -32,7 +32,8 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
   end
 
   test "keeps account emails unique, admins free of rights and sessions tied to a user" do
-    assert_equal %w[users_admin_holds_no_rights users_email_lowercase], db.check_constraints("users").map(&:name).sort
+    assert_equal %w[users_admin_holds_no_rights users_email_lowercase users_identity_complete],
+      db.check_constraints("users").map(&:name).sort
     assert db.indexes("users").any? { |i| i.unique && i.columns == [ "email" ] }
     assert_equal [ %w[users user_id] ], db.foreign_keys("sessions").map { |k| [ k.to_table, k.column ] }
   end
@@ -44,6 +45,15 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
                    %w[auction_participants revoked_by_id], %w[auction_participants user_id],
                    %w[auctions created_by_id], %w[bids lot_id], %w[bids user_id] ], pairs
     assert_equal "jsonb", db.columns("audit_logs").find { |c| c.name == "data" }.sql_type
+  end
+
+  test "keeps what a right request must hold" do
+    assert_equal %w[right_requests_decision_complete right_requests_kind_valid right_requests_rejection_has_reason
+                    right_requests_status_valid], db.check_constraints("right_requests").map(&:name).sort
+    one_waiting = db.indexes("right_requests").find { |i| i.name == "one_pending_right_request" }
+    assert one_waiting&.unique && one_waiting.where.present?
+    assert_equal [ %w[users decided_by_id], %w[users user_id] ],
+      db.foreign_keys("right_requests").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
   end
 
   test "keeps what an item must hold" do

@@ -115,10 +115,11 @@ jobs:
           SECRET_KEY_BASE_DUMMY: "1"
         run: |
           bin/rails db:prepare
-          bin/rails runner 'missing = [ Auction, Item, User, Session, SolidCache::Entry, SolidQueue::Job, SolidCable::Message ].reject(&:table_exists?); abort "missing tables: #{missing.join(", ")}" if missing.any?'
-          # The seeds are for development and test: a production boot must create no account or item.
+          bin/rails runner 'missing = [ Auction, Item, User, Session, RightRequest, SolidCache::Entry, SolidQueue::Job, SolidCable::Message ].reject(&:table_exists?); abort "missing tables: #{missing.join(", ")}" if missing.any?'
+          # The seeds are for development and test: a production boot must create no account, item or request.
           bin/rails runner 'abort "production seed created users" if User.exists?'
           bin/rails runner 'abort "production seed created items" if Item.exists?'
+          bin/rails runner 'abort "production seed created right requests" if RightRequest.exists?'
 
       - name: Test catalog JavaScript behavior
         run: node --test test/javascript/*_test.mjs

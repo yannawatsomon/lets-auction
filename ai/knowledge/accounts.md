@@ -3,8 +3,9 @@ Last verified: 2026-11-29
 
 ## Summary
 
-People sign up and log in with email and password. An account starts with no rights; a person
-grants them. Decisions: `docs/decision/auth.md`.
+People sign up and log in with email and password. An account starts with no rights: the user
+passes a mock identity step, asks for a right, and an admin decides in the web. Decisions:
+`docs/decision/auth.md`, `docs/decision/product-direction.md`.
 
 ## Details
 
@@ -15,6 +16,9 @@ grants them. Decisions: `docs/decision/auth.md`.
 | Sign up | `/accounts/registration/new` |
 | Log in | `/accounts/session/new` |
 | Log out | the button beside your name (`DELETE /accounts/session`) |
+| Identity (mock) | `/accounts/identity` |
+| My rights, and asking for one | `/accounts/rights` |
+| Admin: requests waiting | `/admin/accounts/right_requests` |
 
 ### Code
 
@@ -26,6 +30,13 @@ grants them. Decisions: `docs/decision/auth.md`.
 - `Accounts::Authentication` (a concern on `ApplicationController`): `current_user`,
   `require_login`, logging in and out. Pages are public unless they call `require_login` or check
   a right.
+- Identity: `User#verify_identity(full_name:, phone:)` saves both and sets `identity_verified_at`
+  (kept on later edits). Nothing checks them. The pages inherit `Accounts::MemberBaseController`.
+- Requests: `RightRequest` (`right_requests`; the column is `kind` because `right` is reserved in
+  SQL). Ask and decide only through `Accounts::RightRequests` (`submit!`, `approve!`, `reject!`):
+  it holds the rules, locks the rows and writes the audit rows. `waiting_count` feeds the menu.
+- Admin pages: `Admin::Accounts::RightRequestsController`. Inside `module Admin`, write
+  `::Accounts::...`, because `Accounts` alone means `Admin::Accounts` there.
 - Text is in `config/locales/accounts.th.yml`; these pages run in the `:th` locale.
 
 ### Sample accounts (development and test)
@@ -33,8 +44,9 @@ grants them. Decisions: `docs/decision/auth.md`.
 `bin/rails db:seed` creates the people in `db/sample_users.yml` (admins 1 and 2, sellers 11 and
 12, buyers 21 to 26), for example `admin-a@example.test` and `buyer-a@example.test`. Their
 password is `SAMPLE_USER_PASSWORD` from your `.env`; if it is empty the seed makes one up and
-prints it once. Setting the variable and seeding again changes it. Tests use the same people
-through `test/fixtures/users.yml` and log in with `login(id)`.
+prints it once. Setting the variable and seeding again changes it. Accounts that hold a right are
+identity verified, and the seed leaves one bidding request from seller A waiting. Tests use the
+same people through `test/fixtures/users.yml` and log in with `login(id)`.
 
 ### Production
 
@@ -53,19 +65,14 @@ User.find_by!(email: "<email>").update!(password: IO.console.getpass("new passwo
 
 #### Rights
 
-An admin account can't hold one. Run only the block you mean, both of its change lines: the audit
-row is the only record of the change.
+An admin grants a right by approving the user's request at `/admin/accounts/right_requests`.
+An admin account can't hold one.
 
-Grant the bidding right:
+There is no page for removing a right. A person does it in the console: run only the block you
+mean, both of its change lines, because the audit row is the only record of the change.
 
-```ruby
-user = User.find_by!(email: "<email>")
-user.update!(bidding_right_at: Time.current)
-AuditLog.record!(action: "user.bidding_right_granted", entity: user)
-```
-
-Remove it. The person's next bid is refused; bids already made stay and still rank, so check the
-results before approving an auction they bid in.
+Remove the bidding right. The person's next bid is refused; bids already made stay and still rank,
+so check the results before approving an auction they bid in.
 
 ```ruby
 user = User.find_by!(email: "<email>")
@@ -74,9 +81,8 @@ AuditLog.record!(action: "user.bidding_right_removed", entity: user)
 ```
 
 The selling right works the same way: use `selling_right_at` with the action
-`user.selling_right_granted` or `user.selling_right_removed`. It lets the person list items at
-`/selling` ([`selling.md`](selling.md)); without it their approved items are offered to no new
-auction.
+`user.selling_right_removed`. Without it the person can't list items at `/selling`
+([`selling.md`](selling.md)) and their approved items are offered to no new auction.
 
 ### Limits
 
@@ -88,9 +94,9 @@ Behind Railway `request.remote_ip` is the proxy, so production reads the visitor
 
 ## Gotchas
 
-- Mock onboarding answers exist only in development and test (`OnboardingStore.available?`),
-  because they point at the ids real accounts also get.
-- A user named by a bidding record, or who has items, can't be deleted (foreign keys).
+- A user named by a bidding record, or who has items or right requests, can't be deleted
+  (foreign keys).
+- A right held without a verified identity (granted in the console earlier) still counts.
 - The `Started ... for <ip>` log lines still show the proxy. To check the limits count real
   visitors, look at `Session.last.ip_address` after logging in.
 - On another host, set `config.x.client_ip_header` to a header that host overwrites, or to `nil`.
@@ -101,4 +107,4 @@ Behind Railway `request.remote_ip` is the proxy, so production reads the visitor
 ## References
 
 - `docs/decision/auth.md`, `docs/specs/2026-11-28-foundation-design.md`,
-  [`mock-data.md`](mock-data.md)
+  `docs/specs/2026-11-29-rights-and-item-review-design.md`

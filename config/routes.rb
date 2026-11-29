@@ -5,10 +5,24 @@ Rails.application.routes.draw do
   namespace :accounts do
     resource :session, only: %i[new create destroy]
     resource :registration, only: %i[new create]
+    # The logged-in account's mock identity step and rights.
+    resource :identity, only: %i[show update]
+    resource :rights, only: :show
+    resources :right_requests, only: :create
   end
 
   # Bidding milestone (#27–#37): every bidding page lives under /bidding or /admin/bidding.
   namespace :admin do
+    # Right requests waiting for an admin's decision.
+    namespace :accounts do
+      resources :right_requests, only: :index do
+        member do
+          post :approve
+          post :reject
+        end
+      end
+    end
+
     namespace :bidding do
       resources :auctions, except: :destroy do
         member do
@@ -69,17 +83,6 @@ Rails.application.routes.draw do
     resources :items, only: %i[new create edit update destroy] do
       post :resubmit, on: :member
     end
-  end
-
-  # Old onboarding pages (docs/decision/user-onboarding.md). They gate nothing: signed-in
-  # non-admins in development and test, 404 on the live site.
-  # The URL says "user-onboarding"; helpers stay onboarding_*.
-  resource :onboarding, only: :show, path: "user-onboarding"
-  namespace :onboarding, path: "user-onboarding" do
-    resource :identity, only: %i[edit update]
-    resource :employment, only: %i[edit update]
-    resource :score, only: %i[show create]
-    resource :confirmation, only: %i[show create]
   end
 
   root "home#index"

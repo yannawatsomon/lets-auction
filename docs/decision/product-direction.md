@@ -8,7 +8,7 @@ Each milestone was built separately on its own mock data, and the pieces don't f
 listing an item to paying for it. This file records the product-wide choices. The plain-language
 version for the team is [`ai/context/project.md`](../../ai/context/project.md). It changes
 earlier choices in [`user-onboarding.md`](user-onboarding.md), [`bidding.md`](bidding.md) and
-[`scope.md`](scope.md). Since 2026-11-29 accounts and bidding follow them; items do not yet.
+[`scope.md`](scope.md). Since 2026-11-29 accounts, bidding and items follow them.
 
 ## Decisions
 
@@ -21,7 +21,8 @@ earlier choices in [`user-onboarding.md`](user-onboarding.md), [`bidding.md`](bi
   verifies identity only once. Trade-off: needs the own-item rule below, and code that checks a
   single role must check the right instead. Alternative rejected: separate buyer and seller
   accounts (sign up and verify twice). Source: yannawatsomon in chat, 2026-11-28.
-- **Bidding right: an admin checks proof of assets once; pass means the user may bid.** What:
+- **Bidding right: an admin checks proof of assets once; pass means the user may bid.**
+  *(Partly superseded 2026-11-29: nothing is uploaded for now, see the class-demo decisions.)* What:
   after identity verification the user uploads evidence, an admin approves or rejects it, and
   there are no levels or limits. Invite-only auctions still need the admin to invite the user.
   Why: keep it simple for now. Trade-off: no automatic tier protects high-value lots; the admin's
@@ -76,6 +77,25 @@ earlier choices in [`user-onboarding.md`](user-onboarding.md), [`bidding.md`](bi
   long branch would drift. Trade-off: the live site shows unfinished work. Alternative rejected: a
   long-lived rework branch. Source: yannawatsomon in chat, 2026-11-28.
 
+## Decisions — the class demo (confirmed 2026-11-29)
+
+All from yannawatsomon in chat, 2026-11-29, with the design
+[`2026-11-29-rights-and-item-review-design.md`](../specs/2026-11-29-rights-and-item-review-design.md).
+
+- **lets-auction is coursework: the simplest flow that works from end to end comes first.** What:
+  detail, such as real identity checks, is added later. Why: the app is for a class and has no
+  real users. Trade-off: nothing it shows about a person can be trusted. Alternative rejected:
+  building real verification before the rest of the app.
+- **Identity is a mock step that passes at once.** What: a full name and a Thai mobile number,
+  asked as made-up details, verify the account; no national ID, photo or OTP. Why: shows the
+  step in the flow while collecting nothing sensitive. Trade-off: anyone passes. Alternative
+  rejected: one combined application (the step disappears) and a review of identity before the
+  right (two queues).
+- **No asset upload for now; a right request carries an optional note.** What: the admin
+  approves or rejects the request, with a reason for a rejection. Why: uploads need storage that
+  isn't chosen. Trade-off: the admin judges without evidence. Alternative rejected: choosing
+  file storage first.
+
 Database, web stack, login and code layout are recorded in [`stack.md`](stack.md),
 [`auth.md`](auth.md) and [`project-structure.md`](project-structure.md).
 
@@ -85,8 +105,7 @@ Database, web stack, login and code layout are recorded in [`stack.md`](stack.md
   lead; every new ticket names the step it serves and needs the lead's agreement.
 - Who the demo is for.
 - Design reference: colours, type, and the 2.5D or 3D landing page. Needed before new screens.
-- Which documents prove identity and assets, and does an admin check identity by hand?
-- Does the 4-step onboarding keep its income and score steps now that the grade gates nothing?
+- Later: which documents prove identity and assets, if they are checked for real.
 - Do bidding rights expire?
 - Can admins set "who can see" separately from "who can bid", and which bid rules can they change?
 - Delivery.

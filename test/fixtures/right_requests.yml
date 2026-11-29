@@ -1,0 +1,2 @@
+# No sample requests. The file makes every test start with the table empty, so a request left
+# behind can't stop the users fixtures from loading.

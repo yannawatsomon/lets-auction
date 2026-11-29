@@ -18,8 +18,13 @@
     <% if current_user.nil? %>
       <div class="bidding-notice bidding-notice--warn">เข้าสู่ระบบก่อนเพื่อดูว่าคุณเข้าร่วมงานนี้ได้ไหม</div>
       <%= link_to "เข้าสู่ระบบ", new_accounts_session_path(return_to: request.fullpath), class: "bidding-btn bidding-btn--primary" %>
+    <% elsif current_user.admin? %>
+      <div class="bidding-notice bidding-notice--warn">บัญชีแอดมินไม่เข้าร่วมประมูล</div>
     <% elsif !@participant&.revoked? && !BuyerStanding.may_bid?(current_user) %>
-      <div class="bidding-notice bidding-notice--warn"><strong>ยังเข้าร่วมไม่ได้</strong> · <%= @ineligible.message %></div>
+      <div class="bidding-notice bidding-notice--warn">
+        <strong>ยังเข้าร่วมไม่ได้</strong> · <%= @ineligible.message %>
+        <%= link_to "ขอสิทธิ์ประมูล", accounts_rights_path %>
+      </div>
     <% elsif @participant&.registered? || @participant&.accepted? %>
       <div class="bidding-notice bidding-notice--ok"><strong>คุณเข้าร่วมงานนี้แล้ว</strong> · ยื่นราคาได้เมื่องานเริ่ม</div>
     <% elsif @participant&.invited? %>

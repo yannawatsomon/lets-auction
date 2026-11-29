@@ -1,6 +1,6 @@
 # User onboarding
 
-**Status:** Decided (2026-11-11), partly superseded (2026-11-28) · **Effort:** M · **Deadline risk:** Low — the pages decide nothing since 2026-11-29
+**Status:** Superseded (2026-11-29) · the pages and their code are removed
 
 ## Context
 
@@ -18,6 +18,13 @@ follows: bidding asks for the account's right.
 
 ## Decisions
 
+- **The 4-step onboarding is removed; nothing below describes the app any more.** What: the pages,
+  the score, the national ID handling and the mock answers are gone; a mock identity step and
+  right requests replace them. Why: the score decided nothing and the project is a class demo.
+  Trade-off: the work is only in git history. If a national ID is ever collected again, the PDPA
+  rules below apply to it. Alternative rejected: keeping the score as information for the admin.
+  Source: yannawatsomon in chat, 2026-11-29, see
+  [`product-direction.md`](product-direction.md).
 - **The old pages gate nothing and stay off the live site.** What: `/user-onboarding` opens to any
   signed-in non-admin in development and test and answers 404 in production, until identity and
   asset verification is built on tables. Why: sign-up is public, and the pages keep a national ID
