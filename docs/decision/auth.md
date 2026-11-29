@@ -34,7 +34,8 @@ a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
   Why: no email is sent in the first round. Trade-off: an account can be made with someone
   else's address. Alternative rejected: verification by email (no provider yet).
   Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
-- **Mock records about users exist only in development and test.** What:
+- ~~**Mock records about users exist only in development and test.**~~ **Superseded
+  (2026-11-29):** the last of them, the onboarding answers, were removed. Original: What:
   `OnboardingStore.available?` gates the mock onboarding answers. (The mock items it also gated
   went with the items table, and the income proofs with the bidding right.) Why: real accounts
   get ids from 1, the ids those records use, so a new user would inherit them. Trade-off: those
@@ -56,7 +57,14 @@ a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
   learn whether an address has an account, 10 tries an hour per IP. Alternative rejected: one
   vague message for every failure. Source: yannawatsomon approved the PR 3 plan in chat,
   2026-11-29.
-- **Granting or removing a right is done in the console and written to the audit log.** What:
+- **An admin grants a right in the web, from the user's request.** What: approving at
+  `/admin/accounts/right_requests` sets the right and writes audit rows naming the admin;
+  removing a right stays a console command with its own audit row. Why: granting is the everyday
+  action. Trade-off: removal still needs someone with console access. Alternative rejected: a
+  user admin page with both. Source: yannawatsomon approved the design and plan in chat,
+  2026-11-29.
+- ~~**Granting or removing a right is done in the console and written to the audit log.**~~
+  **Superseded (2026-11-29)** for granting, see the bullet above. Original: What:
   the commands in `ai/knowledge/accounts.md` add an `audit_logs` row. Why: there is no admin page
   for rights yet. Trade-off: the row is only written if the person runs both lines, and it names
   no actor. Alternative rejected: no record until the review pages exist.

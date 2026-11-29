@@ -12,9 +12,9 @@ can't clash with other milestones (catalog, selling, user onboarding, payment).
 |---|---|---|
 | URLs | `/bidding/...` (buyers), `/admin/bidding/...` (admins) | `/bidding/auctions/5`, `/admin/bidding/auctions/new` |
 | Route helpers | `bidding_*`, `admin_bidding_*` | `bidding_auction_path`, `admin_bidding_auction_lots_path` |
-| Controllers | `Bidding::`, `Admin::Bidding::` (base: `Admin::Bidding::BaseController`) | `Bidding::InvitationsController` |
+| Controllers | `Bidding::`, `Admin::Bidding::` (base: `Admin::Bidding::BaseController`, under the shared `Admin::BaseController`) | `Bidding::InvitationsController` |
 | Views | `app/views/bidding/`, `app/views/admin/bidding/` | |
-| Layouts | `bidding` (buyers), `bidding_admin` | `<body class="bidding">` |
+| Layouts | `bidding` (buyers), the shared `admin` layout for admin pages | `<body class="bidding">` |
 | CSS | `app/assets/stylesheets/bidding.css`; tokens `--bidding-*` on `.bidding`; classes `bidding-<block>`, `bidding-<block>--<modifier>`, `bidding-<block>__<part>` | `bidding-btn bidding-btn--primary` |
 | Helpers | `BiddingHelper`, methods `bidding_*` (Rails shares helpers across all views) | `bidding_baht(cents)`, `bidding_time(t)` |
 | Flash partial | `bidding/_flash` | |
