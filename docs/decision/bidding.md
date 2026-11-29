@@ -91,7 +91,7 @@ building anything new.
   developer machine (only while that machine runs); opening admin without a password. Source:
   @guy127 in chat, 2026-11-11 (option B).
 - **Orders are mock data for now.** What: bidding creates orders through an in-memory mock
-  (like `ProductOnboarding::Store`), not an `orders` table, until the payment milestone agrees
+  (like the other mock stores), not an `orders` table, until the payment milestone agrees
   the table. An order carries `lot_id`, `buyer_id`, `seller_id`, `amount_cents` (the bid),
   `rank`, `payment_due_at` and `status`; totals (premium, shipping, VAT) are the payment
   milestone's job (#45). Source: @guy127 in chat, 2026-11-11.

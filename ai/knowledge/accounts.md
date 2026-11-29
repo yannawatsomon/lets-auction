@@ -74,7 +74,9 @@ AuditLog.record!(action: "user.bidding_right_removed", entity: user)
 ```
 
 The selling right works the same way: use `selling_right_at` with the action
-`user.selling_right_granted` or `user.selling_right_removed`.
+`user.selling_right_granted` or `user.selling_right_removed`. It lets the person list items at
+`/selling` ([`selling.md`](selling.md)); without it their approved items are offered to no new
+auction.
 
 ### Limits
 
@@ -86,9 +88,9 @@ Behind Railway `request.remote_ip` is the proxy, so production reads the visitor
 
 ## Gotchas
 
-- Mock records about users (items, onboarding answers) exist only in development and test
-  (`MockData.available?`), because they point at the ids real accounts also get.
-- A user named by a bidding record can't be deleted (foreign keys).
+- Mock onboarding answers exist only in development and test (`OnboardingStore.available?`),
+  because they point at the ids real accounts also get.
+- A user named by a bidding record, or who has items, can't be deleted (foreign keys).
 - The `Started ... for <ip>` log lines still show the proxy. To check the limits count real
   visitors, look at `Session.last.ip_address` after logging in.
 - On another host, set `config.x.client_ip_header` to a header that host overwrites, or to `nil`.

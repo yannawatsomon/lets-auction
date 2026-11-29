@@ -35,12 +35,11 @@ a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
   else's address. Alternative rejected: verification by email (no provider yet).
   Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
 - **Mock records about users exist only in development and test.** What:
-  `MockData.available?` gates the mock items and onboarding answers (the income proofs went
-  with the bidding right). Why: real
-  accounts get ids from 1, the ids those records use, so a new user would inherit them.
-  Trade-off: the live site has no items to put in an auction until the items table lands.
-  Alternative rejected: starting real ids at 1000 (`db/schema.rb` does not keep a sequence
-  start, so a rebuilt database would collide silently).
+  `OnboardingStore.available?` gates the mock onboarding answers. (The mock items it also gated
+  went with the items table, and the income proofs with the bidding right.) Why: real accounts
+  get ids from 1, the ids those records use, so a new user would inherit them. Trade-off: those
+  pages can't be tried on the live site. Alternative rejected: starting real ids at 1000
+  (`db/schema.rb` does not keep a sequence start, so a rebuilt database would collide silently).
   Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
 - **Both mock demos on Railway end.** What: the `MOCK_BIDDING` and `MOCK_PRODUCT_ONBOARDING`
   switches are gone, and the product onboarding pages answer 404 in production. Why: real

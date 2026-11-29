@@ -42,6 +42,9 @@ The app needs a public URL. The owner already connected the repo to Railway.
 ## Rules / examples
 
 - The first production admin was created by hand in the service console (2026-11-29).
+- A failed check on `main` leaves the deployment SKIPPED, and Railway does not deploy it after
+  the check is rerun: choose "Deploy commit" on that entry (seen 2026-11-29,
+  `ai/knowledge/ci-package-mirror.md`). Check that a merge really deployed.
 - Secrets (`SECRET_KEY_BASE`, `APP_DATABASE_URL`, ...) are Railway variables, never committed.
   `config/master.key` is git-ignored and stays that way.
 - ~~Optional Railway variable `MOCK_PRODUCT_ONBOARDING=true` shows the mock product-onboarding
@@ -68,8 +71,10 @@ The app needs a public URL. The owner already connected the repo to Railway.
 - Database backups are off, and sign-up is public, so real data is already arriving. On 2026-11-29
   Railway's Backups tab asked for the Pro plan to create one. Upgrade, or dump the database by
   hand: not decided.
-- The `ACTIVE_RECORD_ENCRYPTION_*` variables are not set on the app service (2026-11-28); set them
-  before real bidding.
+- Items are real since the items table, so an admin can build a real auction. Before one is
+  scheduled the app service needs the three `ACTIVE_RECORD_ENCRYPTION_*` variables (not set on
+  2026-11-28; a bid fails without them) and `SOLID_QUEUE_IN_PUMA=1`, and the database needs
+  backups.
 - A second Railway project also deploys `main`. Its deployment failed after the PostgreSQL
   change (2026-11-29), probably because it has no `APP_DATABASE_URL`. Its owner should
   disconnect or delete it.

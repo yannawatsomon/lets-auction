@@ -4,7 +4,7 @@ Last verified: 2026-11-11
 ## Summary
 
 Everything the bidding milestone (#27–#37) adds to the web app is named `bidding`, so it
-can't clash with other milestones (catalog, product onboarding, user onboarding, payment).
+can't clash with other milestones (catalog, selling, user onboarding, payment).
 
 ## Details
 
@@ -42,7 +42,7 @@ edit catalog code.
 ## Gotchas
 
 - `application.css` (the generic `.topbar`, `.btn`, `.card`… from #28) and
-  `shared/_flash` / `ApplicationHelper#baht` are **shared**: product onboarding and payment build on them.
+  `shared/_flash` / `ApplicationHelper#baht` are **shared**: selling and payment build on them.
   Bidding pages no longer use them (they use `bidding.css`), but don't delete or rename them.
 
 - Propshaft's `stylesheet_link_tag :app` loads **every** file in `app/assets/stylesheets` on
