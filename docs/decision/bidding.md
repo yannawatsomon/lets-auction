@@ -92,6 +92,12 @@ building anything new.
   data only while it's on; turn it off when real auth lands. Alternative rejected: a tunnel to a
   developer machine (only while that machine runs); opening admin without a password. Source:
   @guy127 in chat, 2026-11-11 (option B).
+- **A winner pays their order with the mock QR.** What: `/payment?order=` for the buyer only;
+  confirming the QR marks the order paid before its deadline, and the lot and item sold. The fee
+  of 5%, delivery of 500 baht and VAT 7% are the sample page's numbers. Why: closes the flow with
+  what exists; the class demo moves no money. Trade-off: the buyer confirms their own payment.
+  Alternative rejected: an uploaded slip an admin checks (needs file storage that isn't chosen).
+  Source: yannawatsomon was told these choices and had the work continue, in chat, 2026-11-29.
 - **Offers and disqualifications are tables.** What: `orders` and `lot_disqualifications`, behind
   `Bidding::OrderStore`; the rules for who is offered a lot, at what amount and until when are
   unchanged. Why: a deploy during a payment window lost them and left the item in the auction.

@@ -8,6 +8,15 @@ screens. It has no gateway, no table and no real QR, because Milestone 1 pays by
 and has no gateway (`docs/decision/scope.md`), and the team adds no tables for now
 (`docs/decision/bidding.md`).
 
+## A winner's order (2026-11-29)
+
+`/payment?order=:id` shows the buyer their own order: the winning bid, the 5% buyer fee, delivery
+and VAT (`MockPaymentOrder.for`). `OrderCheckout` loads it through `Bidding::Checkout`: login
+needed, 404 for anyone else, and an order that isn't awaiting payment or is past its deadline goes
+back to the result page. The QR carries the order id; only the buyer can open, renew or confirm
+it. Confirming runs `Bidding::Checkout.pay!` under the QR store's lock (`confirm:`), so the QR is
+paid only if the order was settled. No money moves.
+
 ## Details
 
 - Picking "QR พร้อมเพย์" on `/payment` and submitting goes to `/payment/qr/:reference`. Other
@@ -31,7 +40,6 @@ and has no gateway (`docs/decision/scope.md`), and the team adds no tables for n
 - A server-made PDF with Thai fonts
 - Sending email
 - Storing payments and receipts in tables
-- Linking to bidding's orders (`orders`, through `Bidding::OrderStore`)
 
 ## References
 

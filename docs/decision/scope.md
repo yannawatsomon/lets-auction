@@ -42,7 +42,8 @@ draft gives them, and each bullet becomes Decided only when a collaborator confi
 - **Results need admin approval; winner pays within 48 hours.** What: if the winner doesn't pay
   or declines, the next rank is offered the lot at their own bid, as long as it is at or above
   the minimum price; if nobody is left the lot is unsold. Source: design draft, 2026-11-11.
-- **Payment by uploaded slip.** What: buyer uploads a transfer slip (cash only for pickup),
+- **Payment by uploaded slip.** *(Waiting since 2026-11-29: winners pay with a mock QR for now,
+  see `bidding.md`.)* What: buyer uploads a transfer slip (cash only for pickup),
   admin verifies it, the platform holds the money and records the payout to the seller.
   Trade-off: manual admin work per order. Alternative rejected: payment gateway (not in
   Milestone 1). Source: design draft, 2026-11-11.

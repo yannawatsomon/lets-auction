@@ -8,8 +8,9 @@ orders; payments are still mock. No mock record points at a user any more.
 
 **What exists:**
 
-- Payment (#55): one mock order, and QR payments and receipts in memory
-  ([`payment-qr-mockup.md`](payment-qr-mockup.md)).
+- Payment (#55): the sample order on `/payment` without `?order=`, made-up fee and delivery
+  numbers, and QR payments and receipts in memory
+  ([`payment-qr-mockup.md`](payment-qr-mockup.md)). The order a winner pays is real.
 
 **Gotchas:**
 
