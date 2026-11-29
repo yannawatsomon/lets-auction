@@ -1,3 +1,5 @@
+# Results (#36) over HTTP: hidden until approval, the admin's ranking, offers, declining and
+# the wording of those pages.
 require "test_helper"
 
 class BiddingResultsTest < ActionDispatch::IntegrationTest

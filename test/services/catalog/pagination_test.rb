@@ -1,3 +1,4 @@
+# Load-more counters: defaults, limits and invalid input.
 require "test_helper"
 
 class CatalogPaginationTest < ActiveSupport::TestCase

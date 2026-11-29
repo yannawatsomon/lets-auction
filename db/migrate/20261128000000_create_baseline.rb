@@ -1,5 +1,5 @@
 # Baseline for PostgreSQL: the five tables as the eight SQLite migrations left them
-# (docs/specs/2026-11-28-foundation-design.md). Production held no data worth keeping, so those
+# (ai/knowledge/database.md). Production held no data worth keeping, so those
 # migrations were replaced and no rows are moved. auction_id and bids.lot_id are bigint here, and
 # audit_logs.data is jsonb. Items and users are not tables yet, so their ids have no foreign key.
 class CreateBaseline < ActiveRecord::Migration[8.1]

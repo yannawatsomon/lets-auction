@@ -5,7 +5,7 @@
 ## Context
 
 `stack.md` lists the real-time mechanism as open. The design draft
-[`docs/design/milestone-1-api-and-database.md`](../design/milestone-1-api-and-database.md)
+`milestone-1-api-and-database.md` (removed 2026-11-30, in git history)
 needs live price updates for English lots and timed jobs (open auction, close lot, expire
 order, payment reminders). Its first version named BullMQ / pg-boss, which are Node.js
 libraries and conflict with `stack.md`. The Rails app already ships `solid_cable` and

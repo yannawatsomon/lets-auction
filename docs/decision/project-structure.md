@@ -8,7 +8,7 @@ The app grew milestone by milestone (catalog, payment, user onboarding, product 
 bidding) and each team picked its own layout for names, files and data. Nothing says where a new
 module goes or how modules may reach each other, and bidding is the only one with written
 naming rules (`ai/knowledge/bidding-conventions.md`). What exists today is in
-[`ai/knowledge/module-map.md`](../../ai/knowledge/module-map.md). This file proposes the rules;
+[`AGENTS.md`](../../AGENTS.md). This file proposes the rules;
 it is about how the code is laid out, not about anyone's agent workflow or tools.
 
 ## Decisions
@@ -35,23 +35,23 @@ does not follow them yet.
   match yet. Alternative rejected: renaming everything at once (a big PR that conflicts with
   every open branch); instead, rename a module when it is reworked.
 - **Modules reach each other only through a named seam.** What: one class or method per
-  direction, documented in the seams table of `module-map.md` (today `AuctionItems`,
-  `BuyerStanding`, `Bidding::CatalogFeed`). A module does not read another module's tables,
+  direction, documented in the seams table of `AGENTS.md` (today `AuctionItems`,
+  `BuyerStanding`, `Bidding::CatalogFeed`, `Bidding::Checkout`). A module does not read another module's tables,
   stores or private classes directly, and a seam returns only what the other side needs (the
   catalog feed never carries bid amounts). Why: the consumer changes in one place when the
   producer's mock data becomes a real table. Trade-off: one more small class per link.
   Alternative rejected: calling models across modules freely (what makes mock-data replacement
   touch every module).
-- **Shared platform code is listed, and changed with care.** What: the list in `module-map.md`
-  ("Shared platform"). A module may add to `application.css` or the shared helpers only if the
+- **Shared platform code is listed, and changed with care.** What: the shared parts named in
+  `AGENTS.md`. A module may add to `application.css` or the shared helpers only if the
   addition is generic; module-specific styles go in the module's own stylesheet and are scoped
   to it (Propshaft loads all stylesheets on every page). Why: one module's selector must not
   restyle another module's page.
-- **Mock data stays behind its seam and is listed.** What: every mock store is named in
-  `ai/knowledge/mock-data.md` with the step that replaces it. Why: the mock layer is temporary
+- **Mock data stays behind its seam and is listed.** What: every mock store says what it fakes
+  in its file header (the `Mock` slot) and is listed in `AGENTS.md`. Why: the mock layer is temporary
   and is the main coupling between modules today.
 - **Where things are written down.** What: the cross-module picture is
-  `ai/knowledge/module-map.md`; per-module naming and gotchas go in
+  `AGENTS.md`; per-module naming and gotchas go in
   `ai/knowledge/<module>-conventions.md`; choices with a reason go in `docs/decision/`. Update
   the map when a seam, URL prefix or layout is added or changed.
 

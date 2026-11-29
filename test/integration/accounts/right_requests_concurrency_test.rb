@@ -1,6 +1,6 @@
 # Requests and decisions arriving at the same moment, each on its own database connection (no
 # shared test transaction): PostgreSQL row locks and the unique index decide, and a right is
-# granted once (docs/specs/2026-11-29-rights-and-item-review-design.md).
+# granted once (docs/decision/product-direction.md).
 require "test_helper"
 
 class Accounts::RightRequestsConcurrencyTest < ActiveSupport::TestCase

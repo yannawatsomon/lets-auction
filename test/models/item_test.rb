@@ -1,4 +1,4 @@
-# The rules of an item (docs/decision/product-onboarding.md, foundation design PR 4): what it must
+# The rules of an item (docs/decision/product-onboarding.md): what it must
 # hold, who may own it and which status moves are allowed.
 require "test_helper"
 

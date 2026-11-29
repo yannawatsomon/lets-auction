@@ -1,6 +1,6 @@
 module Accounts
   # Asking for the bidding or selling right from the rights page
-  # (docs/specs/2026-11-29-rights-and-item-review-design.md).
+  # (docs/decision/product-direction.md).
   #
   # Connects: Accounts::RightRequests holds the rules and the messages.
   # Rules: only `kind` and `note` come from the form, and only as text; the account asking is

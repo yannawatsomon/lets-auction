@@ -1,3 +1,4 @@
+# Catalog filtering: combined filters, Thai time ranges and invalid values.
 require "test_helper"
 
 class CatalogFiltersTest < ActiveSupport::TestCase

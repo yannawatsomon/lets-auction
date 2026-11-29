@@ -1,4 +1,4 @@
-# Winners' orders and disqualifications as rows (docs/plans/2026-11-29-orders-table.md): they
+# Winners' orders and disqualifications as rows (ai/knowledge/bidding-bids.md): they
 # last, the database keeps one open order per lot, and an order closes once.
 require "test_helper"
 

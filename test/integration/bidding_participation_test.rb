@@ -1,3 +1,5 @@
+# Registering and invitations (#29): who may join, what they are told first, and other
+# people's invitations.
 require "test_helper"
 
 class BiddingParticipationTest < ActionDispatch::IntegrationTest

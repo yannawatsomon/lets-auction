@@ -8,7 +8,7 @@ and test in the `bidding` milestone (#28–#37) depends on these answers
 The `bidding` milestone covers both auction types from `scope.md`: first-price sealed bid and
 invite-only English. Two sources describe bidding and disagree on several points:
 
-- **Design draft**: [`docs/design/milestone-1-api-and-database.md`](../design/milestone-1-api-and-database.md)
+- **Design draft**: `milestone-1-api-and-database.md` (removed 2026-11-30, in git history)
   (2026-11-11).
 - **SPEC**: a product spec (`SPEC.md` + `CLAUDE.md`) from a design session and team workshop
   (Nov 2026), shared by @guy127. It is not in the repo. It was written for a Go backend, so its

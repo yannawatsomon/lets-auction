@@ -1,6 +1,6 @@
 # Sample accounts for development and test only (public repo: fake people, no passwords).
-# db/seeds.rb and test/fixtures/users.yml both read this list. The ids are the ones the remaining
-# mock data refers to (db/mock/*.yml), so keep them. Rights mirror the old mock roles.
+# db/seeds.rb and test/fixtures/users.yml both read this list. Tests and the sample items refer
+# to these ids, so keep them.
 - { key: admin_a,  id: 1,  email: admin-a@example.test,  display_name: "แอดมิน A",    admin: true,  bidding_right: false, selling_right: false }
 - { key: admin_b,  id: 2,  email: admin-b@example.test,  display_name: "แอดมิน B",    admin: true,  bidding_right: false, selling_right: false }
 - { key: seller_a, id: 11, email: seller-a@example.test, display_name: "ผู้ขาย S-08",  admin: false, bidding_right: false, selling_right: true }

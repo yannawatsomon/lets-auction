@@ -1,3 +1,4 @@
+# Opening and closing (#35): statuses, ranking, ties, unsold lots and running twice.
 require "test_helper"
 
 class Bidding::CloseAuctionTest < ActiveSupport::TestCase

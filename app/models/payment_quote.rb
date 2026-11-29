@@ -1,3 +1,8 @@
+# The amounts of one order, in satang (#45): winning bid, buyer premium and, for courier
+# delivery, the fee; then VAT 7%.
+#
+# Connects: built by MockPaymentOrder#quote for the payment page, the QR and the receipt.
+# Rules: computed on the server only, from the order and never from the request.
 class PaymentQuote
   VAT_PERCENT = 7
   DELIVERY_METHODS = %w[self_pickup shipping].freeze

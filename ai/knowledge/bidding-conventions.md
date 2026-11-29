@@ -1,5 +1,5 @@
 # Bidding milestone: names and boundaries
-Last verified: 2026-11-11
+Last verified: 2026-11-30
 
 ## Summary
 
@@ -50,4 +50,4 @@ returns the newest 500 auction lots with `id`, `name`, `category`, `auction_type
 
 ## References
 
-- `docs/decision/bidding.md`, `ai/knowledge/accounts.md`, `ai/knowledge/mock-data.md`
+- `docs/decision/bidding.md`, `ai/knowledge/accounts.md`

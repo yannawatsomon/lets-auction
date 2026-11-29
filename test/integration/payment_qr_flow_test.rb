@@ -1,3 +1,4 @@
+# The mock QR payment (#55): the QR, the simulated webhook, failures, renewal and the receipt.
 require "test_helper"
 
 class PaymentQrFlowTest < ActionDispatch::IntegrationTest

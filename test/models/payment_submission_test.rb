@@ -1,3 +1,4 @@
+# What the payment form accepts.
 require "test_helper"
 
 class PaymentSubmissionTest < ActiveSupport::TestCase

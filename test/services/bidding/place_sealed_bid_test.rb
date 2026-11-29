@@ -1,3 +1,4 @@
+# Rules of a sealed bid (#31): one per buyer, idempotency, rights and no amount in logs.
 require "test_helper"
 
 class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase

@@ -80,7 +80,7 @@ earlier choices in [`user-onboarding.md`](user-onboarding.md), [`bidding.md`](bi
 ## Decisions — the class demo (confirmed 2026-11-29)
 
 All from yannawatsomon in chat, 2026-11-29, with the design
-[`2026-11-29-rights-and-item-review-design.md`](../specs/2026-11-29-rights-and-item-review-design.md).
+`2026-11-29-rights-and-item-review-design.md` (removed 2026-11-30, in git history).
 
 - **lets-auction is coursework: the simplest flow that works from end to end comes first.** What:
   detail, such as real identity checks, is added later. Why: the app is for a class and has no

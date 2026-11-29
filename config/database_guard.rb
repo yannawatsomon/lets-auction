@@ -1,5 +1,5 @@
 # Stops development and test from using a database they could erase or that belongs to someone
-# else (docs/specs/2026-11-28-foundation-design.md).
+# else (ai/knowledge/database.md).
 #
 # Connects: config/initializers/database_guard.rb calls it while Rails starts. It judges the URLs
 #   config/database.yml reads. Plain Ruby, loaded with require (outside autoload) so it can run

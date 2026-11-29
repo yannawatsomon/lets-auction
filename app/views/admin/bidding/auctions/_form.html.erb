@@ -1,3 +1,4 @@
+<%# An auction's details, for new and edit. Only a draft may be changed (Auction). %>
 <%= form_with model: [:admin, :bidding, auction], class: "bidding-card" do |f| %>
   <h2>ข้อมูลงาน</h2>
   <% if auction.errors[:base].any? %><div class="bidding-flash bidding-flash--alert" role="alert"><%= auction.errors[:base].to_sentence %></div><% end %>

@@ -9,5 +9,5 @@ Rails.application.config.filter_parameters += [
   :national_id, # Thai national ID: nothing asks for one now; kept in case it returns
   :amount, # sealed bid amounts must never reach the logs (docs/decision/bidding.md)
   :contact_channel, # a seller's phone or account name (docs/decision/product-onboarding.md)
-  :full_name, :phone # the identity step (docs/specs/2026-11-29-rights-and-item-review-design.md)
+  :full_name, :phone # the identity step (docs/decision/product-direction.md)
 ]

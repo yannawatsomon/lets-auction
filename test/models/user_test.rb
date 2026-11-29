@@ -1,4 +1,4 @@
-# An account (docs/specs/2026-11-28-foundation-design.md, PR 2): how an email is stored, which
+# An account (docs/decision/auth.md, PR 2): how an email is stored, which
 # timestamps answer which rights it holds, and what a password change does to open sessions.
 require "test_helper"
 

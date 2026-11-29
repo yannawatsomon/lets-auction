@@ -1,21 +1,25 @@
 # Product onboarding (seller lists a product, admin verifies it)
 
+> **Partly superseded (2026-11-29):** items are a database table with one form at `/selling` and
+> an admin review at `/admin/selling/items`; there are no files yet. The code names and mock data
+> below no longer exist. How it works now: `ai/knowledge/selling.md`.
+
 **Status:** Decided (2026-11-25) · **Effort:** M · **Deadline risk:** High — issues #48 to #54
 of the `product onboarding` milestone build on these answers
 
 ## Context
 
 A seller lists a product and an admin verifies it before it can go into an auction. The flow is
-described in [`docs/design/product-onboarding-flow.md`](../design/product-onboarding-flow.md)
+described in `product-onboarding-flow.md` (removed 2026-11-30, in git history)
 (draft) and builds on [`scope.md`](scope.md) and the Milestone 1 design draft
-[`docs/design/milestone-1-api-and-database.md`](../design/milestone-1-api-and-database.md).
+`milestone-1-api-and-database.md` (removed 2026-11-30, in git history).
 The flow doc leaves ten questions open; this file answers them. Every bullet under
 **Decisions** was confirmed as written by @guy127 on 2026-11-25 (issue #47), including the video
 limit of 2 over the team's UI sketch (1). The limits and file rules are already in the mock code
 on `main`: `ProductOnboarding::Item::MEDIA_LIMITS` (`app/models/product_onboarding/item.rb`) and
 `ProductOnboarding::UploadPolicy::LIMITS` (`app/models/product_onboarding/upload_policy.rb`); the
 remaining bullets describe the real implementation that replaces the mock (#48 to #54). Tracking
-issue: #47. Implementation plan: [`docs/plans/2026-11-11-product-onboarding.md`](../plans/2026-11-11-product-onboarding.md).
+issue: #47. Implementation plan: `2026-11-11-product-onboarding.md` (removed 2026-11-30, in git history).
 
 Not decided here (owned elsewhere): money as integer satang → `bidding.md`; auth and roles →
 `auth.md`; database (Postgres vs SQLite) → `stack.md`, `deployment.md`; Rails views vs a separate
@@ -62,7 +66,7 @@ client → `stack.md`.
   ~~**Product data runs on mock data until the structure between milestones is agreed.**~~ What:
   `ProductOnboarding::Item`, `Review` and `Store` are plain Ruby objects seeded from
   `db/mock/product_items.yml`, with no migrations and no `db/schema.rb` change, following the
-  `MockData` pattern already on `main` (`ai/knowledge/mock-data.md`). Public methods mirror
+  `MockData` pattern already on `main` (`mock-data.md` (removed 2026-11-30, in git history)). Public methods mirror
   what the real model will offer, so an ActiveRecord model can replace them in one place. Why:
   several milestones are building at once and each schema change conflicts with the others
   (`db/schema.rb`), while the users, auth and database decisions are still open. Trade-off:
@@ -84,7 +88,7 @@ client → `stack.md`.
   redeploy, no real files stored, no rate limit); turn the variable off once real auth lands.
   Alternative rejected: reusing the full mock login in production (it would let anyone open the
   admin pages and write real auction rows). Supersedes the "do not add an env-var switch" note
-  in `ai/knowledge/mock-data.md` for this one flag. Source: requested by yannawatsomon in chat,
+  in `mock-data.md` (removed 2026-11-30, in git history) for this one flag. Source: requested by yannawatsomon in chat,
   2026-11-11.
 - **Files go through Rails' built-in Active Storage with direct upload.** What: `POST
   /uploads` validates kind, type and size, then returns a signed upload URL; the item stores an
@@ -144,7 +148,7 @@ All approved by yannawatsomon with the PR 4 plan in chat, 2026-11-29.
 ## Decisions — review in the admin pages (confirmed 2026-11-29)
 
 From the design approved by yannawatsomon in chat, 2026-11-29
-([`2026-11-29-rights-and-item-review-design.md`](../specs/2026-11-29-rights-and-item-review-design.md)).
+(`2026-11-29-rights-and-item-review-design.md` (removed 2026-11-30, in git history)).
 
 - **Items are reviewed at `/admin/selling/items`, and each decision is kept.** What: approve,
   reject or request information, with a note for the last two, in `item_reviews`; a decision from

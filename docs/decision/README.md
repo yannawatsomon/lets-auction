@@ -6,6 +6,9 @@ contradicts a Decided entry, update or supersede that entry in the same PR. Temp
 
 Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves a topic to Decided.
 
+Finished plans, specs, early design drafts and the first catalog requirement were removed on
+2026-11-30. Where a file here names one, find it in git history before that date.
+
 ## Index
 
 | Topic | File | Status | Summary |
@@ -14,10 +17,9 @@ Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves
 | Repo & collaboration | [repo-and-collaboration.md](repo-and-collaboration.md) | Decided | Public GitHub repo, PR flow on `main` via rulesets (PR + CI required, 0 approvals); branches `<handle>-<type>-[<issue>-]<detail>` (CI-checked), short-lived; the lead's own PRs may auto-merge (2026-11-29) |
 | AI agent hub | [ai-agent-hub.md](ai-agent-hub.md) | Decided | `AGENTS.md` entry point (hard rules + read-first pages) + `ai/` hub; agents read `project.md` and `changelog.md` (Thai) first; tool files only point back; 3 own skills (`code-comments` applies to every agent), no vendored third-party skills |
 | Agent boundaries | [agent-boundaries.md](agent-boundaries.md) | Decided | Agents never force-push, delete remote branches or push to `main`; Railway/GitHub settings, secrets and merges only when asked; everything else is each person's own choice; enforced via `.claude/settings.json` (Claude Code) |
-| Project structure | [project-structure.md](project-structure.md) | Decided | Modules `accounts`, `selling`, `catalog`, `bidding`, `payments`, `admin`; one name per module; models hold tables, services hold rules; named seams between modules. Current map: `ai/knowledge/module-map.md` |
+| Project structure | [project-structure.md](project-structure.md) | Decided | Modules `accounts`, `selling`, `catalog`, `bidding`, `payments`, `admin`; one name per module; models hold tables, services hold rules; named seams between modules. Current map: `AGENTS.md` |
 | Stack | [stack.md](stack.md) | Decided | Ruby on Rails 8.1 with Hotwire, PostgreSQL, GitHub Actions CI |
 | Deployment | [deployment.md](deployment.md) | Decided | Railway (Singapore), auto-deploy from `main`, one PostgreSQL service, HTTPS only; backups off (creating them needs Railway's Pro plan) |
-| Scope | — | Open | What lets-auction must do |
 | Product catalog | [product-catalog.md](product-catalog.md) | Open | ข้อกำหนด Catalog การเชื่อมข้อมูลประมูล และข้อเสนอที่รอยืนยัน (#38, #63) |
 | Scope | [scope.md](scope.md) | Open | Milestone 1 rules proposed: sealed + invite-only English auctions, admin-approved results, slip payments |
 | Bidding | [bidding.md](bidding.md) | Decided | Satang `bigint` (`.00` auto-added on input), no bid count on bidder pages for sealed lots until published, encrypted bid amounts in a `text` column (no nonce), English lots end on time (no extensions), next rank pays if the winner doesn't, orders are mock for now, no new tables for now (mockup first), no deposit/KYC, no separate auditor (admins do all checking), no two-admin reveal or commitment hash, server time only, append-only bids, idempotency key required, DB-enforced one-bid-per-lot (sealed), row-lock + CAS concurrency (English), ranking by highest bid only (#27); the bidding right is asked on joining and on each bid, no grade stored (2026-11-29) |
@@ -47,11 +49,8 @@ Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves
 ## Open questions
 
 - ยืนยันหมวดหมู่ ตัวกรองวันเวลา สิทธิ์และกรณีพิเศษ การโหลดและอัปเดตรายการ และการจัดอันดับ Highlights → [product-catalog.md](product-catalog.md).
-- Demo audience, design reference, identity and asset documents, file storage, team rules during
-  the rework → `product-direction.md`. The rest of Milestone 1 scope → `scope.md` (proposed).
-- Language: the design drafts in `docs/design/` (Milestone 1 API and database, user
-  onboarding) are kept in Thai at the author's request (2026-11-11), against "Files in
-  English". Allow Thai for design docs, or translate later?
+- Demo audience, a design reference for pages beyond the catalog, identity and asset documents,
+  file storage, team rules → `product-direction.md`. The rest of Milestone 1 scope → `scope.md` (proposed).
 - Which license? (public repo)
 - Who reviews? (CODEOWNERS not set yet)
 - Set the ruleset admin bypass to "for pull requests only" (owner only), so an agent on an admin login can't push to `main` → `agent-boundaries.md`.

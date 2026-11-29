@@ -7,9 +7,9 @@ Ruby on Rails app, deployed to Railway from `main`. Continues the earlier `we-au
 
 ## Status
 
-Early; most features run on mock data. The foundation is being reworked (2026-11-28): see
-[`ai/context/changelog.md`](ai/context/changelog.md) and
-[`docs/decision/`](docs/decision/README.md).
+Live at <https://lets-auction-production.up.railway.app/>. Accounts, selling, auctions, bidding,
+results and the catalog run on real data; identity checks and payment are mock. What is done and
+what is next: [`AGENTS.md`](AGENTS.md).
 
 ## Run it
 
@@ -34,13 +34,13 @@ Open http://localhost:3000. **Merging to `main` deploys to production on Railway
 
 1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md).
 2. Read the decision log: [`docs/decision/README.md`](docs/decision/README.md).
-3. Using an AI agent? It should start at [`AGENTS.md`](AGENTS.md) (a few hard rules only).
-   Shared knowledge and context live in [`ai/`](ai/README.md).
+3. New here, or using an AI agent? Start at [`AGENTS.md`](AGENTS.md). Shared knowledge and
+   context live in [`ai/`](ai/README.md).
 
 ## Repo map
 
 ```
-AGENTS.md          entry point for all AI agents
+AGENTS.md          start here: state, how modules connect, rules
 CLAUDE.md          Claude Code (imports AGENTS.md)
 ai/                shared context, knowledge, playbooks
 docs/decision/     decision log (what + why)

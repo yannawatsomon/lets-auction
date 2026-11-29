@@ -1,5 +1,5 @@
 # One account asking for the bidding or selling right
-# (docs/specs/2026-11-29-rights-and-item-review-design.md).
+# (docs/decision/product-direction.md).
 #
 # Connects: belongs to the asking User and to the admin who decided. Written only through
 #   Accounts::RightRequests, which holds the rules; read by the rights page and the admin queue.

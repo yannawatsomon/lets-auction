@@ -1,4 +1,4 @@
-# The admin's item review pages (docs/specs/2026-11-29-rights-and-item-review-design.md): who
+# The admin's item review pages (docs/decision/product-direction.md): who
 # reaches them, what they show and what each decision does.
 require "test_helper"
 

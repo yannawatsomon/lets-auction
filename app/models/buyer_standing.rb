@@ -1,5 +1,5 @@
-# Who may bid (docs/decision/product-direction.md): the account holds the bidding right. The one
-# place bidding asks, so identity and asset verification (foundation step 2) changes only this.
+# Who may bid (docs/decision/product-direction.md): the account holds the bidding right. The
+# one place bidding asks, so a change to who may bid changes only this.
 #
 # Connects: AuctionParticipant, Bidding::PlaceSealedBid, Bidding::PlaceEnglishBid, the bidding
 #   pages and layout; reads User#bidding_right?.

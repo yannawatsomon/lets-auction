@@ -1,4 +1,4 @@
-# The home page stage and the catalog header (docs/plans/2026-11-29-home-stage.md). What the
+# The home page stage and the catalog header (docs/decision/product-catalog.md). What the
 # highlights select is tested in catalog_highlights_test.rb.
 require "test_helper"
 

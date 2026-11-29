@@ -1,7 +1,7 @@
 # MOCK QR payment flow for #55 (MockQrPaymentStore). No gateway: the "simulate" action stands in
 # for the gateway webhook so the team can see every state of the QR and receipt modals.
 # A QR that pays a winner's order opens only for its buyer, and confirming it settles the order
-# (docs/plans/2026-11-29-winner-payment.md).
+# (ai/knowledge/payment-qr-mockup.md).
 class PaymentQrsController < ApplicationController
   include OrderCheckout
 

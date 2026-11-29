@@ -1,5 +1,5 @@
 # The payment page, its live quote and the choice of method (#45). With ?order= it is a winner's
-# own order (docs/plans/2026-11-29-winner-payment.md); without, the public sample.
+# own order (ai/knowledge/payment-qr-mockup.md); without, the public sample.
 #
 # Connects: OrderCheckout loads the order; a QR choice makes a MockQrPaymentStore payment.
 # Rules: amounts come from the order, never the request.

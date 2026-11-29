@@ -1,5 +1,5 @@
 # Asking for the bidding or selling right and deciding on it
-# (docs/specs/2026-11-29-rights-and-item-review-design.md): who may ask, who may decide and what a
+# (docs/decision/product-direction.md): who may ask, who may decide and what a
 # decision writes.
 require "test_helper"
 

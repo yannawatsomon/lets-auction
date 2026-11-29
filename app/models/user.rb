@@ -1,4 +1,4 @@
-# One account (docs/specs/2026-11-28-foundation-design.md, PR 2; docs/decision/auth.md).
+# One account (docs/decision/auth.md, PR 2; docs/decision/auth.md).
 #
 # Connects: has many Session rows (one per logged-in browser), the Item rows it sells and its
 #   RightRequest rows. Bidding and selling code asks admin?, bidding_right? and selling_right?.

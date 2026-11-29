@@ -1,5 +1,5 @@
 /* The home page and /catalog: header, stage, filters and sections
-   (docs/plans/2026-11-29-home-stage.md). Everything is scoped to the catalog; other modules keep
+   (docs/decision/product-catalog.md). Everything is scoped to the catalog; other modules keep
    the look in application.css. */
 .catalog-preview {
   --ink: #1a1a1a; --charcoal: #37352f; --slate: #5d5b54;

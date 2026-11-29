@@ -5,7 +5,7 @@
 ## Context
 
 `stack.md` lists the auth approach as open. The design draft
-[`docs/design/milestone-1-api-and-database.md`](../design/milestone-1-api-and-database.md)
+`milestone-1-api-and-database.md` (removed 2026-11-30, in git history)
 proposes JWT. The right choice depends on the frontend approach (also open in `stack.md`):
 a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
 

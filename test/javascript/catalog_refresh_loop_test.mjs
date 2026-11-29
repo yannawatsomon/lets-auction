@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { CatalogRefreshLoop } from "../../app/javascript/lib/catalog_refresh_loop.js"
 
+// The catalog refresh timing: every 30 seconds, never overlapping, and it stops cleanly.
 function scheduler() {
   let sequence = 0
   const tasks = new Map()

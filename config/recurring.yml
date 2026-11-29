@@ -1,14 +1,4 @@
-# examples:
-#   periodic_cleanup:
-#     class: CleanSoftDeletedRecordsJob
-#     queue: background
-#     args: [ 1000, { batch_size: 500 } ]
-#     schedule: every hour
-#   periodic_cleanup_with_command:
-#     command: "SoftDeletedRecord.due.delete_all"
-#     priority: 2
-#     schedule: at 5am every day
-
+# Jobs Solid Queue runs on a schedule. They need SOLID_QUEUE_IN_PUMA (config/puma.rb).
 production:
   # Bidding (#35): opens/closes auctions whose time has come if a scheduled job was lost.
   bidding_auction_sweep:

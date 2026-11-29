@@ -1,4 +1,4 @@
-/* Catalog cards, grid and detail dialog (docs/plans/2026-11-29-home-stage.md). Colours come from
+/* Catalog cards, grid and detail dialog (docs/decision/product-catalog.md). Colours come from
    the tokens on .catalog-preview in catalog_preview.css. The overview shows one row: three cards,
    two on a tablet, one on a phone (docs/decision/product-catalog.md). */
 .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }

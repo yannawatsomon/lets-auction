@@ -1,5 +1,5 @@
 # Requests for the bidding or selling right, decided by an admin
-# (docs/specs/2026-11-29-rights-and-item-review-design.md). A new table; rights already granted are
+# (docs/decision/product-direction.md). A new table; rights already granted are
 # untouched. The column is "kind" because "right" is a reserved word in SQL. The checks keep a
 # console edit from storing half a decision.
 class CreateRightRequests < ActiveRecord::Migration[8.1]

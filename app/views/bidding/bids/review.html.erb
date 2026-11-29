@@ -1,3 +1,5 @@
+<%# The last check before a sealed bid, which can't be changed afterwards. Nothing is saved until
+    this form is sent (Bidding::BidsController#review). %>
 <% content_for :title, "ยืนยันการยื่นซอง" %>
 <%= link_to "← กลับไปแก้ราคา", bidding_lot_path(@lot), class: "bidding-btn bidding-btn--link" %>
 <%= form_with url: bidding_lot_bids_path(@lot), method: :post, class: "bidding-card bidding-card--confirm", data: { turbo: false } do %>

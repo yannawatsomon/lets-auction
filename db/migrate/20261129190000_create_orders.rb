@@ -1,4 +1,4 @@
-# Winners' orders and the bidders an admin took out of a lot (docs/plans/2026-11-29-orders-table.md),
+# Winners' orders and the bidders an admin took out of a lot (ai/knowledge/bidding-bids.md),
 # which lived in memory and were lost on every restart. Two new tables; nothing existing changes.
 # The unique indexes keep one order per bidder and one open or paid order per lot.
 class CreateOrders < ActiveRecord::Migration[8.1]

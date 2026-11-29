@@ -1,3 +1,4 @@
+# Rules of an English bid (#32), including simultaneous and repeated requests.
 require "test_helper"
 
 class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase

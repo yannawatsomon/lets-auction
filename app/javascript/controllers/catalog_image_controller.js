@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Shows a catalog card's drawing when its photo is missing or fails to load (catalog/_card).
 export default class extends Controller {
   static targets = ["image", "placeholder"]
 

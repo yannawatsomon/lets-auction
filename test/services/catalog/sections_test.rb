@@ -1,3 +1,4 @@
+# Splitting lots into ongoing, upcoming and ended by server time.
 require "test_helper"
 
 class CatalogSectionsTest < ActiveSupport::TestCase

@@ -1,4 +1,4 @@
-# How long a login lasts (docs/plans/2026-11-29-accounts-login.md: 14 days).
+# How long a login lasts (docs/decision/auth.md: 14 days).
 require "test_helper"
 
 class SessionTest < ActiveSupport::TestCase

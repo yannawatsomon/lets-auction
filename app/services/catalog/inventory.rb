@@ -1,4 +1,4 @@
-# Where the catalog gets its lots (docs/plans/2026-11-29-catalog-real-auctions.md): the lots of
+# Where the catalog gets its lots (ai/knowledge/catalog.md): the lots of
 # real auctions, through bidding's public feed.
 #
 # Connects: CatalogPage calls it; Bidding::CatalogFeed decides what the viewer may see. Tests of

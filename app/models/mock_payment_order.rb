@@ -1,4 +1,4 @@
-# The order a payment page shows (#45, docs/plans/2026-11-29-winner-payment.md): the public sample,
+# The order a payment page shows (#45, ai/knowledge/payment-qr-mockup.md): the public sample,
 # or a winner's own order with the same sample fee, delivery and pickup details.
 #
 # Connects: built by OrderCheckout from Bidding::Checkout facts; quoted by PaymentQuote.

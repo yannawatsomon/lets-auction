@@ -1,3 +1,4 @@
+# Sealed bidding over HTTP (#31): review then confirm, one bid, secrecy and log filtering.
 require "test_helper"
 
 class BiddingSealedBidTest < ActionDispatch::IntegrationTest

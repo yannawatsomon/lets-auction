@@ -1,4 +1,4 @@
-# An admin's decision on an item (docs/specs/2026-11-29-rights-and-item-review-design.md): who may
+# An admin's decision on an item (docs/decision/product-direction.md): who may
 # decide, on what, and what a decision writes.
 require "test_helper"
 

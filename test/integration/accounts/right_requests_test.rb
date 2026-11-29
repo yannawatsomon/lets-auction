@@ -1,4 +1,4 @@
-# A user's rights page and asking from it (docs/specs/2026-11-29-rights-and-item-review-design.md):
+# A user's rights page and asking from it (docs/decision/product-direction.md):
 # what each right shows, what a request stores and what a request can't change.
 require "test_helper"
 

@@ -1,5 +1,5 @@
 # Keeps development and test runs away from the wrong database: preparing the test database
-# erases it (docs/specs/2026-11-28-foundation-design.md). Covers config/database_guard.rb.
+# erases it (ai/knowledge/database.md). Covers config/database_guard.rb.
 require "test_helper"
 require Rails.root.join("config/database_guard").to_s
 

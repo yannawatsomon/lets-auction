@@ -1,4 +1,4 @@
-# Which order a payment page is about (docs/plans/2026-11-29-winner-payment.md): the logged-in
+# Which order a payment page is about (ai/knowledge/payment-qr-mockup.md): the logged-in
 # buyer's own order, or the public sample when none is named.
 #
 # Connects: PaymentsController and PaymentQrsController. Reads bidding through Bidding::Checkout.

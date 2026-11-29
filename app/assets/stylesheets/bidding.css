@@ -100,7 +100,7 @@ form.bidding-inline { display: inline; }
 .bidding-flash--notice { background: var(--bidding-ok-bg); color: var(--bidding-ok); }
 .bidding-flash--alert { background: var(--bidding-bad-bg); color: var(--bidding-bad); }
 
-/* Tell buyers whether they can join before they press anything (SPEC UX). */
+/* Tell buyers whether they can join before they press anything. */
 .bidding-notice { border-radius: 10px; padding: 14px 16px; font-size: 15px; line-height: 1.6; }
 .bidding-notice--ok { background: var(--bidding-ok-bg); color: var(--bidding-ok); }
 .bidding-notice--warn { background: var(--bidding-warn-bg); color: var(--bidding-warn); }

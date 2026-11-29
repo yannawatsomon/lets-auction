@@ -1,3 +1,5 @@
+# Searching the catalog end to end: filters carried to /catalog, exact opening and closing
+# times, and unsafe input.
 require "test_helper"
 
 class CatalogFlowTest < ActionDispatch::IntegrationTest

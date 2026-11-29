@@ -1,3 +1,4 @@
+# The sample order of the payment page and its quote.
 require "test_helper"
 
 class MockPaymentOrderTest < ActiveSupport::TestCase

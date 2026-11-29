@@ -1,4 +1,4 @@
-# What the public catalog lists (docs/plans/2026-11-29-catalog-real-auctions.md): the lots of real
+# What the public catalog lists (ai/knowledge/catalog.md): the lots of real
 # auctions, to the people who may see them, and nothing about bids or sellers.
 require "test_helper"
 

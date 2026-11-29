@@ -18,7 +18,7 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
 
 ## Gotchas
 
-- **Production needs three Railway variables before bidding goes live:**
+- **Production needs three Railway variables** (set on the live site since 2026-11-29):
   `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`,
   `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` (generate with `bin/rails db:encryption:init`).
   Without them saving a bid raises. A human sets them (agents don't touch Railway). Losing or
@@ -31,8 +31,8 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
   The app's database role should also get no `UPDATE`/`DELETE` on `bids`. That is not set up (the
   app connects as the PostgreSQL superuser), and a trigger would be lost by `schema.rb`, so the
   rule is model-only for now.
-- `created_at` is written by Rails with microseconds (precision 6). The design draft makes
-  `clock_timestamp()` the column default; that is not done.
+- `created_at` is written by Rails with microseconds (precision 6), not by a
+  `clock_timestamp()` column default.
 - No SQL `ORDER BY amount`: the ciphertext sorts randomly. Always rank with `Bid.ranking`.
 
 ## Placing a sealed bid (#31)
@@ -166,4 +166,4 @@ national IDs or slips.
 
 ## References
 
-- `app/models/bid.rb`, `db/migrate/20261111100000_create_bids.rb`, `test/models/bid_test.rb`
+- `app/models/bid.rb`, the `bids` table in `db/schema.rb`, `test/models/bid_test.rb`

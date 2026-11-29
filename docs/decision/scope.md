@@ -5,7 +5,7 @@
 ## Context
 
 What Milestone 1 must do. The rules below come from the design draft
-[`docs/design/milestone-1-api-and-database.md`](../design/milestone-1-api-and-database.md)
+`milestone-1-api-and-database.md` (removed 2026-11-30, in git history)
 (2026-11-11). They are **proposals**: Why / Trade-off / Alternative are filled in where the
 draft gives them, and each bullet becomes Decided only when a collaborator confirms it in a PR.
 
@@ -59,7 +59,7 @@ draft gives them, and each bullet becomes Decided only when a collaborator confi
   Decided 2026-11-25). The API enforces the counts. Why: the draft already caps images at 5; a minimum of 1 means buyers and the admin
   always have something to look at. Trade-off: a seller with only a video or a document cannot
   list. Source: onboarding flow draft
-  [`docs/design/product-onboarding-flow.md`](../design/product-onboarding-flow.md), 2026-11-11
+  `product-onboarding-flow.md` (removed 2026-11-30, in git history), 2026-11-11
   (the 5-image cap is from the Milestone 1 design draft; the video cap and image minimum are new).
   File formats, sizes, documents and the rest of the onboarding rules are proposed in
   [`product-onboarding.md`](product-onboarding.md).

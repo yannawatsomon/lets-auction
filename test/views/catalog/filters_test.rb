@@ -1,3 +1,4 @@
+# The filter form: its GET fields, errors and escaping.
 require "test_helper"
 
 class CatalogFilterFormTest < ActionView::TestCase

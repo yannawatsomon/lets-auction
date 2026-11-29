@@ -1,3 +1,4 @@
+# The home page shows one row per status, and "see more" keeps the filters.
 require "test_helper"
 
 class CatalogOverviewTest < ActionDispatch::IntegrationTest

@@ -1,3 +1,4 @@
+# The English live room and bid history (#34): masked bidders, paging and who may see them.
 require "test_helper"
 
 class BiddingLiveRoomTest < ActionDispatch::IntegrationTest

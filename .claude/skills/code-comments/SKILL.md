@@ -23,14 +23,13 @@ Put it above the class, module, controller or view. Use the slots that apply, in
 | Mock | What is fake or temporary, and what replaces it? | It uses mock or in-memory data |
 
 ```ruby
-# Where bidding gets its products (docs/decision/bidding.md, #28).
+# The one place bidding reads items from (docs/decision/project-structure.md).
 #
-# Connects: reads ProductOnboarding::Store first (ids 201+), then bidding's YAML demo items.
-#   Used by the admin auction pages, AuctionLot#item and the bidding services.
-# Rules: bidding offers only approved items. Scheduling an auction moves a store item to
-#   in_auction; cancel or unsold moves it back; a sale marks it sold.
-# Mock: in memory, lost on restart. Replace with Item queries (ai/knowledge/mock-data.md).
-class AuctionItems
+# Connects: Item. Used by Auction, AuctionLot#item, the admin auction pages and the bidding
+#   services.
+# Rules: only an approved item whose seller still holds the selling right is offered. Scheduling
+#   moves it to in_auction; cancel or unsold moves it back; payment marks it sold.
+module AuctionItems
 ```
 
 A short file needs only the purpose line.
