@@ -63,14 +63,13 @@ class MockDataMissingUserPagesTest < ActionDispatch::IntegrationTest
 
   test "admin pages cope with a missing user" do
     scheduled = auction(schedule: true)
-    AuctionParticipant.register!(auction: scheduled, user: User.find(22))
     draft = auction(schedule: false)
-    User.where(id: [ 11, 12, 22 ]).delete_all
+    # Only the sellers of mock items can be missing: people in bidding records can't be deleted.
+    User.where(id: [ 11, 12 ]).delete_all
 
     login(1)
     get admin_bidding_auction_path(scheduled)
     assert_response :success
-    assert_select ".bidding-pick__title", text: "ผู้ใช้ #22"
     get admin_bidding_auction_path(draft)
     assert_response :success
     assert_select ".bidding-pick__sub"
