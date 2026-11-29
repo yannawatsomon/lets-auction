@@ -1,6 +1,7 @@
 # One account (docs/specs/2026-11-28-foundation-design.md, PR 2; docs/decision/auth.md).
 #
-# Connects: has many Session rows (one per logged-in browser) and the Item rows it sells. Bidding,
+# Connects: has many Session rows (one per logged-in browser), the Item rows it sells and its
+#   RightRequest rows. Bidding,
 #   selling and onboarding code asks admin?, bidding_right? and selling_right?. The mock identity
 #   page calls verify_identity. Sample accounts: Accounts::SampleUsers.
 # Rules: email is unique, stored trimmed and lowercased. One account may hold the bidding right,
@@ -15,6 +16,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :delete_all
   # No dependent option: the database refuses to delete a user who has items.
   has_many :items, foreign_key: :seller_id, inverse_of: :seller
+  has_many :right_requests # nor one who has asked for a right
 
   normalizes :email, with: ->(email) { email.strip.downcase }
   normalizes :display_name, with: ->(name) { name.strip }
@@ -36,6 +38,15 @@ class User < ApplicationRecord
   def bidding_right? = bidding_right_at.present?
 
   def selling_right? = selling_right_at.present?
+
+  # By the name a right request uses (RightRequest::KINDS).
+  def holds_right?(kind)
+    case kind
+    when "bidding" then bidding_right?
+    when "selling" then selling_right?
+    else false
+    end
+  end
 
   def identity_verified? = identity_verified_at.present?
 

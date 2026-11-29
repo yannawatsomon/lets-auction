@@ -47,6 +47,15 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
     assert_equal "jsonb", db.columns("audit_logs").find { |c| c.name == "data" }.sql_type
   end
 
+  test "keeps what a right request must hold" do
+    assert_equal %w[right_requests_decision_complete right_requests_kind_valid right_requests_rejection_has_reason
+                    right_requests_status_valid], db.check_constraints("right_requests").map(&:name).sort
+    one_waiting = db.indexes("right_requests").find { |i| i.name == "one_pending_right_request" }
+    assert one_waiting&.unique && one_waiting.where.present?
+    assert_equal [ %w[users decided_by_id], %w[users user_id] ],
+      db.foreign_keys("right_requests").map { |k| [ k.to_table, k.column ] }.sort_by(&:last)
+  end
+
   test "keeps what an item must hold" do
     assert_equal %w[items_min_price_positive items_status_valid], db.check_constraints("items").map(&:name).sort
     assert_equal [ %w[users seller_id] ], db.foreign_keys("items").map { |k| [ k.to_table, k.column ] }

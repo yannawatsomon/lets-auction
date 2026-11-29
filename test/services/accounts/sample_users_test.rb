@@ -7,6 +7,7 @@ class Accounts::SampleUsersTest < ActiveSupport::TestCase
 
   # The fixtures load the same people; their sample items must go first.
   setup do
+    RightRequest.delete_all
     Item.delete_all
     User.delete_all
   end
@@ -24,6 +25,15 @@ class Accounts::SampleUsersTest < ActiveSupport::TestCase
     assert holders.all?(&:identity_verified?), "every sample account with a right is verified"
     assert_not User.where(admin: true).any?(&:identity_verified?)
     assert_operator User.create!(email: "next@example.test", display_name: "ถัดไป", password: TEST_PASSWORD).id, :>, 26
+  end
+
+  test "leaves one bidding request waiting, from seller A" do
+    2.times { seed! }
+    assert_equal [ [ 11, "bidding", "pending" ] ], RightRequest.pluck(:user_id, :kind, :status)
+
+    Accounts::RightRequests.reject!(RightRequest.sole.id, admin: User.find(1), reason: "ลอง")
+    seed!
+    assert_equal 1, RightRequest.count, "a decided sample request isn't asked again"
   end
 
   test "a given password replaces the old one; without one it stays" do
@@ -46,7 +56,7 @@ class Accounts::SampleUsersTest < ActiveSupport::TestCase
     original = Rails.env
     Rails.env = "production"
     seed!
-    assert_equal 0, User.count
+    assert_equal [ 0, 0 ], [ User.count, RightRequest.count ]
   ensure
     Rails.env = original
   end
