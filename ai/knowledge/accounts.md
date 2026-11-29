@@ -47,23 +47,34 @@ require "io/console"
 User.create!(email: "<email>", display_name: "<name>", admin: true,
   password: IO.console.getpass("password: "))
 
-# Rights (an admin account can't hold one). The audit row is the only record of the change.
-user = User.find_by!(email: "<email>")
-user.update!(bidding_right_at: Time.current)                            # grant
-AuditLog.record!(action: "user.bidding_right_granted", entity: user)
-user.update!(bidding_right_at: nil)                                     # remove
-AuditLog.record!(action: "user.bidding_right_removed", entity: user)
-user.update!(selling_right_at: Time.current)                            # grant
-AuditLog.record!(action: "user.selling_right_granted", entity: user)
-user.update!(selling_right_at: nil)                                     # remove
-AuditLog.record!(action: "user.selling_right_removed", entity: user)
-
 # Reset a forgotten password (no email is sent). It logs the person out everywhere.
 User.find_by!(email: "<email>").update!(password: IO.console.getpass("new password: "))
 ```
 
-Removing the bidding right stops the person's next bid. Bids already made stay and still rank, so
-check the results before approving an auction they bid in.
+#### Rights
+
+An admin account can't hold one. Run only the block you mean, both of its change lines: the audit
+row is the only record of the change.
+
+Grant the bidding right:
+
+```ruby
+user = User.find_by!(email: "<email>")
+user.update!(bidding_right_at: Time.current)
+AuditLog.record!(action: "user.bidding_right_granted", entity: user)
+```
+
+Remove it. The person's next bid is refused; bids already made stay and still rank, so check the
+results before approving an auction they bid in.
+
+```ruby
+user = User.find_by!(email: "<email>")
+user.update!(bidding_right_at: nil)
+AuditLog.record!(action: "user.bidding_right_removed", entity: user)
+```
+
+The selling right works the same way: use `selling_right_at` with the action
+`user.selling_right_granted` or `user.selling_right_removed`.
 
 ### Limits
 
