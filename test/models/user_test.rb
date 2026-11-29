@@ -1,5 +1,5 @@
 # An account (docs/specs/2026-11-28-foundation-design.md, PR 2): how an email is stored, which
-# rights answer buyer? and seller?, and what a password change does to open sessions.
+# timestamps answer which rights it holds, and what a password change does to open sessions.
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
@@ -21,13 +21,13 @@ class UserTest < ActiveSupport::TestCase
     assert build_user(display_name: "ก" * 60).valid?
   end
 
-  test "rights answer buyer? and seller?" do
+  test "timestamps answer bidding_right? and selling_right?" do
     u = build_user
-    assert_equal [ false, false, false ], [ u.admin?, u.buyer?, u.seller? ]
+    assert_equal [ false, false, false ], [ u.admin?, u.bidding_right?, u.selling_right? ]
     u.bidding_right_at = Time.current
-    assert_equal [ true, false ], [ u.buyer?, u.seller? ]
+    assert_equal [ true, false ], [ u.bidding_right?, u.selling_right? ]
     u.selling_right_at = Time.current
-    assert_equal [ true, true ], [ u.buyer?, u.seller? ], "one account may hold both rights"
+    assert_equal [ true, true ], [ u.bidding_right?, u.selling_right? ], "one account may hold both rights"
     assert u.valid?
   end
 

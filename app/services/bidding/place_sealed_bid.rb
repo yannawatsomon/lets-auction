@@ -55,7 +55,7 @@ module Bidding
     def check_participant!
       raise Error.new("wrong_auction_type", "ล็อตนี้ไม่ใช่การประมูลแบบยื่นซอง", :unprocessable_content) unless @lot.auction.sealed_first_price?
       participant = @lot.auction.participants.find_by(user_id: @user.id)
-      return if participant&.registered? && @user.buyer?
+      return if participant&.registered? && @user.bidding_right?
 
       raise Error.new("not_registered", "คุณยังไม่ได้ลงทะเบียนเข้างานนี้ ยังไม่ได้ยื่นซอง ลงทะเบียนที่หน้างานก่อน", :forbidden)
     end

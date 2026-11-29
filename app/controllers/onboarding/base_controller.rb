@@ -9,7 +9,7 @@ module Onboarding
 
     # 404 like the admin pages: only buyers onboard (sellers and admins skip it).
     def require_buyer
-      head :not_found unless current_user&.buyer?
+      head :not_found unless current_user&.bidding_right?
     end
 
     def find_onboarding = OnboardingStore.find(current_user.id)

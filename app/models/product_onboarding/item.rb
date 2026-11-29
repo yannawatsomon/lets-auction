@@ -150,7 +150,7 @@ module ProductOnboarding
     end
 
     def seller_is_a_seller
-      errors.add(:seller_id, "must belong to a seller account") unless User.find_by(id: seller_id)&.seller?
+      errors.add(:seller_id, "must belong to a seller account") unless User.find_by(id: seller_id)&.selling_right?
     end
 
     def validate_media!(files, check_minimum: true)

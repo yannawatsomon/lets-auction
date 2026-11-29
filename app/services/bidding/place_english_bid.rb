@@ -67,7 +67,7 @@ module Bidding
       raise Error.new("wrong_auction_type", "ล็อตนี้ไม่ใช่การประมูลแบบ English", :unprocessable_content) unless @lot.auction.english?
 
       participant = @lot.auction.participants.find_by(user_id: @user.id)
-      return if participant&.accepted? && @user.buyer?
+      return if participant&.accepted? && @user.bidding_right?
 
       message = participant&.invited? ? "ตอบรับคำเชิญก่อนจึงจะเสนอราคาได้ ยังไม่ได้ยื่นราคา" : "งานนี้เปิดเฉพาะผู้ที่ได้รับเชิญ ยังไม่ได้ยื่นราคา"
       raise Error.new("not_invited", message, :forbidden)

@@ -97,7 +97,7 @@ class AuctionParticipant < ApplicationRecord
     end
 
     def check_buyer!(auction, user)
-      raise Error.new("buyer_only", "เฉพาะบัญชีผู้ซื้อเท่านั้นที่เข้าร่วมประมูลได้", :forbidden) unless user&.buyer?
+      raise Error.new("buyer_only", "เฉพาะบัญชีผู้ซื้อเท่านั้นที่เข้าร่วมประมูลได้", :forbidden) unless user&.bidding_right?
       if auction.lots.any? { |l| l.item&.seller_id == user.id }
         raise Error.new("own_item", "เข้าร่วมงานที่มีสินค้าของคุณเองไม่ได้", :forbidden)
       end

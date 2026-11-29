@@ -1,9 +1,11 @@
-<% seller_view = current_user&.seller? %>
+<%# Product list: a user with the selling right sees their own products, anyone else all of them
+    (the mock overview). %>
+<% seller_view = current_user&.selling_right? %>
 <% content_for :title, "ลงสินค้า" %>
 <div class="head">
   <h1><%= seller_view ? "สินค้าของฉัน" : "ลงสินค้าเพื่อประมูล" %></h1>
   <span class="chip type">ข้อมูลจำลอง</span>
-  <% if current_user&.seller? %>
+  <% if current_user&.selling_right? %>
     <%= link_to "+ ลงสินค้าใหม่", new_product_onboarding_item_path, class: "btn primary" %>
   <% end %>
 </div>
