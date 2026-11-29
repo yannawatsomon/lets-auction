@@ -2,7 +2,7 @@ require "test_helper"
 
 class AuctionTest < ActiveSupport::TestCase
   setup do
-    @sealed_items = MockData.approved_items.select { |i| i.min_price_cents <= 2_000_000 }
+    @sealed_items = approved_items.select { |i| i.min_price_cents <= 2_000_000 }
   end
 
   def build(**attrs)
@@ -36,8 +36,7 @@ class AuctionTest < ActiveSupport::TestCase
   end
 
   test "only approved items can be added" do
-    pending = MockData.items.find { |i| !i.approved? }
-    assert_raises(Auction::Error) { build.add_item!(pending) }
+    assert_raises(Auction::Error) { build.add_item!(item(108)) } # waiting for review
   end
 
   test "an item can be in only one unfinished lot" do
@@ -56,11 +55,15 @@ class AuctionTest < ActiveSupport::TestCase
 
   test "at most 10 lots, enforced by the database too" do
     a = build
-    10.times { |n| a.lots.create!(item_id: 1000 + n, lot_no: n + 1, min_price_cents: 100) }
+    extra = Array.new(11) do |n|
+      Item.create!(seller: user(11), title: "ของชิ้นที่ #{n}", description: "สภาพดี", category: "นาฬิกา", min_price_cents: 100)
+    end
+    extra.first(10).each_with_index { |held, n| a.lots.create!(item_id: held.id, lot_no: n + 1, min_price_cents: 100) }
     assert a.reload.lots_full?
     assert_raises(Auction::Error) { a.add_item!(@sealed_items.first) }
-    eleventh = AuctionLot.new(auction: a, item_id: 2000, lot_no: 11, min_price_cents: 100)
-    assert_raises(ActiveRecord::StatementInvalid) { eleventh.save!(validate: false) }
+    eleventh = AuctionLot.new(auction: a, item_id: extra.last.id, lot_no: 11, min_price_cents: 100)
+    error = assert_raises(ActiveRecord::StatementInvalid) { eleventh.save!(validate: false) }
+    assert_match "auction_lots_max_ten", error.message
   end
 
   test "removing a lot frees its number" do
@@ -83,7 +86,7 @@ class AuctionTest < ActiveSupport::TestCase
     assert a.scheduled_at
 
     e = build(auction_type: "english")
-    big = MockData.approved_items.max_by(&:min_price_cents)
+    big = approved_items.max_by(&:min_price_cents)
     e.lots.create!(item_id: big.id, lot_no: 1, min_price_cents: big.min_price_cents)
     assert_raises(Auction::Error) { e.schedule! }
   end

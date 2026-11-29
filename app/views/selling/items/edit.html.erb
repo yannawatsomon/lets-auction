@@ -1,0 +1,8 @@
+<%# The listing form for an item that may still be edited. Saving leaves its status as it is. %>
+<% content_for :title, t(".title") %>
+<div class="head">
+  <h1><%= t(".title") %></h1>
+  <%= link_to t("selling.items.back"), selling_root_path, class: "btn" %>
+</div>
+<p class="hint"><%= @item.info_requested? ? t(".hint_info_requested") : t(".hint") %></p>
+<%= render "form", url: selling_item_path(@item), method: :patch, submit: t(".submit") %>

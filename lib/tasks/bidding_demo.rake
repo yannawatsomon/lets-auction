@@ -1,13 +1,17 @@
 # Demo auctions for trying the bidding pages in development.
 #   bin/rails db:seed            # the sample accounts, once
 #   bin/rails bidding:demo_seed
-# Replaces earlier demo auctions (titles starting "ตัวอย่าง:"); touches nothing else. Uses
-# bidding's YAML demo products and the sample accounts (db/sample_users.yml).
+# Replaces earlier demo auctions (titles starting "ตัวอย่าง:") and takes their items back; touches
+# nothing else. Uses the sample accounts (db/sample_users.yml) and approved sample items
+# (db/sample_items.yml).
 namespace :bidding do
   desc "Create demo auctions (sealed open, English live, closed awaiting results, draft)"
   task demo_seed: :environment do
     abort "bidding:demo_seed runs in development only" unless Rails.env.development?
-    abort "bidding:demo_seed needs the sample accounts: run bin/rails db:seed first" unless BiddingDemoSeed.sample_accounts?
+    unless BiddingDemoSeed.sample_accounts?
+      abort "bidding:demo_seed needs the sample accounts with their rights and sample items 101-107 free to use: " \
+        "run bin/rails db:seed, or check what else holds those items"
+    end
 
     BiddingDemoSeed.run
   end
@@ -16,10 +20,27 @@ end
 module BiddingDemoSeed
   module_function
 
-  # The demo auctions are made by and for sample accounts.
+  TITLES = "ตัวอย่าง:%"
+  BIDDERS = [ 21, 22, 23, 26 ].freeze
+  ITEMS = (101..107).to_a.freeze
+
+  def demo_auctions = Auction.where("title LIKE ?", TITLES)
+
+  # Sample items the earlier demo holds, unless an auction that isn't the demo's holds them too.
+  def held_by_demo
+    elsewhere = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).where.not(auction_id: demo_auctions.select(:id))
+    Item.where(id: AuctionLot.where(auction_id: demo_auctions.select(:id)).select(:item_id))
+      .where(id: ITEMS, status: %w[in_auction sold]).where.not(id: elsewhere.select(:item_id))
+  end
+
+  # Everything the demo needs, checked before anything is deleted: the admin, bidders who may bid,
+  # and every sample item free to use (approved, or held only by the earlier demo) with a seller
+  # who may sell.
   def sample_accounts?
-    ids = [ 1, 21, 22, 23, 26 ]
-    User.where(id: ids).count == ids.size
+    return false unless User.exists?(id: 1) && BIDDERS.all? { |id| BuyerStanding.may_bid?(User.find_by(id:)) }
+
+    ready = Item.where(id: ITEMS, status: "approved").or(Item.where(id: held_by_demo.select(:id)))
+    ready.joins(:seller).where.not(users: { selling_right_at: nil }).count == ITEMS.size
   end
 
   def user(id) = User.find(id)
@@ -41,10 +62,12 @@ module BiddingDemoSeed
   def run
     now = Time.current
     admin = user(1)
-    items = MockData.approved_items.sort_by(&:min_price_cents)
+    # Take the earlier demo's items back first (development data, updated directly).
+    held_by_demo.update_all(status: "approved")
+    items = Item.where(id: ITEMS).order(:min_price_cents, :id).to_a
     small = items.select { |i| i.min_price_cents < 100_000_000 }
     big = items.select { |i| i.min_price_cents >= 100_000_000 }
-    Auction.where("title LIKE ?", "ตัวอย่าง:%").find_each do |a|
+    demo_auctions.find_each do |a|
       a.lots.each { |l| l.update_columns(leader_bid_id: nil) }
       Bid.where(lot_id: a.lots.select(:id)).delete_all
       AuctionParticipant.where(auction_id: a.id).delete_all

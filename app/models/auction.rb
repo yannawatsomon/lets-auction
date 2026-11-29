@@ -1,5 +1,9 @@
 # An auction event: up to 10 lots that open together (docs/decision/scope.md, bidding.md).
 # Admins build it as a draft, then schedule or cancel it. Opening/closing by time is #35.
+#
+# Connects: items through AuctionItems.
+# Rules: lots change only while the auction is a draft, judged under its row lock. Only offerable
+#   items are added; scheduling locks them, checks them again and moves them to in_auction.
 class Auction < ApplicationRecord
   MAX_LOTS = 10
 
@@ -44,17 +48,18 @@ class Auction < ApplicationRecord
   def item_ids = lots.map(&:item_id)
 
   def add_item!(item, bid_increment_cents: nil)
-    raise Error, "แก้ไขได้เฉพาะงานที่ยังเป็นร่าง" unless draft?
-    raise Error, "ใส่ได้เฉพาะสินค้าที่ Approve แล้ว" unless item&.approved?
-    raise Error, "งานนี้มีสินค้าครบ #{MAX_LOTS} ชิ้นแล้ว" if lots_full?
-    raise Error, "สินค้านี้อยู่ในงานนี้แล้ว" if item_ids.include?(item.id)
+    lot = while_draft do
+      raise Error, "ใส่ได้เฉพาะสินค้าที่ Approve แล้ว ของผู้ขายที่ยังมีสิทธิ์ขาย" unless AuctionItems.offerable?(item)
+      raise Error, "งานนี้มีสินค้าครบ #{MAX_LOTS} ชิ้นแล้ว" if lots_full?
+      raise Error, "สินค้านี้อยู่ในงานนี้แล้ว" if item_ids.include?(item.id)
 
-    lot = lots.create!(
-      item_id: item.id,
-      lot_no: next_lot_no,
-      min_price_cents: item.min_price_cents,
-      bid_increment_cents: english? ? bid_increment_cents : nil
-    )
+      lots.create!(
+        item_id: item.id,
+        lot_no: next_lot_no,
+        min_price_cents: item.min_price_cents,
+        bid_increment_cents: english? ? bid_increment_cents : nil
+      )
+    end
     lots.reset
     lot
   rescue ActiveRecord::RecordNotUnique
@@ -66,9 +71,7 @@ class Auction < ApplicationRecord
   end
 
   def remove_lot!(lot)
-    raise Error, "แก้ไขได้เฉพาะงานที่ยังเป็นร่าง" unless draft?
-
-    lot.destroy!
+    while_draft { lot.destroy! }
     lots.reset
   end
 
@@ -80,14 +83,16 @@ class Auction < ApplicationRecord
       if english? && lots.any? { |l| l.bid_increment_cents.blank? }
         raise Error, "ทุกล็อตแบบ English ต้องกำหนดขั้นบิดขั้นต่ำ"
       end
-      # The seller may have withdrawn an item while the auction was a draft.
-      gone = lots.reject { |l| l.item&.approved? }
+      # The seller may have withdrawn an item, or lost the right to sell, while the auction was a
+      # draft. The items stay locked until this commits, so a withdrawal waits or has happened.
+      items = AuctionItems.locked(lots.map(&:item_id))
+      gone = lots.reject { |l| AuctionItems.offerable?(items[l.item_id]) }
       if gone.any?
-        raise Error, "ล็อต #{gone.map(&:lot_no).join(', ')} ไม่พร้อมแล้ว (สินค้าถูกถอนหรือไม่ได้ Approve) เอาออกก่อนเผยแพร่"
+        raise Error, "ล็อต #{gone.map(&:lot_no).join(', ')} ไม่พร้อมแล้ว (สินค้าถูกถอน ไม่ได้ Approve หรือผู้ขายไม่มีสิทธิ์ขาย) เอาออกก่อนเผยแพร่"
       end
 
       update_columns(status: "scheduled", scheduled_at: now, updated_at: now)
-      lots.each { |l| AuctionItems.mark_in_auction!(l.item) }
+      lots.each { |l| AuctionItems.mark_in_auction!(items[l.item_id]) }
     end
     # Open and close on time (#35). The sweep job in config/recurring.yml is the safety net.
     Bidding::AuctionOpenJob.set(wait_until: starts_at).perform_later(id)
@@ -111,6 +116,20 @@ class Auction < ApplicationRecord
   end
 
   private
+
+  # Runs a change to the lots with the auction's row locked and read again, as schedule! does, so
+  # no lot is added to or taken from an auction that is being scheduled: its item would be left
+  # out of in_auction, or in it with no lot to release it. A savepoint of its own, so a refused
+  # insert leaves a surrounding transaction usable.
+  def while_draft
+    transaction(requires_new: true) do
+      # Locked and read apart from this object, which may hold changes that were never saved.
+      raise Error, "แก้ไขได้เฉพาะงานที่ยังเป็นร่าง" unless self.class.lock.find(id).draft?
+
+      lots.reset
+      yield
+    end
+  end
 
   def next_lot_no
     ((1..MAX_LOTS).to_a - lots.map(&:lot_no)).first

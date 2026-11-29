@@ -62,18 +62,18 @@ Rails.application.routes.draw do
     get "receipt", action: :receipt, as: :payment_qr_receipt
   end
 
-  # Product onboarding milestone: http://127.0.0.1:3000/product-onboarding (mock data; its pages answer 404 in production).
-  namespace :product_onboarding, path: "product-onboarding" do
+  # Selling: a seller's own items (docs/decision/product-onboarding.md). Admin review pages come
+  # with foundation step 3.
+  namespace :selling do
     root "items#index"
     resources :items, only: %i[new create edit update destroy] do
       post :resubmit, on: :member
     end
-    resources :uploads, only: %i[create update], param: :key
   end
 
   # Old onboarding pages (docs/decision/user-onboarding.md). They gate nothing: signed-in
   # non-admins in development and test, 404 on the live site.
-  # URL says "user-onboarding" to keep it apart from /product-onboarding; helpers stay onboarding_*.
+  # The URL says "user-onboarding"; helpers stay onboarding_*.
   resource :onboarding, only: :show, path: "user-onboarding"
   namespace :onboarding, path: "user-onboarding" do
     resource :identity, only: %i[edit update]

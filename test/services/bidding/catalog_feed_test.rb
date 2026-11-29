@@ -3,16 +3,10 @@ require "test_helper"
 class Bidding::CatalogFeedTest < ActiveSupport::TestCase
   include Rails.application.routes.url_helpers
 
-  setup do
-    ProductOnboarding::Store.reset!
-  end
-
-  teardown { ProductOnboarding::Store.reset! }
-
   def auction(type: "sealed_first_price", schedule: true, starts: 1.day.from_now, ends: 2.days.from_now)
     a = Auction.create!(title: "งาน", auction_type: type, starts_at: starts, ends_at: ends, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
-    pool = MockData.approved_items.reject { |i| busy.include?(i.id) }
+    pool = approved_items.reject { |i| busy.include?(i.id) }
     item = type == "english" ? pool.max_by(&:min_price_cents) : pool.min_by(&:min_price_cents)
     lot = a.add_item!(item, bid_increment_cents: (type == "english" ? 1_000_000 : nil))
     a.schedule! if schedule

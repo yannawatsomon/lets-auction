@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,6 +105,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
     t.check_constraint "length(idempotency_key::text) >= 1 AND length(idempotency_key::text) <= 200", name: "bids_idempotency_key_length"
   end
 
+  create_table "items", force: :cascade do |t|
+    t.bigint "seller_id", null: false
+    t.string "title", null: false
+    t.text "description", null: false
+    t.string "category", null: false
+    t.string "contact_channel"
+    t.bigint "min_price_cents", null: false
+    t.string "status", default: "pending_review", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["seller_id"], name: "index_items_on_seller_id"
+    t.index ["status"], name: "index_items_on_status"
+    t.check_constraint "min_price_cents > 0", name: "items_min_price_positive"
+    t.check_constraint "status::text = ANY (ARRAY['pending_review'::character varying, 'info_requested'::character varying, 'approved'::character varying, 'rejected'::character varying, 'in_auction'::character varying, 'sold'::character varying, 'withdrawn'::character varying]::text[])", name: "items_status_valid"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -130,6 +146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
 
   add_foreign_key "auction_lots", "auctions"
   add_foreign_key "auction_lots", "bids", column: "leader_bid_id"
+  add_foreign_key "auction_lots", "items"
   add_foreign_key "auction_participants", "auctions"
   add_foreign_key "auction_participants", "users"
   add_foreign_key "auction_participants", "users", column: "invited_by_id"
@@ -138,5 +155,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
   add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "bids", "auction_lots", column: "lot_id"
   add_foreign_key "bids", "users"
+  add_foreign_key "items", "users", column: "seller_id"
   add_foreign_key "sessions", "users"
 end

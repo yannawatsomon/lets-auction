@@ -4,16 +4,10 @@ class Bidding::CloseAuctionTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   def admin = user(1)
 
-  setup do
-    ProductOnboarding::Store.reset!
-  end
-
-  teardown { ProductOnboarding::Store.reset! }
-
   def sealed(items: 1)
     a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
-    MockData.approved_items.reject { |i| busy.include?(i.id) }.sort_by(&:min_price_cents).first(items).each { |i| a.add_item!(i) }
+    approved_items.reject { |i| busy.include?(i.id) }.sort_by(&:min_price_cents).first(items).each { |i| a.add_item!(i) }
     a.schedule!
     [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: a, user: user(id)) }
     a
@@ -64,19 +58,19 @@ class Bidding::CloseAuctionTest < ActiveSupport::TestCase
 
   test "a lot with no bids is unsold and its product goes back to approved" do
     a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    item = ProductOnboarding::Store.approved.first
+    item = item(203)
     a.add_item!(item)
     a.schedule!
-    assert item.in_auction?
+    assert item.reload.in_auction?
     Bidding::CloseAuction.call(auction: a, now: a.ends_at)
     assert a.lots.first.reload.unsold?
-    assert item.approved?
+    assert item.reload.approved?
     assert a.reload.awaiting_approval?
   end
 
   test "english: one result per bidder, with their best bid" do
     a = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = a.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 1_000_000)
+    lot = a.add_item!(approved_items.max_by(&:min_price_cents), bid_increment_cents: 1_000_000)
     a.schedule!
     [ 21, 26 ].each { |id| AuctionParticipant.invite!(auction: a, user: user(id), admin: admin).accept!(user: user(id)) }
     t = a.starts_at + 1.minute

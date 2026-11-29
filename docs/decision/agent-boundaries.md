@@ -27,6 +27,8 @@ collaborator already has. It was cut back the same day (see Decisions).
   settings, secrets or production data, GitHub settings (repo, rulesets, collaborators,
   secrets) or merging a PR happens only when a human asks for that action. Why: these ship code
   to production or change shared settings. Trade-off: a prompt for those few commands.
+  The project lead's standing request to auto-merge their own pull requests counts as asking
+  (`repo-and-collaboration.md`, 2026-11-29).
   Source: user, 2026-11-11.
 - **Never commit secrets, tokens, `.env` files or personal data.** Why: the repo is public and
   history is permanent. Source: `repo-and-collaboration.md`.

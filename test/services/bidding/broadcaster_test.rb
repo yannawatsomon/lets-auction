@@ -6,14 +6,13 @@ class Bidding::BroadcasterTest < ActiveSupport::TestCase
   def admin = user(1)
 
   setup do
-    ProductOnboarding::Store.reset!
     @a = user(21)
     @b = user(26)
   end
 
   def english
     auction = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = auction.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
+    lot = auction.add_item!(approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     auction.schedule!
     [ @a, @b ].each { |u| AuctionParticipant.invite!(auction:, user: u, admin: admin).accept!(user: u) }
     [ auction, lot ]
@@ -54,7 +53,7 @@ class Bidding::BroadcasterTest < ActiveSupport::TestCase
 
   test "sealed bids are never broadcast" do
     auction = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    lot = auction.add_item!(approved_items.min_by(&:min_price_cents))
     auction.schedule!
     AuctionParticipant.register!(auction:, user: user(23))
     assert_no_broadcasts(Bidding::Broadcaster.auction_stream(auction)) do

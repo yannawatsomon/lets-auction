@@ -58,7 +58,8 @@ client → `stack.md`.
   unattached stored files older than 48 hours. Why: stops storage filling with abandoned
   uploads. Trade-off: a seller who comes back after two days re-uploads. Alternative
   rejected: a manual clean-up. Source: issue #49, 2026-11-11.
-- **Product data runs on mock data until the structure between milestones is agreed.** What:
+- **Superseded (2026-11-29):** items are a table now, see *Decisions — items in the database*.
+  ~~**Product data runs on mock data until the structure between milestones is agreed.**~~ What:
   `ProductOnboarding::Item`, `Review` and `Store` are plain Ruby objects seeded from
   `db/mock/product_items.yml`, with no migrations and no `db/schema.rb` change, following the
   `MockData` pattern already on `main` (`ai/knowledge/mock-data.md`). Public methods mirror
@@ -110,6 +111,34 @@ client → `stack.md`.
 - **No "copy from a rejected item" in Milestone 1.** What: after `reject` the seller creates a
   new item from scratch. Trade-off: re-uploading. Alternative rejected: a copy feature (extra
   scope). Source: flow doc question 9, 2026-11-11.
+
+## Decisions — items in the database (confirmed 2026-11-29)
+
+All approved by yannawatsomon with the PR 4 plan in chat, 2026-11-29.
+
+- **Items are rows in `items`; the module is `selling` at `/selling`.** What: seller, title,
+  description, category, optional contact channel, minimum price in satang, status. Why: every
+  module needs the same, lasting items. Trade-off: no review history yet. Alternative rejected:
+  keeping the in-memory store until files exist.
+- **Review history waits for the review pages (foundation step 3).** What: no `item_reviews`
+  table; an admin changes the status in the console. The rule above that reject and
+  request-info need a note returns with those pages. Why: nothing would write the table.
+  Trade-off: a seller learns no reason from the site. Alternative rejected: a table now.
+- **The contact channel is stored, optional.** What: only the owner and the console see it, and
+  it is filtered from logs. Why: the decided listing form has it. Trade-off: more personal data
+  to look after. Alternative rejected: dropping the field.
+- **Categories are a fixed list** (`Item::CATEGORIES`). Why: the catalog can filter on them.
+  Trade-off: adding one needs a code change. Alternative rejected: free text.
+- **Removing a selling right** stops new, edit, resubmit and withdraw, takes the person's
+  approved items off the admin's list and blocks scheduling a draft that holds them; auctions
+  already scheduled go on. Why: removing a right should take effect. Trade-off: the person
+  can't withdraw their own item any more. Alternative rejected: leaving the items auctionable.
+- **One form, no files.** What: the wizard and upload pages are gone; the media limits above
+  are kept in `Selling::UploadPolicy` and apply again when files return (step 3). Why: storage
+  is not chosen. Trade-off: items have no pictures. Alternative rejected: deleting the rules.
+- **Development databases that held demo auctions are reset.** What: `bin/rails db:reset`. Why:
+  their lots point at mock item ids. Trade-off: development data is lost. Alternative rejected:
+  a migration that deletes demo lots (bids are append-only).
 
 ## Rules / examples
 

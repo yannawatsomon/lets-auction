@@ -2,10 +2,9 @@ require "test_helper"
 
 class BiddingResultsTest < ActionDispatch::IntegrationTest
   setup do
-    ProductOnboarding::Store.reset!
     Bidding::OrderStore.reset!
     @a = Auction.create!(title: "งาน", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @lot = @a.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    @lot = @a.add_item!(approved_items.min_by(&:min_price_cents))
     @a.schedule!
     t = @a.starts_at + 1.minute
     { 21 => "70,000", 22 => "60,000" }.each do |id, amount|

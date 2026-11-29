@@ -5,12 +5,11 @@ class BiddingLiveRoomTest < ActionDispatch::IntegrationTest
 
   setup do
     Bidding::BidsController::RATE_LIMIT_STORE.clear
-    ProductOnboarding::Store.reset!
     @a = user(21)
     @b = user(26)
     @auction = Auction.create!(title: "งาน English", auction_type: "english",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @lot = @auction.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
+    @lot = @auction.add_item!(approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     @auction.schedule!
     [ @a, @b ].each { |x| AuctionParticipant.invite!(auction: @auction, user: x, admin: admin).accept!(user: x) }
     @now = @auction.starts_at + 1.minute
@@ -62,7 +61,7 @@ class BiddingLiveRoomTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     sealed = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    lot = sealed.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    lot = sealed.add_item!(approved_items.min_by(&:min_price_cents))
     sealed.schedule!
     login(1)
     get bids_bidding_lot_path(lot, format: :json)

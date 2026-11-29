@@ -5,12 +5,11 @@ class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
   def buyer_a = user(21)
 
   setup do
-    ProductOnboarding::Store.reset!
     @b = user(26)
 
     @auction = Auction.create!(title: "English", auction_type: "english",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @item = MockData.approved_items.max_by(&:min_price_cents)
+    @item = approved_items.max_by(&:min_price_cents)
     @lot = @auction.add_item!(@item, bid_increment_cents: 20_000_000) # ฿200,000
     @auction.schedule!
     [ buyer_a, @b ].each { |u| AuctionParticipant.invite!(auction: @auction, user: u, admin: admin).accept!(user: u) }

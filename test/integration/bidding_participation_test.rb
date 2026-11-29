@@ -4,7 +4,7 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
   def auction(type: "sealed_first_price")
     a = Auction.create!(title: "งานทดสอบ", auction_type: type, starts_at: 1.day.from_now, ends_at: 2.days.from_now, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
-    pool = MockData.approved_items.reject { |i| busy.include?(i.id) }
+    pool = approved_items.reject { |i| busy.include?(i.id) }
     item = type == "english" ? pool.max_by(&:min_price_cents) : pool.min_by(&:min_price_cents)
     a.add_item!(item, bid_increment_cents: (type == "english" ? 20_000_000 : nil))
     a.schedule!

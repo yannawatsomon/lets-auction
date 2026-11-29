@@ -1,5 +1,5 @@
 # Module map: where each part of the app lives
-Last verified: 2026-11-11 (against `main` at `5fc6720`); accounts row, rights and seams 2026-11-29
+Last verified: 2026-11-11 (against `main` at `5fc6720`); accounts and selling rows, rights and seams 2026-11-29
 
 ## Summary
 
@@ -17,7 +17,7 @@ few named seams. This file records what exists today; the rules we propose for n
 | Catalog (home) | `/`, `/catalog-preview` (dev) | `HomeController`, `CatalogPreviewsController`, concern `CatalogPage` | `application` / `catalog.css`, `catalog_preview.css` | `app/services/catalog/` (`DemoLots`, `Filters`, `Pagination`, `Sections`) | Synthetic `Catalog::DemoLots` |
 | Payment | `/payment` (+ `quote`, `preview`), `/payment/qr/:reference` (+ `status`, `simulate`, `renew`, `receipt`) | `PaymentsController`, `PaymentQrsController` | `application` / `application.css` | `MockPaymentOrder`, `PaymentQuote`, `PaymentSubmission`, `MockQrPaymentStore` | One mock order; QR payments and receipts in memory (#55 mockup) |
 | User onboarding (old pages, gate nothing) | `/user-onboarding` | `OnboardingsController`, `Onboarding::*` | `onboarding` / `onboarding.css` | `UserOnboarding`, `CreditAssessment`, `CreditScore`, `OnboardingScoring`, `ThaiNationalId`, `ThaiPhoneNumber`, `OnboardingStore` | In-memory, seeded from `db/mock/user_onboardings.yml` |
-| Product onboarding (seller) | `/product-onboarding` | `ProductOnboarding::*` | `product_onboarding` / `application.css` | `app/models/product_onboarding/` (`Item`, `Review`, `MediaFile`, `UploadPolicy`, `Store`, `UploadStore`) | In-memory, seeded from `db/mock/product_items.yml` |
+| Selling | `/selling` | `Selling::*` | `selling` / `selling.css` | `Item`, `app/services/selling/` (`SampleItems`, `UploadPolicy`) | Real table `items` |
 | Bidding | `/bidding/...`, `/admin/bidding/...` | `Bidding::*`, `Admin::Bidding::*` | `bidding`, `bidding_admin` / `bidding.css` | `app/services/bidding/` (incl. `Results`), `Auction*`, `Bid`, `AuditLog`, `Bidding::OrderStore`, jobs in `app/jobs/bidding/`, `Bidding::AuctionChannel` | Real tables in `db/schema.rb`; offers and orders are in-memory (`OrderStore`), rankings are computed from bids (no `lot_results` table) |
 | Accounts | `/accounts/registration`, `/accounts/session` | `Accounts::*`, concern `Accounts::Authentication` | `accounts` / `accounts.css` | `User`, `Session`, `Current`, `app/services/accounts/` | Real tables `users`, `sessions` |
 
@@ -30,9 +30,9 @@ Naming for bidding is written down in [`bidding-conventions.md`](bidding-convent
                        |
                        |  BuyerStanding: does the account hold the bidding right?
                        v
-Product onboarding --[ AuctionItems ]--> Bidding
-  (seller items,       approved items      |
-   ProductOnboarding::Store)               |
+           Selling --[ AuctionItems ]--> Bidding
+     (items table)     approved items      |
+                                           |
                        [ Bidding::CatalogFeed ] (built, not wired yet)
                                            v
                                         Catalog   (home uses Catalog::DemoLots today)
@@ -44,7 +44,7 @@ admins mark them paid by hand (mock) until payment records real payments.
 
 | Seam | Direction | What crosses | Notes |
 |---|---|---|---|
-| `AuctionItems` | Product onboarding → Bidding | Approved items (ids 201+), then bidding's YAML demo items | Moves a store item to `in_auction` on schedule and back on cancel or unsold |
+| `AuctionItems` | Selling → Bidding | Approved items of sellers who may sell | Scheduling locks them and moves them to `in_auction`; cancel or unsold moves them back; payment marks them sold |
 | `BuyerStanding` | Accounts → Bidding | Whether an account may bid, and who may be invited | `may_bid?`, `eligible_users`; foundation step 2 changes only this module |
 | `Bidding::CatalogFeed` | Bidding → Catalog | Public lot facts only (never bid amounts, counts, participants) | Catalog swaps `Catalog::DemoLots.call` for it in `CatalogPage#prepare_catalog` |
 | `Current.user` | Accounts → all | The logged-in `User` (`admin?`, `bidding_right?`, `selling_right?`) | A right is a timestamp on `users` |
@@ -59,7 +59,7 @@ the next rank, and buyers see their own outcome at `/bidding/lots/:id/result`.
 ### Shared platform (change with care)
 
 `ApplicationController` (`Accounts::Authentication`, error shape), `layouts/application`,
-`application.css` (generic `.topbar`, `.btn`, `.card`, used by payment, product onboarding and
+`application.css` (generic `.topbar`, `.btn`, `.card`, used by payment, selling and
 accounts), `shared/_flash`, `accounts/_nav`, `ApplicationHelper#baht`, `Baht`, `Current`, Solid
 Queue, Solid Cable and the importmap/Stimulus setup. Propshaft loads every stylesheet on every
 page, so scope selectors to a module (`.bidding`, `bidding-*`).
@@ -70,19 +70,17 @@ These are facts about today's code, not defects to fix in one go:
 
 - **Naming is uneven.** Only bidding is fully namespaced (`Bidding::`, `Admin::Bidding::`,
   `bidding_*`). The user-onboarding URL is `/user-onboarding` but its code is `Onboarding::`,
-  `OnboardingsController` and `onboarding_*` helpers, next to a separate `ProductOnboarding::`.
-- **Domain code lives in different places.** Bidding and catalog use `app/services/`; user
-  onboarding and payment keep rules in top-level `app/models/`; product onboarding uses a
-  `ProductOnboarding::` model namespace.
-- **Admin pages exist only for bidding.** `ProductOnboarding::Review` models admin verification
-  but has no admin pages yet.
-- **Four mock stores, four patterns.** `MockData` (items, read-only YAML), `OnboardingStore`
-  (writable, in memory), `ProductOnboarding::Store` (in memory) and `Bidding::OrderStore` (in
-  memory). All reset on server restart. Replacement steps: [`mock-data.md`](mock-data.md).
+  `OnboardingsController` and `onboarding_*` helpers.
+- **Domain code lives in different places.** Bidding, catalog and selling use `app/services/`;
+  user onboarding and payment keep rules in top-level `app/models/`.
+- **Admin pages exist only for bidding.** Items are reviewed in the console
+  ([`selling.md`](selling.md)).
+- **Mock stores that hold state:** `OnboardingStore` and `Bidding::OrderStore`, both in memory
+  and reset on server restart. Replacement steps: [`mock-data.md`](mock-data.md).
 - **Home page owner.** `/` is the catalog; there is no separate landing page.
 
 ## References
 
 - `config/routes.rb`, `docs/decision/README.md`, `ai/knowledge/mock-data.md`,
   `ai/knowledge/bidding-conventions.md`, `ai/knowledge/catalog-sections.md`,
-  `ai/knowledge/product-onboarding-integration-points.md`
+  `ai/knowledge/selling.md`

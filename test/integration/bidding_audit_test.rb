@@ -3,10 +3,6 @@ require "test_helper"
 # #37: admins do all checking (bidding.md), so every admin and participation action leaves a
 # trail with who, what and when — and never a bid amount.
 class BiddingAuditTest < ActionDispatch::IntegrationTest
-  setup do
-    ProductOnboarding::Store.reset!
-  end
-
   def actions_for(entity) = AuditLog.where(entity_type: entity.class.name, entity_id: entity.id).order(:id).pluck(:action)
 
   test "building, scheduling and cancelling an auction are logged with the admin as actor" do
@@ -14,7 +10,7 @@ class BiddingAuditTest < ActionDispatch::IntegrationTest
     post admin_bidding_auctions_path, params: { auction: { title: "งาน", auction_type: "english",
       starts_at: 1.day.from_now.strftime("%Y-%m-%dT%H:%M"), ends_at: 2.days.from_now.strftime("%Y-%m-%dT%H:%M") } }
     a = Auction.last
-    post admin_bidding_auction_lots_path(a), params: { item_id: MockData.approved_items.max_by(&:min_price_cents).id, bid_increment: "100,000" }
+    post admin_bidding_auction_lots_path(a), params: { item_id: approved_items.max_by(&:min_price_cents).id, bid_increment: "100,000" }
     post schedule_admin_bidding_auction_path(a)
     post admin_bidding_auction_invitations_path(a, user_id: 21)
     inv = a.participants.find_by!(user_id: 21)
@@ -29,7 +25,7 @@ class BiddingAuditTest < ActionDispatch::IntegrationTest
 
   test "a buyer registering or accepting is logged once" do
     a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    a.add_item!(MockData.approved_items.min_by(&:min_price_cents))
+    a.add_item!(approved_items.min_by(&:min_price_cents))
     a.schedule!
     login(23)
     2.times { post bidding_auction_registration_path(a) }

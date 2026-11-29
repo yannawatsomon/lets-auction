@@ -3,10 +3,9 @@ require "test_helper"
 class BiddingEnglishBidTest < ActionDispatch::IntegrationTest
   setup do
     Bidding::BidsController::RATE_LIMIT_STORE.clear
-    ProductOnboarding::Store.reset!
     @auction = Auction.create!(title: "งาน English", auction_type: "english",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    @lot = @auction.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
+    @lot = @auction.add_item!(approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     @auction.schedule!
     AuctionParticipant.invite!(auction: @auction, user: user(21), admin: user(1)).accept!(user: user(21))
   end

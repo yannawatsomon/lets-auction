@@ -9,7 +9,7 @@ class Accounts::ReturnToTest < ActionDispatch::IntegrationTest
     a = Auction.create!(title: "งาน", auction_type: "sealed_first_price", starts_at: 1.day.from_now,
       ends_at: 2.days.from_now, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
-    a.add_item!(MockData.approved_items.reject { |i| busy.include?(i.id) }.min_by(&:min_price_cents))
+    a.add_item!(approved_items.reject { |i| busy.include?(i.id) }.min_by(&:min_price_cents))
     a.schedule!
     a
   end
