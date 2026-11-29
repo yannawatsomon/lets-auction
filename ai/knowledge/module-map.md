@@ -36,8 +36,8 @@ Naming for bidding is written down in [`bidding-conventions.md`](bidding-convent
                                            v
                                         Catalog   (through Catalog::Inventory)
 
-Payment: standalone mock order. Not connected to bidding's orders (`Bidding::OrderStore`) yet;
-admins mark them paid by hand (mock) until payment records real payments.
+Bidding --[ Bidding::Checkout ]--> Payment: a winner reads and pays their own order. Without an
+order the payment page shows a sample. No gateway; admins can also mark an order paid.
 ```
 
 | Seam | Direction | What crosses | Notes |
@@ -45,6 +45,7 @@ admins mark them paid by hand (mock) until payment records real payments.
 | `AuctionItems` | Selling → Bidding | Approved items of sellers who may sell | Scheduling locks them and moves them to `in_auction`; cancel or unsold moves them back; payment marks them sold |
 | `BuyerStanding` | Accounts → Bidding | Whether an account may bid, and who may be invited | `may_bid?`, `eligible_users` |
 | `Bidding::CatalogFeed` | Bidding → Catalog | Public lot facts only (never bid amounts, counts, participants) | `Catalog::Inventory` calls it; the newest 500 lots |
+| `Bidding::Checkout` | Bidding → Payment | One order's facts, for its buyer only, and `pay!` | `OrderCheckout` loads it; paying marks the order, lot and item |
 | `Current.user` | Accounts → all | The logged-in `User` (`admin?`, `bidding_right?`, `selling_right?`) | A right is a timestamp on `users` |
 
 Inside bidding: `Bidding::OpenAuction` / `CloseAuction` run from `Auction*Job` (and a

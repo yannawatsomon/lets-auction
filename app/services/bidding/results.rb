@@ -70,17 +70,35 @@ module Bidding
       end
     end
 
-    # MOCK until the payment milestone records real payments: an admin marks the order paid.
+    # The winner paid on the payment page (a mock QR). Only the buyer, only while the order waits
+    # and before its deadline, even if the expiry job hasn't run yet.
+    def pay!(order_id:, buyer:, reference:, now: Time.current)
+      order = OrderStore.find(order_id)
+      raise Error.new("not_found", "ไม่พบรายการนี้", :not_found) unless order && order.buyer_id == buyer&.id
+      if order.awaiting_payment? && now >= order.payment_due_at
+        raise Error.new("payment_overdue", "หมดเวลาชำระแล้ว", :conflict)
+      end
+
+      settle(order, actor: buyer, now:, data: { reference: })
+    end
+
+    # MOCK: an admin marks the order paid by hand.
     def mark_paid!(order_id:, admin:, now: Time.current)
       order = OrderStore.find(order_id)
       raise Error.new("not_found", "ไม่พบรายการนี้", :not_found) unless order
+
+      settle(order, actor: admin, now:)
+    end
+
+    # Order, lot and item become paid and sold together, once.
+    def settle(order, actor:, now:, data: {})
       Order.transaction(requires_new: true) do
         raise Error.new("not_awaiting_payment", "รายการนี้ไม่ได้รอชำระแล้ว", :conflict) unless OrderStore.close!(order.id, "paid", now:)
 
         lot = order.lot
         lot.update_columns(status: "sold", updated_at: now)
         AuctionItems.mark_sold!(lot.item)
-        AuditLog.record!(action: "order.paid", entity: lot, actor: admin, data: { order_id: order.id, rank: order.rank })
+        AuditLog.record!(action: "order.paid", entity: lot, actor:, data: { order_id: order.id, rank: order.rank }.merge(data))
       end
     end
 

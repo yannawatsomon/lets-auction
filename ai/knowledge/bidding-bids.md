@@ -147,7 +147,7 @@ Checked against `.claude/skills/security-review` over all bidding code.
   auction `published`, each closed lot offered to its best non-disqualified rank at **their own
   bid**, due in 48 h, `OrderExpireJob` at the deadline, `auction.result_published` broadcast.
 - Buyer: `/bidding/lots/:id/result` (mockup B6): 403 `not_revealed` until published; then the
-  offer (amount, deadline, decline button, link to `/payment`) or "not won" with own rank and
+  offer (amount, deadline, decline button, link to `/payment?order=`) or "not won" with own rank and
   the total number of bidders (allowed after publishing). Never another buyer's sealed amount.
 - Decline (`POST /bidding/orders/:id/decline`, own offer only) or expiry (job or the sweep) →
   next rank is offered; nobody left → lot `unsold`, product back to `approved`. Admin "mark
