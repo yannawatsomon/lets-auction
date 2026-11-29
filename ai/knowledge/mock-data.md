@@ -1,14 +1,19 @@
-# Mock users and items (temporary)
-Last verified: 2026-11-11
+# Mock data (temporary)
+Last verified: 2026-11-29
 
-**Why:** the `bidding` milestone (#28–#37) started before `users` (auth / user onboarding) and
-`items` (product onboarding) exist on `main`. The user chose to build bidding on mock data
-instead of waiting or stubbing those tables (2026-11-11).
+**Why:** the `bidding` milestone (#28–#37) started before `users` and `items` existed on `main`,
+and was built on mock data (2026-11-11). Users are real now ([`accounts.md`](accounts.md));
+items, onboarding answers, proof of income and orders are still mock.
+
+**Rule:** mock records that point at a user id load in development and test only
+(`MockData.available?`). Real accounts get ids from 1, the ids these records use, so in
+production they would attach to real people. The ids belong to the sample accounts in
+`db/sample_users.yml`.
 
 **What exists:**
 
-- `db/mock/users.yml`, `db/mock/items.yml` — fake people and products only (public repo).
-  Money is satang (`min_price_cents`), see `docs/decision/bidding.md`.
+- `db/mock/items.yml` — fake products only (public repo). Money is satang (`min_price_cents`),
+  see `docs/decision/bidding.md`.
 - `AuctionItems` (`app/models/auction_items.rb`) — the one place bidding reads products from:
   product onboarding's `ProductOnboarding::Store` first (ids 201+; items approved there show
   up when building an auction), then bidding's YAML demo items. It moves store items to
@@ -19,11 +24,8 @@ instead of waiting or stubbing those tables (2026-11-11).
 - `Bidding::OrderStore` (`app/models/bidding/order_store.rb`) — bidding's offers/orders after
   results are approved (#36): who was offered which lot, at what amount, until when, and
   whether they paid, declined or let it expire. In memory, no table.
-- `MockData` (`app/models/mock_data.rb`) — read-only `MockData.user(id)`, `MockData.item(id)`,
-  `MockData.approved_items`. Bidding code reaches users/items only through these, plus
-  `AuctionLot#item` and `Auction#created_by`.
-- Mock login at `/mock-login/new` (`MockSessionsController`): pick a user, stored in
-  `session[:mock_user_id]`, exposed as `Current.user`.
+- `MockData` (`app/models/mock_data.rb`) — read-only `MockData.item(id)`,
+  `MockData.approved_items`. Bidding code reaches items only through these and `AuctionItems`.
 - **User onboarding (#16):** `OnboardingStore` (`app/models/onboarding_store.rb`) keeps
   `UserOnboarding` and `CreditAssessment` in memory, seeded from
   `db/mock/user_onboardings.yml`. Unlike `MockData` it is writable: `find` returns a copy,
@@ -31,21 +33,8 @@ instead of waiting or stubbing those tables (2026-11-11).
   Seeded buyers: 21 → A, 22 → B, 23 → C, 24 → D, 25 → E (all `completed`), 26 → not started.
   National IDs are fake but pass the mod 11 check.
 
-**Safety:** the mock login route is drawn only when `Rails.env.local?` (development/test), and
-`ApplicationController#mock_login_enabled?` returns false in production, so production has no
-logged-in user and every admin page answers 404 (bidding admin pages live under `/admin/bidding`, see
-`bidding-conventions.md`). Do not add an env-var switch that enables the
-full mock login in production.
-
-**One exception (2026-11-11, `docs/decision/product-onboarding.md`):** setting the Railway
-variable `MOCK_PRODUCT_ONBOARDING=true` (`config/initializers/mock_product_onboarding.rb`)
-serves `/product-onboarding` and the mock login in production, but only **sellers** can sign in
-there (`ApplicationController#set_current_user` drops any other mock user outside
-development/test). Admin pages therefore stay 404. Remove the variable when real auth lands.
-
-**Bidding demo (2026-11-11):** `MOCK_BIDDING=true` + `MOCK_BIDDING_PASSWORD` (12+ chars)
-opens the mock login in production to every role, but only after the visitor types the demo
-password (`session[:bidding_demo_unlocked]`). See `bidding-demo-on-railway.md`.
+- The public Catalog's demo listings (`Catalog::DemoLots`) hold no user ids and are separate
+  (below).
 
 **Gotchas:**
 
@@ -53,7 +42,7 @@ password (`session[:bidding_demo_unlocked]`). See `bidding-demo-on-railway.md`.
   `Catalog::DemoLots` returns 45 synthetic listings, enabled in production by default until
   real inventory is integrated. `CATALOG_DEMO=false` hides them outside development/test.
   The catalog shows a demo banner. This does not enable any additional mock accounts,
-  sessions, auction registrations, or bid submission.
+  auction registrations, or bid submission.
 
 - `auctions.created_by_id` and `auction_lots.item_id` have no foreign key yet. Mock items never
   change status, so an item added to a lot stays `approved` in the YAML; the partial unique
@@ -72,17 +61,16 @@ password (`session[:bidding_demo_unlocked]`). See `bidding-demo-on-railway.md`.
   in-process `MemoryStore`, because the test env's cache is `:null_store` and would never
   limit. Integration tests clear it in `setup`. Move it to the shared cache with the database.
 
-**Replacing it (when users/items land):**
+**Replacing the rest:**
 
-1. Swap `MockData.user` / `MockData.item` calls for `User` / `Item` (search for `MockData`).
-2. Add foreign keys: `auctions.created_by_id → users`, `auction_lots.item_id → items`,
-   `auction_participants.user_id` / `invited_by_id` / `revoked_by_id → users`.
-3. Products: turn the body of `AuctionItems` into `Item.approved` / `Item.find_by` (it
-   already moves items to `in_auction` and back). Proof of income: point
-   `BuyerStanding.income_proof_approved?` at #66's review data and delete
-   `db/mock/bidding_income_proofs.yml`.
-4. Onboarding: add `user_onboardings` (national ID encrypted + digest unique) and
-   `credit_assessments` (append-only) tables, make `UserOnboarding` an ActiveRecord model, and
-   replace `OnboardingStore` calls (search for `OnboardingStore`).
-5. Delete `db/mock/`, `MockData`, `OnboardingStore`, `MockSessionsController`, its view and
-   route, and this file.
+1. Rights (foundation PR 3): add foreign keys `auctions.created_by_id`,
+   `auction_participants.user_id` / `invited_by_id` / `revoked_by_id → users`; answer
+   `BuyerStanding` from the bidding right and delete `db/mock/bidding_income_proofs.yml`.
+2. Products (PR 4): add `items`, point `auction_lots.item_id` at it, turn the body of
+   `AuctionItems` into `Item.approved` / `Item.find_by` (it already moves items to
+   `in_auction` and back), then remove `MockData`, `ProductOnboarding::Store` and the item
+   YAML.
+3. Onboarding (step 2): add `user_onboardings` (national ID encrypted + digest unique) and
+   `credit_assessments` (append-only), make `UserOnboarding` an ActiveRecord model, replace
+   `OnboardingStore` calls (search for `OnboardingStore`).
+4. Delete `db/mock/` and this file when nothing above is left.

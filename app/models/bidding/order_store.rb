@@ -16,7 +16,7 @@ module Bidding
       def awaiting_payment? = status == "awaiting_payment"
       def paid? = status == "paid"
       def lot = AuctionLot.find_by(id: lot_id)
-      def buyer = MockData.user(buyer_id)
+      def buyer = User.find_by(id: buyer_id)
       def due?(now = Time.current) = awaiting_payment? && now >= payment_due_at
     end
 

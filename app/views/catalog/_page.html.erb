@@ -9,6 +9,8 @@
 <main class="catalog-preview" lang="th" data-controller="catalog-refresh"
   data-catalog-refresh-url-value="<%= catalog_navigation_url(@catalog_url, @filters, {}) %>"
   data-catalog-refresh-enabled-value="<%= refresh_enabled %>">
+  <div class="accounts-bar"><%= render "accounts/nav" %></div>
+  <%= render "shared/flash" %>
   <header class="catalog-hero">
     <div>
       <p class="catalog-eyebrow">LET’S AUCTION / MARKETPLACE</p>

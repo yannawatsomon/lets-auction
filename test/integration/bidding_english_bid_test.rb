@@ -10,10 +10,8 @@ class BiddingEnglishBidTest < ActionDispatch::IntegrationTest
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     @lot = @auction.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     @auction.schedule!
-    AuctionParticipant.invite!(auction: @auction, user: MockData.user(21), admin: MockData.user(1)).accept!(user: MockData.user(21))
+    AuctionParticipant.invite!(auction: @auction, user: user(21), admin: user(1)).accept!(user: user(21))
   end
-
-  def login(id) = post(mock_session_path(user_id: id))
 
   test "invited buyer sees price, next minimum and count, bids, and is shown as leader" do
     travel_to(@auction.starts_at + 1.minute)

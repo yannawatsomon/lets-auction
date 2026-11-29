@@ -16,7 +16,7 @@ module AuctionItems
 
   def find(id) = ProductOnboarding::Store.find(id) || MockData.item(id)
 
-  def seller(item) = item && MockData.user(item.seller_id)
+  def seller(item) = item && User.find_by(id: item.seller_id)
 
   def mark_in_auction!(item) = transition(item, from: "approved", to: "in_auction")
 

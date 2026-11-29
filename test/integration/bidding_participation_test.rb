@@ -9,8 +9,6 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
 
   teardown { BuyerStanding.reset! }
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   def auction(type: "sealed_first_price")
     a = Auction.create!(title: "งานทดสอบ", auction_type: type, starts_at: 1.day.from_now, ends_at: 2.days.from_now, created_by_id: 1)
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
@@ -24,7 +22,7 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
   test "guest is sent to login; JSON gets 401 with the shared error shape" do
     a = auction
     post bidding_auction_registration_path(a)
-    assert_redirected_to new_mock_session_path
+    assert_redirected_to new_accounts_session_path
     post bidding_auction_registration_path(a, format: :json)
     assert_response :unauthorized
     assert_equal "login_required", response.parsed_body["error"]
@@ -84,7 +82,7 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
 
   test "a buyer can't accept someone else's invitation (IDOR)" do
     a = auction(type: "english")
-    inv = AuctionParticipant.invite!(auction: a, user: MockData.user(21), admin: MockData.user(1))
+    inv = AuctionParticipant.invite!(auction: a, user: user(21), admin: user(1))
     login(22)
     post accept_bidding_invitation_path(inv)
     assert_response :not_found
@@ -101,7 +99,7 @@ class BiddingParticipationTest < ActionDispatch::IntegrationTest
 
   test "admin revokes a registration" do
     a = auction
-    p = AuctionParticipant.register!(auction: a, user: MockData.user(23))
+    p = AuctionParticipant.register!(auction: a, user: user(23))
     login(1)
     post revoke_admin_bidding_auction_invitation_path(a, p)
     assert p.reload.revoked?

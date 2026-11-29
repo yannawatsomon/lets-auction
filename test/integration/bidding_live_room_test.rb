@@ -1,7 +1,7 @@
 require "test_helper"
 
 class BiddingLiveRoomTest < ActionDispatch::IntegrationTest
-  ADMIN = MockData.user(1)
+  def admin = user(1)
 
   setup do
     Bidding::BidsController::RATE_LIMIT_STORE.clear
@@ -14,17 +14,15 @@ class BiddingLiveRoomTest < ActionDispatch::IntegrationTest
     u = OnboardingStore.find(26)
     u.status = "completed"
     OnboardingStore.save(u)
-    @a = MockData.user(21)
-    @b = MockData.user(26)
+    @a = user(21)
+    @b = user(26)
     @auction = Auction.create!(title: "งาน English", auction_type: "english",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     @lot = @auction.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     @auction.schedule!
-    [ @a, @b ].each { |x| AuctionParticipant.invite!(auction: @auction, user: x, admin: ADMIN).accept!(user: x) }
+    [ @a, @b ].each { |x| AuctionParticipant.invite!(auction: @auction, user: x, admin: admin).accept!(user: x) }
     @now = @auction.starts_at + 1.minute
   end
-
-  def login(id) = post(mock_session_path(user_id: id))
 
   def bid(user, cents, at)
     Bidding::PlaceEnglishBid.call(lot: @lot, user:, amount_text: Baht.format(cents), idempotency_key: SecureRandom.uuid, now: at)

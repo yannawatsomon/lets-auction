@@ -24,7 +24,7 @@ module ProductOnboardingTestSupport
     ]
   end
 
-  # An unsaved item owned by mock seller 11 (see db/mock/users.yml).
+  # An unsaved item owned by sample seller 11 (db/sample_users.yml).
   def build_item(**overrides)
     ProductOnboarding::Item.new(
       { seller_id: 11, category: "นาฬิกา", title: "Rare watch", description: "Boxed, 1970s",

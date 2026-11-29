@@ -26,8 +26,8 @@ class AuctionParticipant < ApplicationRecord
 
   scope :active, -> { where(status: %w[registered accepted]) }
 
-  def user = MockData.user(user_id)
-  def invited_by = MockData.user(invited_by_id)
+  def user = User.find_by(id: user_id)
+  def invited_by = User.find_by(id: invited_by_id)
 
   # Can this participant bid right now (as far as participation goes)?
   def can_bid? = auction.english? ? accepted? : registered?
@@ -74,8 +74,8 @@ class AuctionParticipant < ApplicationRecord
     def invitable_users(auction)
       taken = where(auction:).where.not(status: "revoked").pluck(:user_id)
       sellers = auction.lots.filter_map { |l| l.item&.seller_id }
-      MockData.users.select do |u|
-        u.buyer? && BuyerStanding.english_grade?(u) && BuyerStanding.income_proof_approved?(u) && !taken.include?(u.id) && !sellers.include?(u.id)
+      User.where(admin: false).where.not(bidding_right_at: nil).order(:id).select do |u|
+        BuyerStanding.english_grade?(u) && BuyerStanding.income_proof_approved?(u) && !taken.include?(u.id) && !sellers.include?(u.id)
       end
     end
 

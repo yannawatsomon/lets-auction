@@ -5,8 +5,6 @@ class Admin::Bidding::AuctionsTest < ActionDispatch::IntegrationTest
   BUYER = 21
   SELLER = 11
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   def create_auction(type: "sealed_first_price")
     post admin_bidding_auctions_path, params: { auction: { title: "Jewellery & Watches", auction_type: type,
       starts_at: 1.day.from_now.strftime("%Y-%m-%dT%H:%M"), ends_at: 2.days.from_now.strftime("%Y-%m-%dT%H:%M") } }

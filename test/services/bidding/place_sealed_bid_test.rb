@@ -1,8 +1,8 @@
 require "test_helper"
 
 class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
-  BUYER = MockData.user(23)     # grade C (OnboardingStore)
-  OTHER = MockData.user(22)     # grade B
+  def buyer = user(23)     # grade C (OnboardingStore)
+  def other_buyer = user(22)     # grade B
 
   setup do
     OnboardingStore.reset!
@@ -13,12 +13,12 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
     item = MockData.approved_items.min_by(&:min_price_cents)
     @lot = @auction.add_item!(item)
     @auction.schedule!
-    AuctionParticipant.register!(auction: @auction, user: BUYER)
-    AuctionParticipant.register!(auction: @auction, user: OTHER)
+    AuctionParticipant.register!(auction: @auction, user: buyer)
+    AuctionParticipant.register!(auction: @auction, user: other_buyer)
     @open = (@auction.starts_at + 1.minute).change(usec: 0)
   end
 
-  def place(user: BUYER, amount: "20,000", key: SecureRandom.uuid, now: @open, accept: true, lot: @lot)
+  def place(user: buyer, amount: "20,000", key: SecureRandom.uuid, now: @open, accept: true, lot: @lot)
     Bidding::PlaceSealedBid.call(lot:, user:, amount_text: amount, idempotency_key: key, accept_terms: accept, now:)
   end
 
@@ -35,7 +35,7 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
     assert_equal 2_000_050, bid.amount
     assert_equal @open, bid.created_at
     log = AuditLog.find_by!(action: "bid.placed", entity_id: bid.id)
-    assert_equal BUYER.id, log.actor_id
+    assert_equal buyer.id, log.actor_id
     assert_not_includes log.data.to_json, "2000050"
   end
 
@@ -65,8 +65,8 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
   end
 
   test "only registered buyers may bid" do
-    assert_code("not_registered") { place(user: MockData.user(21)) } # grade A, not registered
-    assert_code("not_registered") { place(user: MockData.user(11)) } # a seller
+    assert_code("not_registered") { place(user: user(21)) } # grade A, not registered
+    assert_code("not_registered") { place(user: user(11)) } # a seller
   end
 
   test "server time decides: not before the start, not at or after the end" do
@@ -101,8 +101,8 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
   end
 
   test "ties: same amount, the earlier bid ranks first" do
-    later = place(user: OTHER, amount: "20,000", now: @open + 0.001).bid
-    earlier = place(user: BUYER, amount: "20,000", now: @open).bid
+    later = place(user: other_buyer, amount: "20,000", now: @open + 0.001).bid
+    earlier = place(user: buyer, amount: "20,000", now: @open).bid
     assert_equal [ earlier, later ], Bid.ranking(@lot.bids.to_a)
   end
 end

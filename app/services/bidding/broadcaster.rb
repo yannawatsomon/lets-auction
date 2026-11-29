@@ -27,7 +27,7 @@ module Bidding
       ActionCable.server.broadcast(auction_stream(lot.auction), { type: "bid.accepted", lot: lot_json(lot) })
       return if previous_leader_id.nil? || previous_leader_id == lot.leader_bid&.user_id
 
-      loser = MockData.user(previous_leader_id)
+      loser = User.find_by(id: previous_leader_id)
       return unless loser
 
       ActionCable.server.broadcast(user_stream(lot.auction, loser),

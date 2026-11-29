@@ -7,8 +7,6 @@ class Onboarding::LayoutTest < ActionDispatch::IntegrationTest
 
   setup { OnboardingStore.reset! }
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   test "step 1 shows the 4-step bar with step 1 as the current step" do
     login(FRESH_BUYER)
     get edit_onboarding_identity_path

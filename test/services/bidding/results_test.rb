@@ -3,7 +3,7 @@ require "test_helper"
 class Bidding::ResultsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include ActionCable::TestHelper
-  ADMIN = MockData.user(1)
+  def admin = user(1)
 
   setup do
     OnboardingStore.reset!
@@ -16,8 +16,8 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
     @a.schedule!
     t = (@a.starts_at + 1.minute).change(usec: 0)
     { 21 => 3, 22 => 2, 23 => 1 }.each do |id, extra|
-      AuctionParticipant.register!(auction: @a, user: MockData.user(id))
-      Bidding::PlaceSealedBid.call(lot: @lot, user: MockData.user(id), amount_text: Baht.format(@lot.min_price_cents + extra * 10_000),
+      AuctionParticipant.register!(auction: @a, user: user(id))
+      Bidding::PlaceSealedBid.call(lot: @lot, user: user(id), amount_text: Baht.format(@lot.min_price_cents + extra * 10_000),
         idempotency_key: "k#{id}", now: t)
     end
     Bidding::CloseAuction.call(auction: @a, now: @a.ends_at)
@@ -32,7 +32,7 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
   test "approve offers rank 1 at their own bid for 48 hours, publishes and announces" do
     offers = nil
     assert_broadcast_on(Bidding::Broadcaster.auction_stream(@a), { type: "auction.result_published", auction_id: @a.id }) do
-      offers = Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now)
+      offers = Bidding::Results.approve!(auction: @a, admin: admin, now: @now)
     end
     assert @a.reload.published?
     o = offers.first
@@ -40,25 +40,25 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
     assert_equal @now + 48.hours, o.payment_due_at
     assert_equal @item.seller_id, o.seller_id
     assert_enqueued_with(job: Bidding::OrderExpireJob, args: [ o.id ], at: o.payment_due_at)
-    assert_equal ADMIN.id, AuditLog.find_by(action: "auction.results_approved").actor_id
-    assert_code("not_awaiting_approval") { Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now) }
+    assert_equal admin.id, AuditLog.find_by(action: "auction.results_approved").actor_id
+    assert_code("not_awaiting_approval") { Bidding::Results.approve!(auction: @a, admin: admin, now: @now) }
   end
 
   test "approving needs a closed auction" do
     b = Auction.create!(title: "B", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
-    assert_code("not_awaiting_approval") { Bidding::Results.approve!(auction: b, admin: ADMIN) }
+    assert_code("not_awaiting_approval") { Bidding::Results.approve!(auction: b, admin: admin) }
   end
 
   test "a disqualified winner is skipped; disqualifying needs a reason and must happen before approval" do
-    assert_code("reason_required") { Bidding::Results.disqualify!(lot: @lot, user_id: 21, reason: " ", admin: ADMIN) }
-    assert_code("not_a_bidder") { Bidding::Results.disqualify!(lot: @lot, user_id: 26, reason: "x", admin: ADMIN) }
-    Bidding::Results.disqualify!(lot: @lot, user_id: 21, reason: "ข้อมูลไม่ตรง", admin: ADMIN)
-    assert_equal 22, Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now).first.buyer_id
-    assert_code("not_awaiting_approval") { Bidding::Results.disqualify!(lot: @lot, user_id: 22, reason: "x", admin: ADMIN) }
+    assert_code("reason_required") { Bidding::Results.disqualify!(lot: @lot, user_id: 21, reason: " ", admin: admin) }
+    assert_code("not_a_bidder") { Bidding::Results.disqualify!(lot: @lot, user_id: 26, reason: "x", admin: admin) }
+    Bidding::Results.disqualify!(lot: @lot, user_id: 21, reason: "ข้อมูลไม่ตรง", admin: admin)
+    assert_equal 22, Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first.buyer_id
+    assert_code("not_awaiting_approval") { Bidding::Results.disqualify!(lot: @lot, user_id: 22, reason: "x", admin: admin) }
   end
 
   test "winner doesn't pay in 48 hours → next rank is offered at their own bid" do
-    first = Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now).first
+    first = Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first
     Bidding::Results.expire!(order_id: first.id, now: first.payment_due_at - 1)
     assert Bidding::OrderStore.find(first.id).awaiting_payment?, "not before the deadline"
 
@@ -70,17 +70,17 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
   end
 
   test "winner declines → next rank; only the buyer can decline" do
-    first = Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now).first
-    assert_code("not_found") { Bidding::Results.decline!(order_id: first.id, buyer: MockData.user(22), now: @now) }
-    Bidding::Results.decline!(order_id: first.id, buyer: MockData.user(21), now: @now)
+    first = Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first
+    assert_code("not_found") { Bidding::Results.decline!(order_id: first.id, buyer: user(22), now: @now) }
+    Bidding::Results.decline!(order_id: first.id, buyer: user(21), now: @now)
     assert_equal 22, Bidding::OrderStore.current_for_lot(@lot.id).buyer_id
-    assert_code("not_awaiting_payment") { Bidding::Results.decline!(order_id: first.id, buyer: MockData.user(21), now: @now) }
+    assert_code("not_awaiting_payment") { Bidding::Results.decline!(order_id: first.id, buyer: user(21), now: @now) }
   end
 
   test "when nobody is left the lot is unsold and the product goes back to approved" do
-    o = Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now).first
+    o = Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first
     3.times do
-      Bidding::Results.decline!(order_id: o.id, buyer: MockData.user(o.buyer_id), now: @now)
+      Bidding::Results.decline!(order_id: o.id, buyer: user(o.buyer_id), now: @now)
       o = Bidding::OrderStore.current_for_lot(@lot.id)
       break unless o
     end
@@ -90,8 +90,8 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
   end
 
   test "marking paid sells the lot and the product (mock until payment records it)" do
-    o = Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now).first
-    Bidding::Results.mark_paid!(order_id: o.id, admin: ADMIN, now: @now)
+    o = Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first
+    Bidding::Results.mark_paid!(order_id: o.id, admin: admin, now: @now)
     assert @lot.reload.sold?
     assert @item.sold?
     Bidding::Results.expire!(order_id: o.id, now: o.payment_due_at + 1.day)
@@ -99,7 +99,7 @@ class Bidding::ResultsTest < ActiveSupport::TestCase
   end
 
   test "the sweep and the expire job move overdue offers on" do
-    o = Bidding::Results.approve!(auction: @a, admin: ADMIN, now: @now).first
+    o = Bidding::Results.approve!(auction: @a, admin: admin, now: @now).first
     Bidding::AuctionSweepJob.perform_now(now: o.payment_due_at + 1)
     assert_equal 22, Bidding::OrderStore.current_for_lot(@lot.id).buyer_id
     Bidding::OrderExpireJob.perform_now(999_999) # unknown (e.g. lost on restart): harmless

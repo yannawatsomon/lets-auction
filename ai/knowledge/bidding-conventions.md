@@ -48,10 +48,9 @@ edit catalog code.
 - Propshaft's `stylesheet_link_tag :app` loads **every** file in `app/assets/stylesheets` on
   **every** page. Never put unscoped selectors (`body`, `.card`, `.btn`, `:root` tokens) in
   `bidding.css`; scope under `.bidding` or prefix with `bidding-`.
-- The mock login (`/mock-login`) is shared by milestones (product onboarding also serves it in
-  production, sellers only, behind `MOCK_PRODUCT_ONBOARDING`), so it keeps the shared look;
-  only the admin redirect points at `/admin/bidding/auctions`. See `mock-data.md`.
+- Login belongs to the accounts module (`accounts.md`); an admin who logs in lands on
+  `/admin/bidding/auctions`. Bidding layouts show `accounts/_nav`.
 
 ## References
 
-- `docs/decision/bidding.md`, `ai/knowledge/mock-data.md`
+- `docs/decision/bidding.md`, `ai/knowledge/accounts.md`, `ai/knowledge/mock-data.md`

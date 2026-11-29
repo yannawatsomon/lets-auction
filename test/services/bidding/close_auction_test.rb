@@ -2,7 +2,7 @@ require "test_helper"
 
 class Bidding::CloseAuctionTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
-  ADMIN = MockData.user(1)
+  def admin = user(1)
 
   setup do
     OnboardingStore.reset!
@@ -23,12 +23,12 @@ class Bidding::CloseAuctionTest < ActiveSupport::TestCase
     busy = AuctionLot.where(status: AuctionLot::OPEN_STATUSES).pluck(:item_id)
     MockData.approved_items.reject { |i| busy.include?(i.id) }.sort_by(&:min_price_cents).first(items).each { |i| a.add_item!(i) }
     a.schedule!
-    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: a, user: MockData.user(id)) }
+    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: a, user: user(id)) }
     a
   end
 
   def sealed_bid(a, lot, user_id, cents, at)
-    Bidding::PlaceSealedBid.call(lot:, user: MockData.user(user_id), amount_text: Baht.format(cents), idempotency_key: SecureRandom.uuid, now: at)
+    Bidding::PlaceSealedBid.call(lot:, user: user(user_id), amount_text: Baht.format(cents), idempotency_key: SecureRandom.uuid, now: at)
   end
 
   test "opens on time only, lots go live, and it can run twice" do
@@ -86,9 +86,9 @@ class Bidding::CloseAuctionTest < ActiveSupport::TestCase
     a = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     lot = a.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 1_000_000)
     a.schedule!
-    [ 21, 26 ].each { |id| AuctionParticipant.invite!(auction: a, user: MockData.user(id), admin: ADMIN).accept!(user: MockData.user(id)) }
+    [ 21, 26 ].each { |id| AuctionParticipant.invite!(auction: a, user: user(id), admin: admin).accept!(user: user(id)) }
     t = a.starts_at + 1.minute
-    place = ->(id) { Bidding::PlaceEnglishBid.call(lot:, user: MockData.user(id), amount_text: Baht.format(lot.reload.next_minimum_cents), idempotency_key: SecureRandom.uuid, now: t) }
+    place = ->(id) { Bidding::PlaceEnglishBid.call(lot:, user: user(id), amount_text: Baht.format(lot.reload.next_minimum_cents), idempotency_key: SecureRandom.uuid, now: t) }
     place.(21); place.(26); best21 = place.(21).bid
     Bidding::CloseAuction.call(auction: a, now: a.ends_at)
     assert_equal [ 21, 26 ], lot.results.map(&:user_id)

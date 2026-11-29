@@ -74,7 +74,7 @@ failure path; total network loss still uses normal browser navigation recovery.
 
 Tests that temporarily set `Rails.env = "production"` must first call
 `Rails.application.reload_routes_unless_loaded`. Otherwise lazy route loading can build
-production routes in a test worker, removing mock-login helpers from later tests.
+production routes in a test worker for the tests that run after it.
 
 `/catalog-preview` renders the same responsive overview through the real sections service.
 The route and controller are restricted to development and do not persist data.

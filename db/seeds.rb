@@ -1,9 +1,7 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+# Data a new database needs, loaded by bin/rails db:seed and by db:prepare on a database it
+# creates. Safe to repeat.
 #
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Connects: Accounts::SampleUsers (db/sample_users.yml).
+# Rules: only sample data for development and test. Nothing here runs against production: the first
+#   admin there is made by hand (ai/knowledge/accounts.md).
+Accounts::SampleUsers.seed!(password: ENV["SAMPLE_USER_PASSWORD"].presence)

@@ -4,7 +4,7 @@ require "test_helper"
 # .claude/skills/security-review). Rules already covered closer to the code are listed at the
 # bottom so this file stays the index of what is protected.
 class BiddingSecurityTest < ActionDispatch::IntegrationTest
-  ADMIN = MockData.user(1)
+  def admin = user(1)
   SECRET_A = "98,765.43" # buyer 22's sealed bid
   SECRET_B = "87,654.32" # buyer 23's sealed bid
 
@@ -17,14 +17,12 @@ class BiddingSecurityTest < ActionDispatch::IntegrationTest
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     @lot = @auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
     @auction.schedule!
-    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: @auction, user: MockData.user(id)) }
+    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: @auction, user: user(id)) }
     @open = @auction.starts_at + 1.minute
     { 22 => SECRET_A, 23 => SECRET_B }.each do |id, amount|
-      Bidding::PlaceSealedBid.call(lot: @lot, user: MockData.user(id), amount_text: amount, idempotency_key: "k#{id}", now: @open)
+      Bidding::PlaceSealedBid.call(lot: @lot, user: user(id), amount_text: amount, idempotency_key: "k#{id}", now: @open)
     end
   end
-
-  def login(id) = post(mock_session_path(user_id: id))
 
   def assert_no_secret(body, where)
     [ SECRET_A, SECRET_B, Baht.parse(SECRET_A).to_s, Baht.parse(SECRET_B).to_s ].each do |secret|
@@ -51,7 +49,7 @@ class BiddingSecurityTest < ActionDispatch::IntegrationTest
         bidding_bids_path, bidding_invitations_path ]
     }
     [ nil, 21, 11, 1 ].each do |who|
-      who ? login(who) : delete(mock_session_path)
+      who ? login(who) : sign_out
       pages.call.each do |path|
         get path
         next if response.status == 302 # guests are sent to log in for "mine" pages
@@ -75,7 +73,7 @@ class BiddingSecurityTest < ActionDispatch::IntegrationTest
   end
 
   test "catalog feed, audit log and request log never carry sealed amounts" do
-    assert_no_secret(Bidding::CatalogFeed.call(viewer: MockData.user(21)).map(&:to_h).to_json, "catalog feed")
+    assert_no_secret(Bidding::CatalogFeed.call(viewer: user(21)).map(&:to_h).to_json, "catalog feed")
     assert_no_secret(AuditLog.where(entity_type: "Bid").pluck(:data).to_json, "audit log")
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     assert_equal "[FILTERED]", filter.filter("amount" => SECRET_A)["amount"]

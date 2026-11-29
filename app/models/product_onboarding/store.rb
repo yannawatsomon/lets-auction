@@ -4,6 +4,8 @@ module ProductOnboarding
   # structure is agreed. Controllers and other milestones reach products only through this
   # module, so replacing it with ActiveRecord is one place (see
   # ai/knowledge/product-onboarding-integration-points.md).
+  #
+  # Rules: the seed loads in development and test only (MockData.available?).
   module Store
     LOCK = Monitor.new
     EXTENSIONS = { "image" => "jpg", "video" => "mp4", "document" => "pdf" }.freeze
@@ -51,6 +53,8 @@ module ProductOnboarding
       def next_id = ([ items.keys.max.to_i, 1000 ].max) + 1
 
       def load_mock_items
+        return [] unless MockData.available?
+
         YAML.load_file(Rails.root.join("db/mock/product_items.yml")).map { |row| build_from_row(row.symbolize_keys) }
       end
 
@@ -58,7 +62,7 @@ module ProductOnboarding
         item = Item.new(row.slice(:id, :seller_id, :category, :title, :description, :min_price_cents,
                                   :status, :contact_channel))
         item.sync_media!(mock_files(row))
-        row.fetch(:reviews, []).each { |review| item.record_review!(**review.symbolize_keys) }
+        row.fetch(:reviews, []).each { |review| item.load_review!(Review.from_seed(**review.symbolize_keys)) }
         item
       end
 

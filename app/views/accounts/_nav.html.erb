@@ -1,0 +1,14 @@
+<%# Who is logged in, with logout, or the ways in. Rendered by the catalog header and the module
+    layouts; Thai whatever the page's locale. No <aside>: the catalog tests count them. %>
+<% I18n.with_locale(:th) do %>
+  <div class="accounts-nav">
+    <% if current_user %>
+      <span><%= current_user.display_name %></span>
+      <%= button_to t("accounts.nav.log_out"), accounts_session_path, method: :delete,
+        class: "accounts-nav__button", form_class: "accounts-nav__form" %>
+    <% else %>
+      <%= link_to t("accounts.nav.log_in"), new_accounts_session_path %>
+      <%= link_to t("accounts.nav.sign_up"), new_accounts_registration_path %>
+    <% end %>
+  </div>
+<% end %>

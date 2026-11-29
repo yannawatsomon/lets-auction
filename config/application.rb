@@ -22,6 +22,10 @@ module LetsAuction
     # in config/environments, which are processed later.
     #
     config.time_zone = "Asia/Bangkok"
+
+    # The request header holding the visitor's address, where a proxy in front of the app sets it
+    # (config/environments/production.rb). nil: use request.remote_ip.
+    config.x.client_ip_header = nil
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

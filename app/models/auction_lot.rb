@@ -32,7 +32,7 @@ class AuctionLot < ApplicationRecord
   # from the bids whenever needed and survives restarts. Rank 1 = would-be winner.
   Result = Data.define(:rank, :user_id, :bid) do
     def amount_cents = bid.amount
-    def user = MockData.user(user_id)
+    def user = User.find_by(id: user_id)
   end
 
   # Ranked results once bids exist: amount desc → earliest → lowest id; English keeps each

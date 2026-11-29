@@ -3,7 +3,7 @@ require "test_helper"
 class Bidding::BroadcasterTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
 
-  ADMIN = MockData.user(1)
+  def admin = user(1)
 
   setup do
     OnboardingStore.reset!
@@ -16,15 +16,15 @@ class Bidding::BroadcasterTest < ActiveSupport::TestCase
     u = OnboardingStore.find(26)
     u.status = "completed"
     OnboardingStore.save(u)
-    @a = MockData.user(21)
-    @b = MockData.user(26)
+    @a = user(21)
+    @b = user(26)
   end
 
   def english
     auction = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     lot = auction.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 20_000_000)
     auction.schedule!
-    [ @a, @b ].each { |u| AuctionParticipant.invite!(auction:, user: u, admin: ADMIN).accept!(user: u) }
+    [ @a, @b ].each { |u| AuctionParticipant.invite!(auction:, user: u, admin: admin).accept!(user: u) }
     [ auction, lot ]
   end
 
@@ -65,9 +65,9 @@ class Bidding::BroadcasterTest < ActiveSupport::TestCase
     auction = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     lot = auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
     auction.schedule!
-    AuctionParticipant.register!(auction:, user: MockData.user(23))
+    AuctionParticipant.register!(auction:, user: user(23))
     assert_no_broadcasts(Bidding::Broadcaster.auction_stream(auction)) do
-      Bidding::PlaceSealedBid.call(lot:, user: MockData.user(23), amount_text: Baht.format(lot.min_price_cents),
+      Bidding::PlaceSealedBid.call(lot:, user: user(23), amount_text: Baht.format(lot.min_price_cents),
         idempotency_key: "k", now: auction.starts_at + 1.minute)
     end
   end

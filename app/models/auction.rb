@@ -29,7 +29,7 @@ class Auction < ApplicationRecord
   # English events stay invisible except to invited buyers and admins.
   scope :listed_for_buyers, -> { sealed_first_price.where(status: %w[scheduled live awaiting_approval published]) }
 
-  def created_by = MockData.user(created_by_id)
+  def created_by = User.find_by(id: created_by_id)
 
   def visible_to?(user)
     return true if user&.admin? && !draft?

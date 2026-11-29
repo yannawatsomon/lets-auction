@@ -1,12 +1,10 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # MOCK login: development/test; production with MOCK_PRODUCT_ONBOARDING=true (sellers only) or
-  # MOCK_BIDDING=true + demo password (every role) (ai/knowledge/mock-data.md).
-  if Rails.env.local? || Rails.configuration.x.mock_product_onboarding || Rails.configuration.x.mock_bidding
-    resource :mock_session, only: %i[new create destroy], path: "mock-login" do
-      post :unlock
-    end
+  # Accounts: sign-up, login and logout (docs/decision/auth.md).
+  namespace :accounts do
+    resource :session, only: %i[new create destroy]
+    resource :registration, only: %i[new create]
   end
 
   # Bidding milestone (#27–#37): every bidding page lives under /bidding or /admin/bidding.
@@ -64,7 +62,7 @@ Rails.application.routes.draw do
     get "receipt", action: :receipt, as: :payment_qr_receipt
   end
 
-  # Product onboarding milestone: http://127.0.0.1:3000/product-onboarding (mock data; in production only with MOCK_PRODUCT_ONBOARDING=true).
+  # Product onboarding milestone: http://127.0.0.1:3000/product-onboarding (mock data; its pages answer 404 in production).
   namespace :product_onboarding, path: "product-onboarding" do
     root "items#index"
     resources :items, only: %i[new create edit update destroy] do

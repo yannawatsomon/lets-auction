@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -106,8 +106,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000000) do
     t.check_constraint "length(idempotency_key::text) >= 1 AND length(idempotency_key::text) <= 200", name: "bids_idempotency_key_length"
   end
 
+  create_table "sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.string "display_name", null: false
+    t.boolean "admin", default: false, null: false
+    t.datetime "bidding_right_at"
+    t.datetime "selling_right_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.check_constraint "NOT admin OR bidding_right_at IS NULL AND selling_right_at IS NULL", name: "users_admin_holds_no_rights"
+    t.check_constraint "email::text = lower(email::text)", name: "users_email_lowercase"
+  end
+
   add_foreign_key "auction_lots", "auctions"
   add_foreign_key "auction_lots", "bids", column: "leader_bid_id"
   add_foreign_key "auction_participants", "auctions"
   add_foreign_key "bids", "auction_lots", column: "lot_id"
+  add_foreign_key "sessions", "users"
 end

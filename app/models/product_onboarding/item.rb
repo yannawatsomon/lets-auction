@@ -131,7 +131,12 @@ module ProductOnboarding
     end
 
     def record_review!(admin_id:, action:, note: nil)
-      review = Review.build!(admin_id: admin_id, action: action, note: note)
+      load_review!(Review.build!(admin_id: admin_id, action: action, note: note))
+    end
+
+    # Appends a review that is already built: record_review! checks a new one first, the Store's
+    # seed uses Review.from_seed.
+    def load_review!(review)
       @lock.synchronize { @reviews = (reviews + [ review ]).freeze }
       review
     end
@@ -145,7 +150,7 @@ module ProductOnboarding
     end
 
     def seller_is_a_seller
-      errors.add(:seller_id, "must belong to a seller account") unless MockData.user(seller_id)&.seller?
+      errors.add(:seller_id, "must belong to a seller account") unless User.find_by(id: seller_id)&.seller?
     end
 
     def validate_media!(files, check_minimum: true)

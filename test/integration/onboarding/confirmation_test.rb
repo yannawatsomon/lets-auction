@@ -12,8 +12,6 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     Onboarding::IdentitiesController::RATE_LIMIT_STORE.clear
   end
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   def score_with_income(baht)
     patch onboarding_identity_path, params: { identity: { national_id: "1100000000075", phone: "0812345678", consent: "1" } }
     patch onboarding_employment_path, params: { employment: {
@@ -68,7 +66,7 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     post onboarding_confirmation_path, params: { confirmation: { declaration: "1" } }
     assert_redirected_to onboarding_confirmation_path
     assert OnboardingStore.find(FRESH_BUYER).completed?
-    assert BuyerStanding.onboarded?(MockData.user(FRESH_BUYER))
+    assert BuyerStanding.onboarded?(user(FRESH_BUYER))
 
     follow_redirect!
     assert_select ".ob-done-panel h2", text: /ยืนยันเรียบร้อย/

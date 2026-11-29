@@ -11,12 +11,11 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
     @a.schedule!
     t = @a.starts_at + 1.minute
     { 21 => "70,000", 22 => "60,000" }.each do |id, amount|
-      AuctionParticipant.register!(auction: @a, user: MockData.user(id))
-      Bidding::PlaceSealedBid.call(lot: @lot, user: MockData.user(id), amount_text: amount, idempotency_key: "k#{id}", now: t)
+      AuctionParticipant.register!(auction: @a, user: user(id))
+      Bidding::PlaceSealedBid.call(lot: @lot, user: user(id), amount_text: amount, idempotency_key: "k#{id}", now: t)
     end
   end
 
-  def login(id) = post(mock_session_path(user_id: id))
   def close! = Bidding::CloseAuction.call(auction: @a, now: @a.ends_at)
 
   test "the admin can't see the ranking before the close" do
@@ -58,7 +57,7 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
     get result_bidding_lot_path(@lot)
     assert_response :forbidden
 
-    Bidding::Results.approve!(auction: @a, admin: MockData.user(1))
+    Bidding::Results.approve!(auction: @a, admin: user(1))
     get result_bidding_lot_path(@lot)
     assert_select "h1", /ไม่ได้รับการประมูล/
     assert_select ".bidding-stat__v", /2 จาก 2/
@@ -78,7 +77,7 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
 
   test "a buyer can't decline someone else's offer" do
     close!
-    offer = Bidding::Results.approve!(auction: @a, admin: MockData.user(1)).first
+    offer = Bidding::Results.approve!(auction: @a, admin: user(1)).first
     login(22)
     post decline_bidding_order_path(offer.id)
     assert Bidding::OrderStore.find(offer.id).awaiting_payment?
@@ -86,7 +85,7 @@ class BiddingResultsTest < ActionDispatch::IntegrationTest
 
   test "admin marks an offer paid (mock)" do
     close!
-    offer = Bidding::Results.approve!(auction: @a, admin: MockData.user(1)).first
+    offer = Bidding::Results.approve!(auction: @a, admin: user(1)).first
     login(1)
     post mark_paid_admin_bidding_order_path(offer.id)
     assert Bidding::OrderStore.find(offer.id).paid?

@@ -1,23 +1,20 @@
-# MOCK DATA: read-only stand-ins for `users` and `items` until auth / user onboarding and
-# product onboarding land on `main`. Bidding code talks to these through `MockData.user` /
-# `MockData.item`, so swapping in real models later is one place. See ai/knowledge/mock-data.md.
+# MOCK DATA: read-only stand-ins for `items` until product onboarding lands. Bidding reaches
+# them through AuctionItems. People are real `users` rows. See ai/knowledge/mock-data.md.
+#
+# Rules: `available?` gates every mock store whose records point at a user id. Real accounts get
+#   ids from 1, the ids those records use, so production loads none of them.
 module MockData
-  User = Data.define(:id, :role, :display_name) do
-    def admin? = role == "admin"
-    def seller? = role == "seller"
-    def buyer? = role == "buyer"
-  end
-
   Item = Data.define(:id, :seller_id, :category, :title, :min_price_cents, :status) do
     def approved? = status == "approved"
-    def seller = MockData.user(seller_id)
+    def seller = User.find_by(id: seller_id)
   end
 
   class << self
-    def users = @users ||= load("users", User)
-    def items = @items ||= load("items", Item)
+    # Development and test only. The other stores ask this before loading their seed.
+    def available? = Rails.env.local?
 
-    def user(id) = users.find { |u| u.id == id.to_i }
+    def items = available? ? (@items ||= load("items", Item)) : []
+
     def item(id) = items.find { |i| i.id == id.to_i }
     def approved_items = items.select(&:approved?)
 

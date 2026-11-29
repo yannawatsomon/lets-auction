@@ -3,8 +3,8 @@ require "test_helper"
 class Bidding::AuctionChannelTest < ActionCable::Channel::TestCase
   include ActionCable::TestHelper
 
-  ADMIN = MockData.user(1)
-  A = MockData.user(21)
+  def admin = user(1)
+  def buyer_a = user(21)
 
   setup do
     OnboardingStore.reset!
@@ -32,23 +32,23 @@ class Bidding::AuctionChannelTest < ActionCable::Channel::TestCase
     subscribe auction_id: a.id
     assert subscription.rejected?
 
-    stub_connection current_user: MockData.user(23)
+    stub_connection current_user: user(23)
     subscribe auction_id: a.id
     assert subscription.rejected?
   end
 
   test "an invited buyer who hasn't accepted is rejected; after accepting they get lot.state" do
     a, lot = english
-    inv = AuctionParticipant.invite!(auction: a, user: A, admin: ADMIN)
-    stub_connection current_user: A
+    inv = AuctionParticipant.invite!(auction: a, user: buyer_a, admin: admin)
+    stub_connection current_user: buyer_a
     subscribe auction_id: a.id
     assert subscription.rejected?
 
-    inv.accept!(user: A)
+    inv.accept!(user: buyer_a)
     subscribe auction_id: a.id
     assert subscription.confirmed?
     assert_has_stream "bidding:auction:#{a.id}"
-    assert_has_stream "bidding:auction:#{a.id}:user:#{A.id}"
+    assert_has_stream "bidding:auction:#{a.id}:user:#{buyer_a.id}"
     state = transmissions.last
     assert_equal "lot.state", state["type"]
     assert state["server_time"].present?
@@ -58,15 +58,15 @@ class Bidding::AuctionChannelTest < ActionCable::Channel::TestCase
 
   test "admins can watch any scheduled auction" do
     a, = sealed
-    stub_connection current_user: ADMIN
+    stub_connection current_user: admin
     subscribe auction_id: a.id
     assert subscription.confirmed?
   end
 
   test "sealed lot.state carries no bid information" do
     a, lot = sealed
-    AuctionParticipant.register!(auction: a, user: MockData.user(23))
-    stub_connection current_user: MockData.user(23)
+    AuctionParticipant.register!(auction: a, user: user(23))
+    stub_connection current_user: user(23)
     subscribe auction_id: a.id
     entry = transmissions.last["lots"].first
     assert_equal %w[ends_at id lot_no min_price_cents status], entry.keys.sort

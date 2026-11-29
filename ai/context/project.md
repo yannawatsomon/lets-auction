@@ -1,6 +1,6 @@
 # lets-auction: เป้าหมายและทิศทาง
 
-อัปเดต 2026-11-28 · อ่านหน้านี้และ [`changelog.md`](changelog.md) ก่อนเปิด ticket หรือให้ AI ช่วยแตกงาน
+อัปเดต 2026-11-29 · อ่านหน้านี้และ [`changelog.md`](changelog.md) ก่อนเปิด ticket หรือให้ AI ช่วยแตกงาน
 
 > หน้านี้บอกว่าโปรเจกต์ **กำลังไปทางไหน** โค้ดหลายส่วนยังเป็นแบบเดิมและใช้ข้อมูลจำลอง
 > ดูโค้ดปัจจุบันที่ [`../knowledge/module-map.md`](../knowledge/module-map.md)
@@ -83,7 +83,7 @@ flowchart TD
 - repo เป็น public: ห้ามใส่ secret หรือข้อมูลบุคคลใน git
 - ใช้ Ruby on Rails ([`stack.md`](../../docs/decision/stack.md))
 - Railway deploy เองจาก `main` เมื่อ CI ผ่าน ([`deployment.md`](../../docs/decision/deployment.md))
-  การ merge จึงเปลี่ยนเว็บจริงทันที และข้อมูลบนเว็บจริงหายทุกครั้งที่ deploy จนกว่าจะทำฐานข้อมูลจริงเสร็จ
+  การ merge จึงเปลี่ยนเว็บจริงทันที ข้อมูลบนเว็บจริงอยู่ในฐานข้อมูลและอยู่ข้าม deploy (ยังไม่ได้เปิด backup)
 
 ## ถ้าเอกสารขัดกัน
 

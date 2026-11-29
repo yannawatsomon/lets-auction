@@ -3,8 +3,9 @@
 #
 # Onboarding status and grade come from user onboarding's `OnboardingStore` (the same data
 # their pages write). Proof of income (#66) has no store yet, so bidding keeps a tiny mock:
-# `db/mock/bidding_income_proofs.yml` lists buyer ids whose proof is approved. When #66 lands,
-# only `income_proof_approved?` changes. See ai/knowledge/mock-data.md.
+# `db/mock/bidding_income_proofs.yml` lists buyer ids whose proof is approved (none in
+# production, MockData.available?). When #66 lands, only `income_proof_approved?` changes. See
+# ai/knowledge/mock-data.md.
 module BuyerStanding
   PROOFS_SEED = Rails.root.join("db/mock/bidding_income_proofs.yml")
   LOCK = Mutex.new
@@ -32,6 +33,6 @@ module BuyerStanding
   def approved_proof_ids = LOCK.synchronize { approved_proof_ids_unlocked.dup }
 
   def approved_proof_ids_unlocked
-    @approved ||= Array(YAML.load_file(PROOFS_SEED)).map(&:to_i).to_set
+    @approved ||= Array(MockData.available? ? YAML.load_file(PROOFS_SEED) : []).map(&:to_i).to_set
   end
 end

@@ -14,8 +14,6 @@ class ProductOnboardingDashboardTest < ActionDispatch::IntegrationTest
 
   setup { UploadStore.reset! }
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   def uploaded(kind = "image", seller_id: 11)
     type = ProductOnboardingTestSupport::CONTENT_TYPES.fetch(kind)
     upload = UploadStore.issue!(seller_id: seller_id, kind: kind, filename: "#{kind}.bin", content_type: type, size: 100)

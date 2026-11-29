@@ -76,11 +76,9 @@ Active Record Encryption in one `text` column, and bids are append-only. Decisio
   `lot_closed` / `result_published` are ready for #35 / #36. Sealed auctions get no bid events
   and their `lot.state` has no price or count. Leaders are masked as "ผู้ประมูล N" (position in
   the participant list).
-- `ApplicationCable::Connection` reads the mock user from the encrypted session cookie with the
-  same rules as `ApplicationController` (production: sellers only, behind the flag).
-- Gotchas: the cable test cookie jar can't hold encrypted cookies, so the session lookup is
-  `Connection.user_from_session` and is tested directly, plus one integration test that decrypts
-  the real login cookie. When building an `HTTP_COOKIE` header by hand, `CGI.escape` the value.
+- `ApplicationCable::Connection` identifies the account of the live session named by the signed
+  `session_id` cookie (`accounts.md`); anyone else is anonymous.
+- Gotcha: when building an `HTTP_COOKIE` header by hand, `CGI.escape` the value.
 
 ## English live room (#34)
 
@@ -133,11 +131,9 @@ Checked against `.claude/skills/security-review` over all bidding code.
   seller and admin + feed, socket state, audit log, log filter; XSS escaping; rate limit; and a
   self-test proving the leak detector fires), `bidding_concurrency_test.rb` (real separate DB
   connections, no shared test transaction), `bidding_audit_test.rb`.
-- Open, not bidding-only (for the team): `config.force_ssl` / `assume_ssl` are commented out in
-  `production.rb` (HTTPS-only + `Secure` cookies, checklist §6; Railway terminates TLS, so
-  `assume_ssl = true` is likely needed with it). Append-only for `bids` / `audit_logs` is
-  model-only until Postgres (`REVOKE UPDATE, DELETE`). Registration/accept aren't rate-limited
-  (low risk: one row per buyer per auction).
+- Open, not bidding-only (for the team): append-only for `bids` / `audit_logs` is model-only
+  (`REVOKE UPDATE, DELETE` is not applied). Registration/accept aren't rate-limited (low risk:
+  one row per buyer per auction). HTTPS-only and secure cookies are on since 2026-11-29.
 - Winner doesn't pay → next rank: tested with #36 (`test/services/bidding/results_test.rb`).
 
 ## Results, offers and next rank (#36)

@@ -22,6 +22,7 @@ where they can come from.
 ```bash
 cp .env.example .env   # once, then edit it
 bin/setup      # installs gems, prepares the database, starts the server
+bin/rails db:seed   # sample accounts to log in with (ai/knowledge/accounts.md)
 bin/dev        # start the server later
 bin/rails db:test:prepare test   # tests (what CI runs)
 bin/rubocop && bin/brakeman      # lint and security scan

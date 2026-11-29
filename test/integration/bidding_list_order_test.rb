@@ -25,7 +25,7 @@ class BiddingListOrderTest < ActionDispatch::IntegrationTest
     # The higher id is stored first, so a list with no id sort key tends to show it first.
     auction("รอบที่สอง", id: 9002, starts_at:)
     auction("รอบที่หนึ่ง", id: 9001, starts_at:)
-    post mock_session_path(user_id: 21)
+    login(21)
     get bidding_auctions_path
 
     assert_response :success

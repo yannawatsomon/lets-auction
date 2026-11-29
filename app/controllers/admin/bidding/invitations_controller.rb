@@ -5,7 +5,7 @@ module Admin
       before_action :set_auction
 
       def create
-        user = MockData.user(params[:user_id])
+        user = User.find_by(id: params[:user_id])
         participant = AuctionParticipant.invite!(auction: @auction, user:, admin: current_user)
         audit!("participant.invited", participant, { auction_id: @auction.id, user_id: participant.user_id, grade: participant.grade_at_entry })
         redirect_to admin_bidding_auction_path(@auction), notice: "ส่งคำเชิญแล้ว"

@@ -5,8 +5,6 @@ class ProductOnboardingUploadsTest < ActionDispatch::IntegrationTest
 
   setup { Store.reset! }
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   def request_upload(**overrides)
     post product_onboarding_uploads_path,
       params: { kind: "image", filename: "a.jpg", content_type: "image/jpeg", size: 100 }.merge(overrides), as: :json

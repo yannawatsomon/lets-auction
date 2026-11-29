@@ -24,14 +24,20 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
+  # Railway ends TLS in front of the app, so every request is treated as HTTPS.
+  config.assume_ssl = true
 
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
+  # Behind Railway request.remote_ip is its proxy, the same few addresses for everyone; Railway
+  # puts the visitor's address in this header. Don't keep this on a host that doesn't set it:
+  # anyone could then name their own address (docs/decision/deployment.md).
+  config.x.client_ip_header = "X-Real-IP"
 
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Passwords and the login cookie travel here: HTTPS only, Strict-Transport-Security and secure
+  # cookies.
+  config.force_ssl = true
+
+  # Railway's health check asks /up without HTTPS.
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]

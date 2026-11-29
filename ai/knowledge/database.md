@@ -23,7 +23,8 @@ Parallel test runs add copies of the test database ending in `_0`, `_1` and so o
 
 1. `cp .env.example .env`
 2. Set `DEV_DATABASE_URL` and `TEST_DATABASE_URL`. Change only your own `.env`.
-3. `bundle install`, then `bin/rails db:prepare`.
+3. `bundle install`, then `bin/rails db:prepare` and `bin/rails db:seed` (the sample accounts,
+   [`accounts.md`](accounts.md)).
 
 A server of your own (installed or in a container) is the safest source: nothing on it matters to
 anyone else.

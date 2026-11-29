@@ -16,14 +16,14 @@ Statuses: `Open` → `Decided` → `Superseded`. Only a human collaborator moves
 | Agent boundaries | [agent-boundaries.md](agent-boundaries.md) | Decided | Agents never force-push, delete remote branches or push to `main`; Railway/GitHub settings, secrets and merges only when asked; everything else is each person's own choice; enforced via `.claude/settings.json` (Claude Code) |
 | Project structure | [project-structure.md](project-structure.md) | Decided | Modules `accounts`, `selling`, `catalog`, `bidding`, `payments`, `admin`; one name per module; models hold tables, services hold rules; named seams between modules. Current map: `ai/knowledge/module-map.md` |
 | Stack | [stack.md](stack.md) | Decided | Ruby on Rails 8.1 with Hotwire, PostgreSQL, GitHub Actions CI |
-| Deployment | [deployment.md](deployment.md) | Decided | Railway (Singapore), auto-deploy from `main`, one PostgreSQL service; backups off |
+| Deployment | [deployment.md](deployment.md) | Decided | Railway (Singapore), auto-deploy from `main`, one PostgreSQL service, HTTPS only; backups off |
 | Scope | — | Open | What lets-auction must do |
 | Product catalog | [product-catalog.md](product-catalog.md) | Open | ข้อกำหนด Catalog การเชื่อมข้อมูลประมูล และข้อเสนอที่รอยืนยัน (#38, #63) |
 | Scope | [scope.md](scope.md) | Open | Milestone 1 rules proposed: sealed + invite-only English auctions, admin-approved results, slip payments |
 | Bidding | [bidding.md](bidding.md) | Decided | Satang `bigint` (`.00` auto-added on input), no bid count on bidder pages for sealed lots until published, encrypted bid amounts in a `text` column (no nonce), English lots end on time (no extensions), next rank pays if the winner doesn't, orders are mock for now, no new tables for now (mockup first), no deposit/KYC, no separate auditor (admins do all checking), no two-admin reveal or commitment hash, server time only, append-only bids, idempotency key required, DB-enforced one-bid-per-lot (sealed), row-lock + CAS concurrency (English), ranking by highest bid only (#27) |
-| Product onboarding | [product-onboarding.md](product-onboarding.md) | Decided | Seller product listing + admin verification: 1-5 images, 0-2 videos, file limits, no draft status, Active Storage direct upload, orphan purge after 48h, note required on reject/request-info (#47). Mock pages can be shown in production (sellers only) with `MOCK_PRODUCT_ONBOARDING=true` |
+| Product onboarding | [product-onboarding.md](product-onboarding.md) | Decided | Seller product listing + admin verification: 1-5 images, 0-2 videos, file limits, no draft status, Active Storage direct upload, orphan purge after 48h, note required on reject/request-info (#47). Mock pages are development and test only (2026-11-29) |
 | User onboarding | [user-onboarding.md](user-onboarding.md) | Decided, partly superseded | Onboarding steps (national ID, phone, income, 0–100 score); no OTP in M1; national ID encrypted, masked, filtered from logs. Grade gating and buyers-only rules superseded by product direction (2026-11-28) |
-| Auth | [auth.md](auth.md) | Decided | Rails built-in session auth, email + password, no email sending yet |
+| Auth | [auth.md](auth.md) | Decided | Rails built-in session auth, email + password, no email sending yet; 14-day logins, rate limits, mock user data kept out of production (2026-11-29) |
 | Real-time & jobs | [realtime.md](realtime.md) | Open | Proposed Action Cable (Solid Cable) + Solid Queue jobs |
 | License | — | Open | Public repo with no license = all rights reserved; pick one deliberately |
 
