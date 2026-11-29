@@ -2,7 +2,7 @@
 # (#48). Read by ProductOnboarding::Store. See ai/knowledge/product-onboarding-integration-points.md.
 # Fake products only (public repo). min_price_cents is satang (docs/decision/bidding.md).
 # `images`, `videos` and `documents` are file counts; the Store builds mock files from them.
-# Seller ids 11 and 12 and admin ids 1 and 2 come from db/mock/users.yml.
+# Seller ids 11 and 12 and admin ids 1 and 2 are sample accounts (db/sample_users.yml).
 # Ids start at 201 so they do not clash with db/mock/items.yml (bidding's mock products).
 - id: 201
   seller_id: 11

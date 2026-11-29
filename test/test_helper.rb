@@ -1,6 +1,13 @@
+# Shared setup for every test: boots the app in the test environment, loads the fixtures and
+# holds the helpers tests share.
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "test_helpers/session_test_helper"
+
+# The password of every sample account in tests, made up per run so none is written in this public
+# repo. Defined before the fixtures load (test/fixtures/users.yml hashes it).
+TEST_PASSWORD = SecureRandom.base58(16)
 
 module ActiveSupport
   class TestCase
@@ -10,6 +17,7 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # The sample account with this id (db/sample_users.yml, loaded by the fixtures).
+    def user(id) = User.find(id)
   end
 end

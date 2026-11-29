@@ -1,5 +1,6 @@
-# Protects what the bidding rules need from the database itself: the check constraints, the
-# partial unique indexes and the foreign keys (docs/decision/bidding.md, docs/decision/stack.md).
+# Protects what the bidding and account rules need from the database itself: the check
+# constraints, the unique indexes and the foreign keys (docs/decision/bidding.md,
+# docs/decision/auth.md, docs/decision/stack.md).
 require "test_helper"
 
 class DatabaseSchemaTest < ActiveSupport::TestCase
@@ -28,6 +29,12 @@ class DatabaseSchemaTest < ActiveSupport::TestCase
       index = db.indexes(table).find { |i| i.name == name }
       assert index&.unique && index.where.present?, name
     end
+  end
+
+  test "keeps account emails unique, admins free of rights and sessions tied to a user" do
+    assert_equal %w[users_admin_holds_no_rights users_email_lowercase], db.check_constraints("users").map(&:name).sort
+    assert db.indexes("users").any? { |i| i.unique && i.columns == [ "email" ] }
+    assert_equal [ %w[users user_id] ], db.foreign_keys("sessions").map { |k| [ k.to_table, k.column ] }
   end
 
   test "keeps the foreign keys and stores audit data as jsonb" do

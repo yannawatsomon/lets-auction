@@ -1,0 +1,17 @@
+<%# Login form (Accounts::SessionsController). The alert above it comes from the layout. %>
+<% content_for :title, t(".title") %>
+<section class="card">
+  <h1><%= t(".title") %></h1>
+  <%= form_with url: accounts_session_path, class: "accounts-form" do |f| %>
+    <div class="field">
+      <%= f.label :email, User.human_attribute_name(:email) %>
+      <%= f.email_field :email, value: @email, required: true, autocomplete: "email", autofocus: true %>
+    </div>
+    <div class="field">
+      <%= f.label :password, User.human_attribute_name(:password) %>
+      <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+    </div>
+    <%= f.submit t(".submit"), class: "btn primary" %>
+  <% end %>
+  <p class="hint"><%= t(".no_account") %> <%= link_to t(".sign_up"), new_accounts_registration_path %></p>
+</section>

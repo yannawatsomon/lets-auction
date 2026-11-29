@@ -78,7 +78,9 @@ building anything new.
   Trade-off: mock state is lost on restart; ranking is recomputed (fine for a few hundred bids a
   lot). Alternative rejected: converting the existing tables back to mock (large rework of
   #28–#35 for no user-visible gain). Source: @guy127 in chat, 2026-11-11.
-- **Bidding demo on Railway behind a flag and a password.** What: `MOCK_BIDDING=true` plus
+- **Superseded (2026-11-29):** real accounts replaced the mock login, so the demo is gone (see
+  `auth.md`).
+  ~~**Bidding demo on Railway behind a flag and a password.**~~ What: `MOCK_BIDDING=true` plus
   `MOCK_BIDDING_PASSWORD` (≥ 12 characters) opens the mock login in production to every role
   after the visitor types the password (`POST /mock-login/unlock`, 10 tries / 15 min per IP);
   bidding pages show a "เดโม" banner; `bin/rails bidding:demo_seed` creates demo auctions. Fails

@@ -1,5 +1,6 @@
 # MOCK DATA: in-memory store for UserOnboarding and CreditAssessment until the database lands.
-# Seeded from db/mock/user_onboardings.yml; a restart (or reset!) brings the seed back.
+# Seeded from db/mock/user_onboardings.yml (not in production, MockData.available?); a restart
+# (or reset!) brings the seed back.
 # Each Ruby process has its own copy. Swap this module for ActiveRecord later; callers only use
 # find / save / all / assessments / latest_assessment / add_assessment / transaction. See ai/knowledge/mock-data.md.
 module OnboardingStore
@@ -60,7 +61,7 @@ module OnboardingStore
     def load_seed
       return if @onboardings
 
-      rows = YAML.load_file(SEED, permitted_classes: [ Time ])
+      rows = MockData.available? ? YAML.load_file(SEED, permitted_classes: [ Time ]) : []
       @onboardings = rows.to_h do |row|
         attrs = row.except("assessment")
         [ attrs["user_id"], UserOnboarding.new(attrs) ]

@@ -1,13 +1,13 @@
-# Demo auctions for trying the bidding pages (#36 follow-up, MOCK_BIDDING demo).
+# Demo auctions for trying the bidding pages in development.
+#   bin/rails db:seed            # the sample accounts, once
 #   bin/rails bidding:demo_seed
-# Runs only in development, or in production while the bidding demo is on (MOCK_BIDDING=true with
-# a demo password). Replaces earlier demo auctions (titles starting "ตัวอย่าง:"); touches nothing
-# else. Uses bidding's YAML demo products and mock users only.
+# Replaces earlier demo auctions (titles starting "ตัวอย่าง:"); touches nothing else. Uses
+# bidding's YAML demo products and the sample accounts (db/sample_users.yml).
 namespace :bidding do
   desc "Create demo auctions (sealed open, English live, closed awaiting results, draft)"
   task demo_seed: :environment do
-    allowed = Rails.env.development? || (Rails.env.production? && Rails.configuration.x.mock_bidding)
-    abort "bidding:demo_seed runs only in development or with the MOCK_BIDDING demo on" unless allowed
+    abort "bidding:demo_seed runs in development only" unless Rails.env.development?
+    abort "bidding:demo_seed needs the sample accounts: run bin/rails db:seed first" unless BiddingDemoSeed.sample_accounts?
 
     BiddingDemoSeed.run
   end
@@ -15,6 +15,14 @@ end
 
 module BiddingDemoSeed
   module_function
+
+  # The demo auctions are made by and for sample accounts.
+  def sample_accounts?
+    ids = [ 1, 21, 22, 23, 26 ]
+    User.where(id: ids).count == ids.size
+  end
+
+  def user(id) = User.find(id)
 
   def make(title, type, lots, inc: nil)
     a = Auction.create!(title:, auction_type: type, starts_at: 1.hour.from_now, ends_at: 2.hours.from_now,
@@ -32,7 +40,7 @@ module BiddingDemoSeed
   # Test cleanup-style deletes are fine here: only demo auctions are removed, never real bids.
   def run
     now = Time.current
-    admin = MockData.user(1)
+    admin = user(1)
     items = MockData.approved_items.sort_by(&:min_price_cents)
     small = items.select { |i| i.min_price_cents < 100_000_000 }
     big = items.select { |i| i.min_price_cents >= 100_000_000 }
@@ -46,25 +54,25 @@ module BiddingDemoSeed
 
     # 1. Sealed, open now: buyers 22 and 23 have bid; 21 (grade A) registered but hasn't bid.
     s = make("ตัวอย่าง: งานยื่นซอง (เปิดรับอยู่)", "sealed_first_price", small.first(2))
-    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: s, user: MockData.user(id)) }
+    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: s, user: user(id)) }
     go_live(s, now, 2.days)
     lot = s.lots.first
     { 22 => "18,500", 23 => "17,250.50" }.each do |id, amt|
-      Bidding::PlaceSealedBid.call(lot:, user: MockData.user(id), amount_text: amt, idempotency_key: "demo-s-#{id}", now:)
+      Bidding::PlaceSealedBid.call(lot:, user: user(id), amount_text: amt, idempotency_key: "demo-s-#{id}", now:)
     end
 
     # 2. English, live now: 21 invited+accepted (grade A). 26 is added straight as accepted so two
     #    people can outbid each other in the demo (in production only approved grade A can be invited).
     e = make("ตัวอย่าง: English ประมูลสด", "english", big.first(1), inc: 50_000_000)
-    AuctionParticipant.invite!(auction: e, user: MockData.user(21), admin:).accept!(user: MockData.user(21))
+    AuctionParticipant.invite!(auction: e, user: user(21), admin:).accept!(user: user(21))
     AuctionParticipant.create!(auction: e, user_id: 26, source: "invited", status: "accepted", invited_by_id: 1, grade_at_entry: "A", accepted_at: now)
     go_live(e, now, 3.hours)
     el = e.lots.first
-    Bidding::PlaceEnglishBid.call(lot: el, user: MockData.user(26), amount_text: Baht.format(el.min_price_cents), idempotency_key: "demo-e-1", now:)
+    Bidding::PlaceEnglishBid.call(lot: el, user: user(26), amount_text: Baht.format(el.min_price_cents), idempotency_key: "demo-e-1", now:)
 
     # 3. Sealed, already closed and waiting for the admin to approve results (A3 page).
     c = make("ตัวอย่าง: งานที่ปิดแล้ว รอประกาศผล", "sealed_first_price", small.last(1))
-    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: c, user: MockData.user(id)) }
+    [ 21, 22, 23 ].each { |id| AuctionParticipant.register!(auction: c, user: user(id)) }
     c.update_columns(starts_at: now - 2.days, ends_at: now - 1.hour, status: "live")
     c.lots.update_all(status: "live")
     cl = c.lots.first

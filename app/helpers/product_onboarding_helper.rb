@@ -1,3 +1,4 @@
+# Labels and small view helpers for the product onboarding pages.
 module ProductOnboardingHelper
   STATUS_LABELS = {
     "pending_review" => "รอตรวจสอบ", "info_requested" => "ขอหลักฐานเพิ่ม", "approved" => "อนุมัติแล้ว",
@@ -35,7 +36,7 @@ module ProductOnboardingHelper
     end
   end
 
-  def seller_name(item) = MockData.user(item.seller_id)&.display_name || "—"
+  def seller_name(item) = User.find_by(id: item.seller_id)&.display_name || "—"
 
   def media_summary(item)
     ProductOnboarding::Item::KINDS.map { |kind| "#{kind_label(kind)} #{item.media_count(kind)}" }.join(" · ")

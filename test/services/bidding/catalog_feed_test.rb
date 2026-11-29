@@ -46,11 +46,11 @@ class Bidding::CatalogFeedTest < ActiveSupport::TestCase
   test "english lots show only to invited buyers and admins" do
     a, = auction(type: "english")
     assert_empty Bidding::CatalogFeed.call
-    assert_empty Bidding::CatalogFeed.call(viewer: MockData.user(21))
-    assert_equal 1, Bidding::CatalogFeed.call(viewer: MockData.user(1)).size
+    assert_empty Bidding::CatalogFeed.call(viewer: user(21))
+    assert_equal 1, Bidding::CatalogFeed.call(viewer: user(1)).size
 
-    AuctionParticipant.invite!(auction: a, user: MockData.user(21), admin: MockData.user(1))
-    assert_equal 1, Bidding::CatalogFeed.call(viewer: MockData.user(21)).size
+    AuctionParticipant.invite!(auction: a, user: user(21), admin: user(1))
+    assert_equal 1, Bidding::CatalogFeed.call(viewer: user(21)).size
   end
 
   test "nothing secret leaves bidding" do

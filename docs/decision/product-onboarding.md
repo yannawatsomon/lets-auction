@@ -70,7 +70,9 @@ client → `stack.md`.
   table and Active Storage tables on this branch conflicted with other milestones' schema
   changes). Source: requested by yannawatsomon, 2026-11-11. The bullets below describe the real
   implementation that replaces the mock.
-- **The mock product-onboarding pages can be switched on in production with an env var.**
+- ~~**The mock product-onboarding pages can be switched on in production with an env var.**~~
+  **Superseded (2026-11-29):** real accounts replaced the mock login and the pages are
+  development and test only, see `auth.md`.
   What: when the Railway variable `MOCK_PRODUCT_ONBOARDING=true` is set, `/product-onboarding`
   is served in production and the mock login is drawn there, **offering sellers only**. Without
   the variable production behaves as before (404). Admin and buyer mock users are never

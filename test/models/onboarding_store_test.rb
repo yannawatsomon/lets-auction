@@ -93,8 +93,8 @@ class OnboardingStoreTest < ActiveSupport::TestCase
 
   test "every seeded onboarding belongs to a mock buyer" do
     OnboardingStore.all.each do |onboarding|
-      assert MockData.user(onboarding.user_id)&.buyer?, "user #{onboarding.user_id} is not a mock buyer"
+      assert user(onboarding.user_id)&.buyer?, "user #{onboarding.user_id} is not a mock buyer"
     end
-    assert MockData.user(FRESH_BUYER)&.buyer?
+    assert user(FRESH_BUYER)&.buyer?
   end
 end

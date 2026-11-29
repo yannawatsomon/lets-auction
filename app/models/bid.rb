@@ -28,7 +28,7 @@ class Bid < ApplicationRecord
 
   def readonly? = persisted? || super
 
-  def user = MockData.user(user_id)
+  def user = User.find_by(id: user_id)
 
   def amount = Integer(amount_cents.to_s, 10)
 

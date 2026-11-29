@@ -1,0 +1,13 @@
+# Sample accounts for development and test only (public repo: fake people, no passwords).
+# db/seeds.rb and test/fixtures/users.yml both read this list. The ids are the ones the remaining
+# mock data refers to (db/mock/*.yml), so keep them. Rights mirror the old mock roles.
+- { key: admin_a,  id: 1,  email: admin-a@example.test,  display_name: "แอดมิน A",    admin: true,  bidding_right: false, selling_right: false }
+- { key: admin_b,  id: 2,  email: admin-b@example.test,  display_name: "แอดมิน B",    admin: true,  bidding_right: false, selling_right: false }
+- { key: seller_a, id: 11, email: seller-a@example.test, display_name: "ผู้ขาย S-08",  admin: false, bidding_right: false, selling_right: true }
+- { key: seller_b, id: 12, email: seller-b@example.test, display_name: "ผู้ขาย S-11",  admin: false, bidding_right: false, selling_right: true }
+- { key: buyer_a,  id: 21, email: buyer-a@example.test,  display_name: "ผู้ซื้อ B-04", admin: false, bidding_right: true,  selling_right: false }
+- { key: buyer_b,  id: 22, email: buyer-b@example.test,  display_name: "ผู้ซื้อ B-09", admin: false, bidding_right: true,  selling_right: false }
+- { key: buyer_c,  id: 23, email: buyer-c@example.test,  display_name: "ผู้ซื้อ B-17", admin: false, bidding_right: true,  selling_right: false }
+- { key: buyer_d,  id: 24, email: buyer-d@example.test,  display_name: "ผู้ซื้อ B-22", admin: false, bidding_right: true,  selling_right: false }
+- { key: buyer_e,  id: 25, email: buyer-e@example.test,  display_name: "ผู้ซื้อ B-30", admin: false, bidding_right: true,  selling_right: false }
+- { key: buyer_f,  id: 26, email: buyer-f@example.test,  display_name: "ผู้ซื้อ B-35", admin: false, bidding_right: true,  selling_right: false }

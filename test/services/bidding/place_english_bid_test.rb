@@ -1,8 +1,8 @@
 require "test_helper"
 
 class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
-  ADMIN = MockData.user(1)
-  A = MockData.user(21)   # grade A with approved proof (only one in the mock)
+  def admin = user(1)
+  def buyer_a = user(21)   # grade A with approved proof (only one in the mock)
 
   setup do
     OnboardingStore.reset!
@@ -14,18 +14,18 @@ class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
     u = OnboardingStore.find(26)
     u.status = "completed"
     OnboardingStore.save(u)
-    @b = MockData.user(26)
+    @b = user(26)
 
     @auction = Auction.create!(title: "English", auction_type: "english",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     @item = MockData.approved_items.max_by(&:min_price_cents)
     @lot = @auction.add_item!(@item, bid_increment_cents: 20_000_000) # ฿200,000
     @auction.schedule!
-    [ A, @b ].each { |u| AuctionParticipant.invite!(auction: @auction, user: u, admin: ADMIN).accept!(user: u) }
+    [ buyer_a, @b ].each { |u| AuctionParticipant.invite!(auction: @auction, user: u, admin: admin).accept!(user: u) }
     @open = (@auction.starts_at + 1.minute).change(usec: 0)
   end
 
-  def place(user: A, amount:, key: SecureRandom.uuid, now: @open)
+  def place(user: buyer_a, amount:, key: SecureRandom.uuid, now: @open)
     Bidding::PlaceEnglishBid.call(lot: @lot, user:, amount_text: amount, idempotency_key: key, now:)
   end
 
@@ -58,14 +58,14 @@ class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
     assert_code("already_leading") { place(amount: baht(min + 50_000_000)) }
     place(user: @b, amount: baht(min + 20_000_000))
     assert place(amount: baht(min + 40_000_000)).bid
-    assert_equal 2, @lot.bids.where(user_id: A.id).count
+    assert_equal 2, @lot.bids.where(user_id: buyer_a.id).count
   end
 
   test "only invited buyers who accepted can bid" do
-    pending = MockData.user(21)
+    pending = user(21)
     @auction.participants.find_by(user_id: pending.id).update_columns(status: "invited")
     assert_code("not_invited") { place(user: pending, amount: baht(@lot.min_price_cents)) }
-    assert_code("not_invited") { place(user: MockData.user(23), amount: baht(@lot.min_price_cents)) }
+    assert_code("not_invited") { place(user: user(23), amount: baht(@lot.min_price_cents)) }
   end
 
   test "ends exactly on time, no extension" do
@@ -100,7 +100,7 @@ class Bidding::PlaceEnglishBidTest < ActiveSupport::TestCase
 
   test "concurrent bids at the same price: exactly one wins" do
     min = @lot.min_price_cents
-    results = [ A, @b ].map do |u|
+    results = [ buyer_a, @b ].map do |u|
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
           place(user: u, amount: baht(min))

@@ -11,8 +11,6 @@ class Onboarding::EmploymentTest < ActionDispatch::IntegrationTest
     Onboarding::IdentitiesController::RATE_LIMIT_STORE.clear
   end
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   def finish_step_1
     patch onboarding_identity_path, params: { identity: { national_id: "1100000000075", phone: "0812345678", consent: "1" } }
   end

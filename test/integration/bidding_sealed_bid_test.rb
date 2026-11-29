@@ -10,11 +10,10 @@ class BiddingSealedBidTest < ActionDispatch::IntegrationTest
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     @lot = @auction.add_item!(MockData.approved_items.min_by(&:min_price_cents))
     @auction.schedule!
-    AuctionParticipant.register!(auction: @auction, user: MockData.user(23))
-    AuctionParticipant.register!(auction: @auction, user: MockData.user(22))
+    AuctionParticipant.register!(auction: @auction, user: user(23))
+    AuctionParticipant.register!(auction: @auction, user: user(22))
   end
 
-  def login(id) = post(mock_session_path(user_id: id))
   def open_now = travel_to(@auction.starts_at + 1.minute)
 
   test "full HTML flow: form, review (saves nothing), confirm, receipt" do

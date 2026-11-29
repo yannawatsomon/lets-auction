@@ -17,6 +17,10 @@ module ProductOnboarding
     validates :note, presence: true, if: -> { NOTE_REQUIRED.include?(action) }
     validate :reviewer_is_an_admin
 
+    # A review already on record in the mock seed. It is loaded even when its reviewer's account
+    # doesn't exist (an unseeded database), so the product pages still open.
+    def self.from_seed(**attributes) = new(**attributes).freeze
+
     def self.build!(**attributes)
       new(**attributes).tap do |review|
         review.validate!
@@ -27,7 +31,7 @@ module ProductOnboarding
     private
 
     def reviewer_is_an_admin
-      errors.add(:admin_id, "must belong to an admin account") unless MockData.user(admin_id)&.admin?
+      errors.add(:admin_id, "must belong to an admin account") unless User.find_by(id: admin_id)&.admin?
     end
   end
 end

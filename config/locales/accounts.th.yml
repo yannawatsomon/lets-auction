@@ -1,0 +1,48 @@
+# Thai text of the accounts pages (docs/decision/product-direction.md: Thai UI, text in
+# config/locales). The pages run in the :th locale; other modules still write their text in place.
+th:
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "ต้องไม่ว่าง"
+      taken: "ถูกใช้แล้ว"
+      invalid: "ไม่ถูกต้อง"
+      too_short: "ต้องมีอย่างน้อย %{count} ตัวอักษร"
+      too_long: "ยาวเกินไป (ไม่เกิน %{count} ตัวอักษร)"
+      password_too_long: "ยาวเกินไป (ภาษาไทยไม่เกิน 24 ตัว ภาษาอังกฤษและตัวเลขไม่เกิน 72 ตัว)"
+      confirmation: "ไม่ตรงกับ%{attribute}"
+  activerecord:
+    attributes:
+      user:
+        email: "อีเมล"
+        display_name: "ชื่อที่แสดง"
+        password: "รหัสผ่าน"
+        password_confirmation: "ยืนยันรหัสผ่าน"
+  accounts:
+    login_required: "กรุณาเข้าสู่ระบบก่อน"
+    too_many: "ลองบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่"
+    nav:
+      log_in: "เข้าสู่ระบบ"
+      log_out: "ออกจากระบบ"
+      sign_up: "สมัครสมาชิก"
+    sessions:
+      new:
+        title: "เข้าสู่ระบบ"
+        submit: "เข้าสู่ระบบ"
+        no_account: "ยังไม่มีบัญชี"
+        sign_up: "สมัครสมาชิก"
+      create:
+        welcome: "เข้าสู่ระบบแล้ว สวัสดี %{name}"
+        failed: "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+      destroy:
+        done: "ออกจากระบบแล้ว"
+    registrations:
+      new:
+        title: "สมัครสมาชิก"
+        errors: "สมัครไม่สำเร็จ กรุณาตรวจข้อมูลต่อไปนี้"
+        password_hint: "อย่างน้อย %{count} ตัวอักษร"
+        submit: "สมัครสมาชิก"
+        have_account: "มีบัญชีแล้ว"
+        log_in: "เข้าสู่ระบบ"
+      create:
+        welcome: "สมัครสมาชิกแล้ว"

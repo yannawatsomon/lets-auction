@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Step 1 pages (#17). Mock login: buyer 26 hasn't started, buyer 21 is completed (grade A).
+# Step 1 pages (#17). Sample buyer 26 hasn't started, buyer 21 is completed (grade A).
 class Onboarding::IdentityTest < ActionDispatch::IntegrationTest
   ADMIN = 1
   SELLER = 11
@@ -12,8 +12,6 @@ class Onboarding::IdentityTest < ActionDispatch::IntegrationTest
     OnboardingStore.reset!
     Onboarding::IdentitiesController::RATE_LIMIT_STORE.clear
   end
-
-  def login(id) = post(mock_session_path(user_id: id))
 
   def submit(national_id: NEW_ID, phone: "0812345678", consent: "1")
     patch onboarding_identity_path, params: { identity: { national_id:, phone:, consent: } }

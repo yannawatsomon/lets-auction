@@ -7,7 +7,7 @@ require "test_helper"
 class BiddingConcurrencyTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
-  ADMIN = MockData.user(1)
+  def admin = user(1)
   BUYERS = [ 21, 22, 23, 24 ].freeze # made grade A with approved proof below
 
   setup do
@@ -58,7 +58,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     a = Auction.create!(title: "S", auction_type: "sealed_first_price", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     lot = a.add_item!(MockData.approved_items.min_by(&:min_price_cents))
     a.schedule!
-    AuctionParticipant.register!(auction: a, user: MockData.user(21))
+    AuctionParticipant.register!(auction: a, user: user(21))
     [ a, lot ]
   end
 
@@ -66,7 +66,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     a = Auction.create!(title: "E", auction_type: "english", starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
     lot = a.add_item!(MockData.approved_items.max_by(&:min_price_cents), bid_increment_cents: 10_000_000)
     a.schedule!
-    BUYERS.each { |id| AuctionParticipant.invite!(auction: a, user: MockData.user(id), admin: ADMIN).accept!(user: MockData.user(id)) }
+    BUYERS.each { |id| AuctionParticipant.invite!(auction: a, user: user(id), admin: admin).accept!(user: user(id)) }
     [ a, lot ]
   end
 
@@ -123,7 +123,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     held.pop
     late = Thread.new do
       ActiveRecord::Base.connection_pool.with_connection do
-        Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: MockData.user(21), amount_text: price, idempotency_key: "late", now:)
+        Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: user(21), amount_text: price, idempotency_key: "late", now:)
         "accepted"
       rescue Bidding::Error => e
         e.code
@@ -144,7 +144,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     a, lot = sealed_lot
     now = a.starts_at + 1.minute
     results = race(2.times.map { |i|
-      -> { Bidding::PlaceSealedBid.call(lot: AuctionLot.find(lot.id), user: MockData.user(21), amount_text: "50,000", idempotency_key: "k#{i}", now:).replayed }
+      -> { Bidding::PlaceSealedBid.call(lot: AuctionLot.find(lot.id), user: user(21), amount_text: "50,000", idempotency_key: "k#{i}", now:).replayed }
     })
     assert_equal 1, lot.bids.count
     assert_equal [ "already_bid", false ].sort_by(&:to_s), results.sort_by(&:to_s)
@@ -153,7 +153,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
   test "sealed: a double click with the same key gives one bid and the same receipt twice" do
     a, lot = sealed_lot
     now = a.starts_at + 1.minute
-    race(2.times.map { -> { Bidding::PlaceSealedBid.call(lot: AuctionLot.find(lot.id), user: MockData.user(21), amount_text: "50,000", idempotency_key: "same", now:).bid.id } })
+    race(2.times.map { -> { Bidding::PlaceSealedBid.call(lot: AuctionLot.find(lot.id), user: user(21), amount_text: "50,000", idempotency_key: "same", now:).bid.id } })
     assert_equal 1, lot.bids.count
   end
 
@@ -162,7 +162,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     now = a.starts_at + 1.minute
     price = Baht.format(lot.min_price_cents)
     results = race(BUYERS.map { |id|
-      -> { Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: MockData.user(id), amount_text: price, idempotency_key: "u#{id}", now:).bid.id }
+      -> { Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: user(id), amount_text: price, idempotency_key: "u#{id}", now:).bid.id }
     })
     lot.reload
     assert_equal 1, lot.bids.count, results.inspect
@@ -179,7 +179,7 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
     3.times do |round|
       base = lot.reload.next_minimum_cents
       race(BUYERS.each_with_index.map { |id, i|
-        -> { Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: MockData.user(id), amount_text: Baht.format(base + i * inc), idempotency_key: "r#{round}u#{id}", now:) }
+        -> { Bidding::PlaceEnglishBid.call(lot: AuctionLot.find(lot.id), user: user(id), amount_text: Baht.format(base + i * inc), idempotency_key: "r#{round}u#{id}", now:) }
       })
     end
     lot.reload

@@ -1,0 +1,15 @@
+# Every test starts with the sample accounts in db/sample_users.yml, the same people the local
+# seed creates. Their password is TEST_PASSWORD (test/test_helper.rb); the cheapest hash keeps
+# loading them fast.
+<% require "bcrypt" %>
+<% digest = BCrypt::Password.create(TEST_PASSWORD, cost: BCrypt::Engine::MIN_COST) %>
+<% YAML.load_file(Rails.root.join("db/sample_users.yml")).each do |row| %>
+<%= row["key"] %>:
+  id: <%= row["id"] %>
+  email: <%= row["email"] %>
+  display_name: "<%= row["display_name"] %>"
+  password_digest: "<%= digest %>"
+  admin: <%= row["admin"] %>
+  bidding_right_at: <%= "2026-01-01 00:00:00" if row["bidding_right"] %>
+  selling_right_at: <%= "2026-01-01 00:00:00" if row["selling_right"] %>
+<% end %>

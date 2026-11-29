@@ -9,7 +9,6 @@ class BiddingAuditTest < ActionDispatch::IntegrationTest
     ProductOnboarding::Store.reset!
   end
 
-  def login(id) = post(mock_session_path(user_id: id))
   def actions_for(entity) = AuditLog.where(entity_type: entity.class.name, entity_id: entity.id).order(:id).pluck(:action)
 
   test "building, scheduling and cancelling an auction are logged with the admin as actor" do

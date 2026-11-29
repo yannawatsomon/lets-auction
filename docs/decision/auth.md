@@ -16,8 +16,40 @@ a separate client calling a JSON API, or Rails-rendered pages with Hotwire.
   checked on the server for every protected action. Why: pages are server-rendered
   (`stack.md`), and no email is sent in the first round. Trade-off: awkward for a non-browser
   client; email addresses are not verified. Alternative rejected: option A (JWT), which suits a
-  separate client we don't have. Source: yannawatsomon in chat, 2026-11-28. Not built yet: the
-  code still uses a mock login.
+  separate client we don't have. Source: yannawatsomon in chat, 2026-11-28. Built 2026-11-29
+  (`ai/knowledge/accounts.md`).
+
+- **A login lasts 14 days; a new password ends every session.** What: a `sessions` row per
+  browser, refused 14 days after it was made. Why: a forgotten login on a shared computer
+  should not stay open for good, and a reset must lock out whoever knew the old password.
+  Trade-off: people log in again every two weeks. Alternative rejected: the generator's
+  permanent cookie. Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
+- **Login and sign-up are rate limited.** What: login 10 per 3 minutes per IP and 10 per 15
+  minutes per email; sign-up 10 per hour per IP. Why: slows password guessing and bulk
+  accounts. Trade-off: someone can lock a victim out of logging in for 15 minutes, people
+  behind one address share a limit, and the counters reset when the app restarts. Alternative
+  rejected: a limit per IP only (a guesser changes address).
+  Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
+- **Passwords are at least 8 characters, display names at most 60, emails are not verified.**
+  Why: no email is sent in the first round. Trade-off: an account can be made with someone
+  else's address. Alternative rejected: verification by email (no provider yet).
+  Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
+- **Mock records about users exist only in development and test.** What:
+  `MockData.available?` gates the mock items, onboarding answers and income proofs. Why: real
+  accounts get ids from 1, the ids those records use, so a new user would inherit them.
+  Trade-off: the live site has no items to put in an auction until the items table lands.
+  Alternative rejected: starting real ids at 1000 (`db/schema.rb` does not keep a sequence
+  start, so a rebuilt database would collide silently).
+  Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
+- **Both mock demos on Railway end.** What: the `MOCK_BIDDING` and `MOCK_PRODUCT_ONBOARDING`
+  switches are gone, and the product onboarding pages answer 404 in production. Why: real
+  accounts replace the mock login. Trade-off: the team can't try those pages on the live URL
+  for now. Alternative rejected: keeping a demo login beside real accounts.
+  Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
+- **Sample accounts take their password from `SAMPLE_USER_PASSWORD`.** What: development and
+  test only; unset, the seed makes one up. Why: no password in a public repo. Trade-off: each
+  developer sets or reads their own. Alternative rejected: a shared password in the seeds.
+  Source: yannawatsomon approved the PR 2 plan in chat, 2026-11-29.
 
 ## Options considered
 

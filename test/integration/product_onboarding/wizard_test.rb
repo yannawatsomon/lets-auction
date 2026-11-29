@@ -9,8 +9,6 @@ class ProductOnboardingWizardTest < ActionDispatch::IntegrationTest
 
   setup { UploadStore.reset! }
 
-  def login(id) = post(mock_session_path(user_id: id))
-
   # A file that finished uploading, as the wizard's JavaScript leaves it.
   def uploaded(kind = "image", seller_id: 11)
     type = ProductOnboardingTestSupport::CONTENT_TYPES.fetch(kind)

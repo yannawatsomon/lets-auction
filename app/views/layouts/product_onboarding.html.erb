@@ -17,12 +17,7 @@
         <span>Lets Auction</span><span class="pill-admin">PRODUCT ONBOARDING</span>
       <% end %>
       <div class="who">
-        <% if current_user %>
-          <span><%= current_user.display_name %> (<%= current_user.role %>)</span>
-          <%= button_to "ออกจากระบบ (mock)", mock_session_path, method: :delete, class: "btn link", form_class: "inline" %>
-        <% else %>
-          <%= link_to "เข้าสู่ระบบจำลอง", new_mock_session_path %>
-        <% end %>
+        <%= render "accounts/nav" %>
       </div>
     </header>
     <main class="page">
