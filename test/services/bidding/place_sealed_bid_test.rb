@@ -1,12 +1,10 @@
 require "test_helper"
 
 class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
-  def buyer = user(23)     # grade C (OnboardingStore)
-  def other_buyer = user(22)     # grade B
+  def buyer = user(23)
+  def other_buyer = user(22)
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
     @auction = Auction.create!(title: "งาน", auction_type: "sealed_first_price",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)
@@ -65,8 +63,16 @@ class Bidding::PlaceSealedBidTest < ActiveSupport::TestCase
   end
 
   test "only registered buyers may bid" do
-    assert_code("not_registered") { place(user: user(21)) } # grade A, not registered
+    assert_code("not_registered") { place(user: user(21)) } # has the right, not registered
     assert_code("not_registered") { place(user: user(11)) } # a seller
+  end
+
+  test "removing the right stops the next bid" do
+    buyer.update!(bidding_right_at: nil)
+
+    error = assert_code("bidding_right_required") { place }
+    assert_includes error.message, "ยังไม่ได้ยื่นซอง"
+    assert_equal 0, Bid.count
   end
 
   test "server time decides: not before the start, not at or after the end" do

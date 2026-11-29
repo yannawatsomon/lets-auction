@@ -1,3 +1,4 @@
+<%# One auction for a visitor: facts, lots, and whether this account can join (issue #29). %>
 <% content_for :title, @auction.title %>
 <%= link_to "← กลับไปงานประมูล", bidding_auctions_path, class: "bidding-btn bidding-btn--link" %>
 
@@ -17,6 +18,8 @@
     <% if current_user.nil? %>
       <div class="bidding-notice bidding-notice--warn">เข้าสู่ระบบก่อนเพื่อดูว่าคุณเข้าร่วมงานนี้ได้ไหม</div>
       <%= link_to "เข้าสู่ระบบ", new_accounts_session_path(return_to: request.fullpath), class: "bidding-btn bidding-btn--primary" %>
+    <% elsif !@participant&.revoked? && !BuyerStanding.may_bid?(current_user) %>
+      <div class="bidding-notice bidding-notice--warn"><strong>ยังเข้าร่วมไม่ได้</strong> · <%= @ineligible.message %></div>
     <% elsif @participant&.registered? || @participant&.accepted? %>
       <div class="bidding-notice bidding-notice--ok"><strong>คุณเข้าร่วมงานนี้แล้ว</strong> · ยื่นราคาได้เมื่องานเริ่ม</div>
     <% elsif @participant&.invited? %>
@@ -27,7 +30,7 @@
     <% elsif @ineligible %>
       <div class="bidding-notice bidding-notice--warn"><strong>ยังเข้าร่วมไม่ได้</strong> · <%= @ineligible.message %></div>
     <% elsif @auction.sealed_first_price? && (@auction.scheduled? || @auction.live?) %>
-      <div class="bidding-notice bidding-notice--ok"><strong>คุณมีสิทธิ์เข้าร่วม</strong> · เกรด <%= BuyerStanding.grade(current_user) %> · ยื่นซองได้ 1 ครั้งต่อสินค้า แก้ไขไม่ได้</div>
+      <div class="bidding-notice bidding-notice--ok"><strong>คุณมีสิทธิ์เข้าร่วม</strong> · ยื่นซองได้ 1 ครั้งต่อสินค้า แก้ไขไม่ได้</div>
       <%= button_to "ลงทะเบียนเข้าร่วมงาน", bidding_auction_registration_path(@auction), class: "bidding-btn bidding-btn--primary" %>
     <% else %>
       <div class="bidding-notice bidding-notice--warn">งานนี้ไม่เปิดรับลงทะเบียนแล้ว</div>

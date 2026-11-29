@@ -7,8 +7,6 @@ class Bidding::AuctionChannelTest < ActionCable::Channel::TestCase
   def buyer_a = user(21)
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
   end
 

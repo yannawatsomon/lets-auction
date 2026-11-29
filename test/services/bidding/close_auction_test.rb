@@ -5,15 +5,7 @@ class Bidding::CloseAuctionTest < ActiveSupport::TestCase
   def admin = user(1)
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
-    BuyerStanding.approve_income_proof!(26)
-    OnboardingStore.add_assessment(CreditAssessment.new(user_id: 26, score: 90, grade: "A", score_version: 1,
-      inputs: {}.freeze, reasons: {}.freeze, created_at: Time.current))
-    u = OnboardingStore.find(26)
-    u.status = "completed"
-    OnboardingStore.save(u)
   end
 
   teardown { ProductOnboarding::Store.reset! }

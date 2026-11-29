@@ -36,8 +36,8 @@ class UserOnboarding
 
   def completed? = status == "completed"
 
-  # Step 4 (#20). Only from scored; the buyer must declare the answers true. Completed buyers
-  # count as onboarded for bidding (BuyerStanding). Returns false with errors otherwise.
+  # Step 4 (#20). Only from scored; the buyer must declare the answers true. Completing gates
+  # nothing: the bidding right decides who bids. Returns false with errors otherwise.
   def confirm(declaration:, now: Time.current)
     errors.clear
     if status != "scored"

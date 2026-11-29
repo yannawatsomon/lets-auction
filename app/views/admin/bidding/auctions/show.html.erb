@@ -1,3 +1,4 @@
+<%# Admin view of one auction: its lots, who takes part, invitations and cancelling (#29). %>
 <% content_for :title, @auction.title %>
 <%= link_to "← กลับไปรายการ Auction", admin_bidding_auctions_path, class: "bidding-btn bidding-btn--link" %>
 
@@ -90,9 +91,9 @@
   </div>
   <p class="bidding-hint">
     <% if @auction.english? %>
-      เชิญได้เฉพาะผู้ซื้อเกรด A ที่หลักฐานรายได้ได้รับอนุมัติแล้ว · ผู้ซื้อต้องตอบรับก่อนจึงจะเสนอราคาได้ · เชิญหรือยกเลิกได้ก่อนงานเริ่ม
+      เชิญได้เฉพาะผู้ใช้ที่มีสิทธิ์ประมูล · ผู้ได้รับเชิญต้องตอบรับก่อนจึงจะเสนอราคาได้ · เชิญหรือยกเลิกได้ก่อนงานเริ่ม
     <% else %>
-      ผู้ซื้อลงทะเบียนเองได้เมื่อเผยแพร่งานแล้ว (ต้องทำ onboarding เสร็จ เกรด A–D)
+      ผู้ใช้ลงทะเบียนเองได้เมื่อเผยแพร่งานแล้ว (ต้องมีสิทธิ์ประมูล)
     <% end %>
   </p>
   <% if @participants.empty? %><p class="bidding-hint">ยังไม่มี</p><% end %>
@@ -100,7 +101,7 @@
     <div class="bidding-pick <%= 'bidding-pick--in' unless p.revoked? %>">
       <span class="bidding-pick__body">
         <span class="bidding-pick__title"><%= p.user&.display_name || "ผู้ใช้ ##{p.user_id}" %></span>
-        <span class="bidding-pick__sub">เกรดตอนเข้าร่วม <%= p.grade_at_entry %> · <%= BiddingHelper::PARTICIPANT_LABELS.fetch(p.status) %></span>
+        <span class="bidding-pick__sub"><%= BiddingHelper::PARTICIPANT_LABELS.fetch(p.status) %></span>
       </span>
       <% if !p.revoked? && (@auction.draft? || @auction.scheduled?) %>
         <%= button_to "ยกเลิกสิทธิ์", revoke_admin_bidding_auction_invitation_path(@auction, p), class: "bidding-btn",
@@ -110,11 +111,11 @@
   <% end %>
 
   <% if @auction.english? && (@auction.draft? || @auction.scheduled?) %>
-    <h2>เชิญผู้ซื้อ</h2>
-    <% if @invitable_users.empty? %><p class="bidding-hint">ไม่มีผู้ซื้อเกรด A ที่อนุมัติหลักฐานรายได้แล้วและยังไม่ได้รับเชิญ</p><% end %>
+    <h2>เชิญผู้ประมูล</h2>
+    <% if @invitable_users.empty? %><p class="bidding-hint">ไม่มีผู้ใช้ที่มีสิทธิ์ประมูลและยังไม่ได้รับเชิญ</p><% end %>
     <% @invitable_users.each do |u| %>
       <div class="bidding-pick">
-        <span class="bidding-pick__body"><span class="bidding-pick__title"><%= u.display_name %></span><span class="bidding-pick__sub">เกรด <%= BuyerStanding.grade(u) %> · หลักฐานรายได้อนุมัติแล้ว</span></span>
+        <span class="bidding-pick__body"><span class="bidding-pick__title"><%= u.display_name %></span><span class="bidding-pick__sub">มีสิทธิ์ประมูล</span></span>
         <%= button_to "+ เชิญ", admin_bidding_auction_invitations_path(@auction, user_id: u.id), class: "bidding-btn" %>
       </div>
     <% end %>

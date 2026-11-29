@@ -66,7 +66,6 @@ class Onboarding::ConfirmationTest < ActionDispatch::IntegrationTest
     post onboarding_confirmation_path, params: { confirmation: { declaration: "1" } }
     assert_redirected_to onboarding_confirmation_path
     assert OnboardingStore.find(FRESH_BUYER).completed?
-    assert BuyerStanding.onboarded?(user(FRESH_BUYER))
 
     follow_redirect!
     assert_select ".ob-done-panel h2", text: /ยืนยันเรียบร้อย/

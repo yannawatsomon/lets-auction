@@ -3,8 +3,6 @@ require "test_helper"
 class BiddingSealedBidTest < ActionDispatch::IntegrationTest
   setup do
     Bidding::BidsController::RATE_LIMIT_STORE.clear
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
     @auction = Auction.create!(title: "งานยื่นซอง", auction_type: "sealed_first_price",
       starts_at: 1.hour.from_now, ends_at: 1.day.from_now, created_by_id: 1)

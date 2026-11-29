@@ -5,15 +5,7 @@ class BiddingLiveRoomTest < ActionDispatch::IntegrationTest
 
   setup do
     Bidding::BidsController::RATE_LIMIT_STORE.clear
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
-    BuyerStanding.approve_income_proof!(26)
-    OnboardingStore.add_assessment(CreditAssessment.new(user_id: 26, score: 90, grade: "A", score_version: 1,
-      inputs: {}.freeze, reasons: {}.freeze, created_at: Time.current))
-    u = OnboardingStore.find(26)
-    u.status = "completed"
-    OnboardingStore.save(u)
     @a = user(21)
     @b = user(26)
     @auction = Auction.create!(title: "งาน English", auction_type: "english",

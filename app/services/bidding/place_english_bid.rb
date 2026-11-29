@@ -1,10 +1,11 @@
 module Bidding
   # Places one English (ascending) bid (issue #32, docs/decision/bidding.md).
   #
-  # In one transaction: lock the lot row → invited buyer who accepted → open by server time
-  # (no extensions: the lot ends at the auction's end) → not the seller → not already leading →
-  # amount ≥ next minimum (first bid: minimum price; then current price + increment) → insert →
-  # move the lot's price, leader and count → audit log → commit → broadcast (#33).
+  # In one transaction: lock the lot row → invited and accepted, still holding the bidding right
+  # → open by server time (no extensions: the lot ends at the auction's end) → not the seller →
+  # not already leading → amount ≥ next minimum (first bid: minimum price; then current price +
+  # increment) → insert → move the lot's price, leader and count → audit log → commit →
+  # broadcast (#33).
   #
   # Concurrency: `lock!` is SELECT … FOR UPDATE, so a second bid on the lot waits and is then
   # judged against the committed price. The lot update is also a compare-and-set on `bid_count`,
@@ -67,10 +68,17 @@ module Bidding
       raise Error.new("wrong_auction_type", "ล็อตนี้ไม่ใช่การประมูลแบบ English", :unprocessable_content) unless @lot.auction.english?
 
       participant = @lot.auction.participants.find_by(user_id: @user.id)
-      return if participant&.accepted? && @user.bidding_right?
+      return check_right! if participant&.accepted?
 
       message = participant&.invited? ? "ตอบรับคำเชิญก่อนจึงจะเสนอราคาได้ ยังไม่ได้ยื่นราคา" : "งานนี้เปิดเฉพาะผู้ที่ได้รับเชิญ ยังไม่ได้ยื่นราคา"
       raise Error.new("not_invited", message, :forbidden)
+    end
+
+    # Asked on every bid: removing someone's right stops their next bid (bidding.md).
+    def check_right!
+      return if BuyerStanding.may_bid?(@user)
+
+      raise Error.new("bidding_right_required", "บัญชีนี้ไม่มีสิทธิ์ประมูล ยังไม่ได้ยื่นราคา", :forbidden)
     end
 
     def check_open!

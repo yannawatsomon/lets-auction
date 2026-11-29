@@ -8,20 +8,10 @@ class BiddingConcurrencyTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   def admin = user(1)
-  BUYERS = [ 21, 22, 23, 24 ].freeze # made grade A with approved proof below
+  BUYERS = [ 21, 22, 23, 24 ].freeze
 
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
-    BUYERS.each do |id|
-      OnboardingStore.add_assessment(CreditAssessment.new(user_id: id, score: 90, grade: "A", score_version: 1,
-        inputs: {}.freeze, reasons: {}.freeze, created_at: Time.current))
-      u = OnboardingStore.find(id)
-      u.status = "completed"
-      OnboardingStore.save(u)
-      BuyerStanding.approve_income_proof!(id)
-    end
   end
 
   teardown do

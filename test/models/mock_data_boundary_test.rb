@@ -6,7 +6,6 @@ require "test_helper"
 module MockStores
   def reset_mock_stores
     OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
   end
 end
@@ -31,11 +30,10 @@ class MockDataBoundaryTest < ActiveSupport::TestCase
       assert_empty MockData.items
       assert_empty ProductOnboarding::Store.all
       assert_empty OnboardingStore.all
-      assert_empty BuyerStanding.approved_proof_ids
+      # No mock record can make someone eligible: only the right on their own row does.
       real = User.find(21)
-      assert_nil BuyerStanding.grade(real)
-      assert_not BuyerStanding.onboarded?(real)
-      assert_not BuyerStanding.income_proof_approved?(real)
+      real.update!(bidding_right_at: nil)
+      assert_not BuyerStanding.may_bid?(real)
     end
   end
 

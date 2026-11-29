@@ -1,7 +1,8 @@
 module Bidding
   # Places one sealed (first-price) bid (issue #31). Everything happens in one transaction, in
-  # the order of docs/decision/bidding.md: participant → open by server time → not the seller →
-  # amount ≥ minimum → no earlier bid (the DB index backs this) → insert → audit log.
+  # the order of docs/decision/bidding.md: registered participant who still holds the bidding
+  # right → open by server time → not the seller → amount ≥ minimum → no earlier bid (the DB index
+  # backs this) → insert → audit log.
   #
   # Idempotency: the same buyer + key returns the first bid again (`replayed: true`); the same
   # key with a different lot or amount is a conflict. Never logs or audits the amount.
@@ -55,9 +56,16 @@ module Bidding
     def check_participant!
       raise Error.new("wrong_auction_type", "ล็อตนี้ไม่ใช่การประมูลแบบยื่นซอง", :unprocessable_content) unless @lot.auction.sealed_first_price?
       participant = @lot.auction.participants.find_by(user_id: @user.id)
-      return if participant&.registered? && @user.bidding_right?
+      return check_right! if participant&.registered?
 
       raise Error.new("not_registered", "คุณยังไม่ได้ลงทะเบียนเข้างานนี้ ยังไม่ได้ยื่นซอง ลงทะเบียนที่หน้างานก่อน", :forbidden)
+    end
+
+    # Asked on every bid: removing someone's right stops their next bid (bidding.md).
+    def check_right!
+      return if BuyerStanding.may_bid?(@user)
+
+      raise Error.new("bidding_right_required", "บัญชีนี้ไม่มีสิทธิ์ประมูล ยังไม่ได้ยื่นซอง", :forbidden)
     end
 
     def check_open!

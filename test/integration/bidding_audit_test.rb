@@ -4,8 +4,6 @@ require "test_helper"
 # trail with who, what and when — and never a bid amount.
 class BiddingAuditTest < ActionDispatch::IntegrationTest
   setup do
-    OnboardingStore.reset!
-    BuyerStanding.reset!
     ProductOnboarding::Store.reset!
   end
 

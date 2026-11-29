@@ -1,3 +1,4 @@
+<%# The bid room for one lot: facts and rules, then the sealed form or the English panel. %>
 <% content_for :title, @lot.item&.title || "ล็อต #{@lot.lot_no}" %>
 <%= link_to "← กลับไปหน้างาน", bidding_auction_path(@auction), class: "bidding-btn bidding-btn--link" %>
 
@@ -48,6 +49,8 @@
         <div class="bidding-notice bidding-notice--warn">เข้าสู่ระบบก่อนเพื่อยื่นซอง</div>
         <%= link_to "เข้าสู่ระบบ", new_accounts_session_path(return_to: request.fullpath), class: "bidding-btn bidding-btn--primary" %>
       </div>
+    <% elsif !BuyerStanding.may_bid?(current_user) %>
+      <div class="bidding-card"><div class="bidding-notice bidding-notice--warn">บัญชีนี้ไม่มีสิทธิ์ประมูล</div></div>
     <% elsif !@participant&.registered? %>
       <div class="bidding-card">
         <div class="bidding-notice bidding-notice--warn">ต้องลงทะเบียนเข้างานนี้ก่อนจึงจะยื่นซองได้</div>

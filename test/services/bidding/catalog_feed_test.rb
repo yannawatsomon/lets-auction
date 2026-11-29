@@ -5,8 +5,6 @@ class Bidding::CatalogFeedTest < ActiveSupport::TestCase
 
   setup do
     ProductOnboarding::Store.reset!
-    OnboardingStore.reset!
-    BuyerStanding.reset!
   end
 
   teardown { ProductOnboarding::Store.reset! }
