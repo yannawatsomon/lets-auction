@@ -14,8 +14,9 @@ class RightRequest < ApplicationRecord
   belongs_to :user
   belongs_to :decided_by, class_name: "User", optional: true
 
-  # PostgreSQL refuses null bytes in text.
-  normalizes :note, :reason, with: ->(text) { text.delete("\u0000").strip.presence }
+  # PostgreSQL refuses null bytes in text. A form sends a line break as two characters but counts
+  # it once against maxlength, so it is stored and measured as one.
+  normalizes :note, :reason, with: ->(text) { text.delete("\u0000").gsub("\r\n", "\n").strip.presence }
 
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }

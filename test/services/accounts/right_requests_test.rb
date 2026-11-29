@@ -106,6 +106,13 @@ class Accounts::RightRequestsTest < ActiveSupport::TestCase
     assert_equal "คง", request.reload.reason
   end
 
+  # A form counts a line break once against maxlength and sends it as two characters.
+  test "a line break counts once, as the form counts it" do
+    typed = "#{"#{"ก" * 99}\n" * 9}#{"ก" * 100}"
+    assert_equal 1000, typed.length
+    assert_equal typed, submit(note: typed.gsub("\n", "\r\n")).reload.note
+  end
+
   test "after a rejection the user may ask again" do
     reject(submit)
     assert submit.pending?
